@@ -81,7 +81,8 @@ class Client:
         status, data = self.transport(method, self.host + path, headers, body)
         if status >= 400:
             try:
-                message = json.loads(data).get("message", "")
+                answer = json.loads(data)
+                message = " ".join(x for x in (answer.get("error_code", ""), answer.get("message", "")) if x)
             except (ValueError, AttributeError):
                 message = ""
             hint = " (check DATABRICKS_HOST and DATABRICKS_WAREHOUSE_ID)" if status == 404 and not message else ""
@@ -118,6 +119,19 @@ class Client:
             error = resp.get("status", {}).get("error", {}).get("message", "")
             raise DatabricksError(f"statement {state}: {error[:500]}")
         return resp.get("result", {}).get("data_array") or []
+
+    def diagnose(self) -> str:
+        """Say what the token can see, to explain a failed call. Never prints the host, id or token."""
+        try:
+            warehouses = self._call("GET", "/api/2.0/sql/warehouses").get("warehouses", [])
+        except DatabricksError as exc:
+            return f"Listing SQL warehouses also failed: {exc}"
+        if not warehouses:
+            return "The token sees no SQL warehouses in this workspace."
+        found = any(w.get("id") == self.warehouse_id for w in warehouses)
+        names = ", ".join(f"{w.get('name', '?')} ({w.get('state', '?')})" for w in warehouses)
+        verdict = "is one of them" if found else "is NOT one of them, so DATABRICKS_WAREHOUSE_ID is wrong"
+        return f"The token sees {len(warehouses)} SQL warehouse(s): {names}. The configured id {verdict}."
 
     def put_file(self, volume_path: str, content: bytes) -> None:
         """Upload bytes to a path such as /Volumes/workspace/fuel/landing/x.csv, replacing it."""
