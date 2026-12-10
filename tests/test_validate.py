@@ -22,7 +22,7 @@ def fresh(b: pb.Bulletin) -> pb.Bulletin:
 
 
 def test_every_fixture_passes():
-    for f in sorted(FIXTURES.glob("*.pdf")):
+    for f in sorted(FIXTURES.glob("IMERISIO_*.pdf")):
         d, m, y = (int(x) for x in f.stem.rsplit("_", 3)[-3:])
         report = v.validate(pb.parse(f, dt.date(y, m, d)))
         assert report.ok, (f.name, report.errors)

@@ -41,6 +41,8 @@ CASES = [
      "ΧΙΟΥ", ["1.896", "2.084", "1.689", "1.289", "1.179"]),
     ("11_06_2025", dt.date(2025, 6, 11), ["u95", "u100", "diesel", "autogas"],
      "ΑΤΤΙΚΗΣ", ["1.708", "1.932", "1.454", "0.844"]),
+    ("22_03_2026", dt.date(2026, 3, 22), ["u95", "u100", "diesel", "autogas", "heating"],
+     "ΑΤΤΙΚΗΣ", ["2.030", "2.231", "2.036", "1.324", "1.649"]),
     ("09_12_2026", dt.date(2026, 12, 9), ["u95", "u100", "diesel", "autogas", "heating"],
      "ΧΙΟΥ", ["1.909", "2.319", "1.906", "1.439", "1.474"]),
 ]
@@ -79,11 +81,15 @@ def test_2025_row_shift_case():
     assert b.prices["ΑΡΚΑΔΙΑΣ"]["autogas"] == Decimal("0.900")
 
 
-def test_2017_national_matches_imedd_and_one_prefecture_is_absent():
+def test_2017_national_matches_imedd_and_the_doubled_row_is_read_once():
     b = parse("14_03_2017", dt.date(2017, 3, 14))
     assert [b.national[f] for f in ("u95", "u100", "diesel", "autogas")] == \
         [Decimal("1.533"), Decimal("1.727"), Decimal("1.292"), Decimal("0.859")]
-    assert "ΚΑΡΔΙΤΣΗΣ" not in b.prices and len(b.prices) == 50
+    # The Karditsa row is printed twice on top of itself. Before duplicate characters were
+    # dropped, the row was skipped without an error and looked like a missing prefecture.
+    assert len(b.prices) == 51
+    assert [b.prices["ΚΑΡΔΙΤΣΗΣ"][f] for f in b.fuels] == \
+        [Decimal("1.542"), Decimal("1.712"), None, Decimal("1.280"), Decimal("0.839"), Decimal("0.979")]
 
 
 def test_records_are_long_format():
@@ -126,3 +132,12 @@ def test_split_row_merge_only_joins_a_name_line():
     merged = pb._merge_split_rows(lines)
     assert [w["text"] for w in merged[0]] == ["ΠΑΝΕΛΛΗΝΙΟΣ", "1,594"]
     assert [w["text"] for w in merged[-1]] == ["9,999"]  # nothing to join, stays alone
+
+
+def test_first_row_printed_over_the_header_is_read():
+    # On 2023-01-07 the Attica row overlaps the bold header, so plain words interleave
+    # header letters and digits. Splitting words by font separates them again.
+    b = pb.parse(FIXTURES / "IMERISIO_DELTIO_ANA_NOMO_07_01_2023.pdf", dt.date(2023, 1, 7))
+    assert b.fuels == ["u95", "u100", "diesel", "autogas", "heating"]
+    assert [b.prices["ΑΤΤΙΚΗΣ"][f] for f in b.fuels] ==         [Decimal("1.825"), Decimal("2.023"), Decimal("1.762"), Decimal("0.894"), Decimal("1.229")]
+    assert len(b.prices) == 51 and not b.unknown_names

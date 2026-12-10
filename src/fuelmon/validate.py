@@ -25,7 +25,7 @@ PRICE_RANGE: dict[str, tuple[Decimal, Decimal]] = {
     HEATING: (Decimal("0.50"), Decimal("2.50")),
 }
 
-MAX_MISSING_PREFECTURES = 2  # a few rows are absent on some days (Karditsa on 2017-03-14)
+MAX_MISSING_PREFECTURES = 2  # a missing row is a gap, not wrong data
 MIN_REPORTED = 45  # prefectures with a price for unleaded 95 and diesel
 JUMP_WARN = Decimal("0.10")  # day over day, one prefecture and fuel
 JUMP_ERROR = Decimal("0.30")
