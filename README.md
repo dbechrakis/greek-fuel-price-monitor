@@ -12,7 +12,7 @@ Phase 0, the feasibility spike, is done. See [docs/PHASE0_DATA_INVENTORY.md](doc
 
 | Item | Value |
 | --- | --- |
-| Live API | [TBD] produced by the release workflow in Phase 1 |
+| Live API | [TBD] the image is built by the `release` workflow. The URL is added once Azure is set up |
 | Parser agreement with iMEdD | 98.17% of 34,337 cells on a fixed sample of 152 days. Every difference checked by hand was an iMEdD column shift. See [VALIDATION.md](VALIDATION.md) entry 3 |
 | Forecast MAE and share of prefecture days beating naive | [TBD] produced by the `train` workflow once the backfill is loaded. Rules fixed in [VALIDATION.md](VALIDATION.md) entry 6 |
 
@@ -27,6 +27,24 @@ Phase 0, the feasibility spike, is done. See [docs/PHASE0_DATA_INVENTORY.md](doc
 ## How data gets in
 
 A GitHub Actions job runs each afternoon. It reads the listing page of fuelprices.gr, downloads new bulletins, parses and validates them, and loads them into Delta tables in a Databricks Free Edition workspace (`workspace.fuel`). It also reloads Brent and EUR/USD. A bulletin that fails a check stops the run and opens an issue. History is loaded with the `backfill` workflow, one year at a time.
+
+## The API
+
+After each daily load, the `snapshot` workflow forecasts every prefecture and fuel with the `@champion` model and publishes one file, `snapshot.json`, as an asset of the release `snapshot`. The API (`fuelmon.api`) reads that file and refreshes it every hour. It holds no database connection, no model library and no secret, so the image is small and can run read-only.
+
+| Endpoint | Answer |
+| --- | --- |
+| `GET /health` | Model version, last data day and its age in days |
+| `GET /prefectures` | Prefectures and their fuels |
+| `GET /forecast?prefecture=&fuel=&horizon=` | Forecast for 1 to 7 days ahead, with the naive forecast beside it |
+| `GET /history?prefecture=&fuel=&days=` | Recent prices, up to 90 days |
+
+A version tag (`v*`) runs the `release` workflow. It builds the image, runs it read-only as a non-root user against the test snapshot, and pushes it to `ghcr.io`. If the Azure variables are set, it then rolls an Azure Container App to the new image through OIDC and checks the live URL.
+
+```bash
+docker build -t fuel-api .
+docker run --rm -p 8000:8000 --read-only --tmpfs /tmp fuel-api   # then http://127.0.0.1:8000/docs
+```
 
 The workflows need three repository secrets: `DATABRICKS_HOST`, `DATABRICKS_TOKEN` and `DATABRICKS_WAREHOUSE_ID`.
 
