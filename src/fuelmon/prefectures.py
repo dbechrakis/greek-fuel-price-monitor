@@ -29,12 +29,25 @@ _GARBLE = str.maketrans({
 })
 
 
+# A second, partial form of the same font fault, seen in late 2017: only three letters move.
+_GARBLE_PARTIAL = str.maketrans({"Τ": "Σ", "Σ": "΢", "Υ": "Τ"})
+
+
 def garble(name: str) -> str:
     return name.translate(_GARBLE)
 
 
-_LOOKUP: dict[str, str] = {name: name for name in PREFECTURES}
-_LOOKUP.update({garble(name): name for name in PREFECTURES})
+def garble_partial(name: str) -> str:
+    return name.translate(_GARBLE_PARTIAL)
+
+
+_LOOKUP: dict[str, str] = {}
+for _form in (lambda n: n, garble, garble_partial):
+    for _name in PREFECTURES:
+        _printed = _form(_name)
+        if _LOOKUP.get(_printed, _name) != _name:
+            raise AssertionError(f"{_printed} would map to two prefectures")
+        _LOOKUP[_printed] = _name
 
 
 def canonical(printed: str) -> str | None:
