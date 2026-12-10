@@ -39,7 +39,7 @@ After each daily load, the `snapshot` workflow forecasts every prefecture and fu
 | `GET /forecast?prefecture=&fuel=&horizon=` | Forecast for 1 to 7 days ahead, with the naive forecast beside it |
 | `GET /history?prefecture=&fuel=&days=` | Recent prices, up to 90 days |
 
-A version tag (`v*`) runs the `release` workflow. It builds the image, runs it read-only as a non-root user against the test snapshot, and pushes it to `ghcr.io`. If the Azure variables are set, it then rolls an Azure Container App to the new image through OIDC and checks the live URL.
+A version tag (`v*`) runs the `release` workflow. It builds the image, runs it read-only as a non-root user against the test snapshot, and pushes it to `ghcr.io`. If the Azure variables are set, it then rolls an Azure Container App to the new image through OIDC and checks the live URL. The one-time Azure setup is in [deploy/azure](deploy/azure): `setup.sh` creates the app and `setup-oidc.sh` the identity the workflow signs in with.
 
 ```bash
 docker build -t fuel-api .
