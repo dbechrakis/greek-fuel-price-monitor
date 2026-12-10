@@ -41,3 +41,10 @@ Run 2, after the fixes (`results/imedd_agreement.json`):
 - The rule asked for at least 10 cells checked by hand. The remaining 5 days follow the same pattern in the results file, but were not opened one by one.
 
 What this does not show: agreement before 2022-07-11, where iMEdD has no prefecture data. The fixtures from 2017 to 2021 are checked against values read by eye, and the 2017 national row against the iMEdD national file. The full backfill in PR 3 will report parse and validation failures for every day since 2017.
+
+## 4. Ingestion rules, fixed before the first load (2026-12-10)
+
+- Daily runs stop at the first bulletin that fails to parse or validate. Good days before it are written. The failed day gets a row in `bulletin_runs` with its errors and nothing in the price tables. The run fails and an issue is opened, or commented on if one is already open.
+- Backfills log a failed day and go on, because stopping a nine year load at its first odd day would hide every later problem. They still write no row of a failed day, and the run still fails and opens an issue when any day failed.
+- The day over day check of the first day in a run uses the latest day already stored in `prices_silver`.
+- Brent and EUR/USD from 2017 are reloaded each day and merged on the day. Days with no value are dropped and never filled at this stage.
