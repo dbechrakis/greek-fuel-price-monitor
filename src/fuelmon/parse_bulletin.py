@@ -31,6 +31,7 @@ _PRICE = re.compile(r"^\d,\d{3}$")
 _EMPTY = {"-", "0,000"}
 _LINE_TOLERANCE = 3.0  # points. Words closer than this vertically share a line.
 _MAX_COLUMN_DISTANCE = 25.0  # points between a price centre and its header centre.
+_HEADER_OVERLAP = 20.0  # points. Header labels may reach below the first data row (2023-01-07).
 _SPLIT_ROW_DISTANCE = 8.0  # points between a name line and its price line when a row is split.
 
 _GREEK_MONTHS = {
@@ -81,8 +82,8 @@ def _centre(w: dict) -> float:
 
 
 def _columns(words: list[dict], first_row_top: float) -> dict[str, float]:
-    """Header centre for each fuel present, read from the words above the first data row."""
-    header = [w for w in words if w["top"] < first_row_top]
+    """Header centre for each fuel present, read from header words down to the first data row."""
+    header = [w for w in words if w["top"] <= first_row_top and _is_header_word(w["text"])]
     found: dict[str, float] = {}
 
     def last(pred) -> dict | None:
@@ -94,7 +95,7 @@ def _columns(words: list[dict], first_row_top: float) -> dict[str, float]:
         (U100, lambda t: t == "100"),
         (SUPER, lambda t: t == "Super"),
         (DIESEL, lambda t: t == "Κίνησης"),
-        (AUTOGAS, lambda t: t == "(Autogas)"),
+        (AUTOGAS, lambda t: "Autogas" in t),  # printed as "(Autogas" and ")" on 2026-03-22
         (HEATING, lambda t: t.startswith("Κατ") and "οίκον" in t),
     ):
         w = last(pred)
@@ -122,8 +123,24 @@ def _stated_day(text: str) -> dt.date | None:
     return None
 
 
+_HEADER_WORDS = {"95", "100", "οκτ.", "Super", "Κίνησης", "κίνησης", "Αμόλυβδη", "Diesel", "Υγραέριο"}
+
+
+def _is_header_word(text: str) -> bool:
+    return (
+        text in _HEADER_WORDS
+        or "Autogas" in text
+        or text.startswith("Θέρμαν")
+        or (text.startswith("Κατ") and "οίκον" in text)
+    )
+
+
 def _row_label(line: list[dict]) -> str:
-    return " ".join(w["text"] for w in line if not (_PRICE.match(w["text"]) or w["text"] in _EMPTY))
+    """The name part of a line: not a price and not a header label printed on the same line."""
+    return " ".join(
+        w["text"] for w in line
+        if not (_PRICE.match(w["text"]) or w["text"] in _EMPTY or _is_header_word(w["text"]))
+    )
 
 
 def _is_national(label: str) -> bool:
@@ -138,7 +155,13 @@ def _is_prefecture(label: str) -> bool:
 def parse(source: str | Path | BinaryIO, day: dt.date) -> Bulletin:
     """Parse one bulletin PDF. `day` is the price date taken from the listing page."""
     with pdfplumber.open(source) as pdf:
-        pages = [(p.extract_words(), p.extract_text() or "") for p in pdf.pages]
+        # Duplicate characters are dropped first: on 2017-03-14 the Karditsa row is printed
+        # twice on top of itself. Words are then split by font: on 2023-01-07 the first row is
+        # printed over the bold header, and only the font tells header letters from prices.
+        pages = []
+        for p in pdf.pages:
+            clean = p.dedupe_chars()
+            pages.append((clean.extract_words(extra_attrs=["fontname"]), clean.extract_text() or ""))
     if not pages:
         raise ParseError("empty PDF")
 
@@ -156,7 +179,7 @@ def parse(source: str | Path | BinaryIO, day: dt.date) -> Bulletin:
                     bulletin.orphan_values.append(" ".join(w["text"] for w in values))
                 continue
             if columns is None:
-                columns = _columns(words, line[0]["top"] - _LINE_TOLERANCE)
+                columns = _columns(words, line[0]["top"] + _HEADER_OVERLAP)
                 bulletin.fuels = [f for f in FUELS if f in columns]
             row = _assign(values, columns, label)
             if _is_national(label):
