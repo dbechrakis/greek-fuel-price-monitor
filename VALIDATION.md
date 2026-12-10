@@ -10,3 +10,34 @@ Each entry records what was decided before the result it concerns was seen. Entr
 - 2022 (diesel pump subsidy, gross margin cap) and the 2026 oil shock are treated as separate regimes in the pass-through model.
 - We expect the naive forecast to be hard to beat at short horizons, because pump prices are sticky. If the model does not beat naive, the README says so.
 - The parser is checked against iMEdD on every day both cover, from 2022-07-11. iMEdD has known column shifts, so a disagreement is read against the PDF before either side is called wrong.
+
+## 2. Parser checks, fixed before the first agreement run (2026-12-10)
+
+- Validation limits are in `src/fuelmon/validate.py`: price ranges per fuel, at most 2 missing prefectures, at least 45 prefectures with unleaded 95 and diesel, a day over day move above 0.30 EUR per litre is an error and above 0.10 a warning, and at most 2 prefectures may break the usual order between fuels (unleaded 100 above 95, autogas below 95 and below diesel, diesel over unleaded 95 between 0.65 and 1.25). The limits were set from the national series, whose largest daily move from 2017 to 2026 is about 6 cents.
+- Agreement with iMEdD is measured on a fixed sample before the full backfill: every 10th day from 2022-07-11 to 2026-12-08, counting from the first day. A cell is a prefecture, fuel and day that both sources report. Two cells agree when the prices are equal to the third decimal. Cells that only one source reports are counted apart and not as disagreements.
+- Every disagreement is checked by hand against the PDF on a sample of at least 10 before either source is called wrong. The result is reported whether it is good or bad.
+- The full agreement rate on all overlapping days is produced by the backfill in Phase 1, PR 3.
+
+## 3. Parser agreement with iMEdD, results (2026-12-10)
+
+Run 1, with the parser as committed in entry 2 (`results/imedd_agreement_run1.json`):
+
+- 162 days in the sample, 10 with no bulletin on fuelprices.gr (all in 2023), 150 parsed.
+- **2 days failed to parse.** On 2023-01-07 the first data row is printed over the header. On 2026-03-22 the label "(Autogas)" is printed in two pieces.
+- 33,834 cells compared, 33,206 equal: an agreement rate of 0.981439.
+
+Fixes after run 1, each with a test on the real bulletin:
+
+- Header labels are matched in pieces, so a split "(Autogas)" is found.
+- Words are split by font, so the bold header and the first row of 2023-01-07 come apart.
+- Duplicate characters are dropped first. This found a silent error that run 1 did not show: on 2017-03-14 the Karditsa row is printed twice on top of itself, and the parser skipped it without an error. It looked like a missing prefecture. It is now read once and its values are tested.
+
+Run 2, after the fixes (`results/imedd_agreement.json`):
+
+- 152 days parsed, none failed to parse, none failed validation.
+- 34,337 cells compared, 33,709 equal: an agreement rate of 0.981711.
+- Unleaded 95, unleaded 100 and heating diesel agree on every cell. All 628 differences are in diesel, autogas and Super, on 7 days listed in the results file.
+- 23 of the differences, on 5 of those 7 days, were checked by hand against the word positions in the PDF. In all 23 the parser matches the PDF. iMEdD moved values one column to the left where the Super cell is blank, which also explains the 349 Super cells that only iMEdD reports (they are diesel prices) and most of the 815 cells that only the parser reports (heating diesel).
+- The rule asked for at least 10 cells checked by hand. The remaining 5 days follow the same pattern in the results file, but were not opened one by one.
+
+What this does not show: agreement before 2022-07-11, where iMEdD has no prefecture data. The fixtures from 2017 to 2021 are checked against values read by eye, and the 2017 national row against the iMEdD national file. The full backfill in PR 3 will report parse and validation failures for every day since 2017.

@@ -26,3 +26,34 @@ No product code. A one page data inventory ([PHASE0_DATA_INVENTORY.md](PHASE0_DA
 3. **How do you know GitHub Actions can reach a Greek government site?** The `reachability` workflow runs the same probes from a runner and fails if a required source does not answer.
 4. **What did you drop and why?** Super and heating diesel from the forecast, because one stops and the other is seasonal. And the claim that I can explain spreads by costs, because I do not observe costs.
 5. **What would make you stop the project?** If the runner could not reach fuelprices.gr. The fallback would be the iMEdD feed, with its gaps and its license written in the README.
+
+## Phase 1, step 2: bulletin parser and validation
+
+### What was built
+
+- `fuelmon.parse_bulletin` reads a daily prefecture bulletin with pdfplumber. Every word keeps its position. Columns come from the header labels, rows from words on the same line, and each price goes to the nearest header column.
+- `fuelmon.prefectures` holds the 51 prefecture names and maps the garbled names of the old font (up to mid 2020) back to them.
+- `fuelmon.validate` runs the checks that stop the pipeline: the date printed in the bulletin, missing or unknown prefectures, price ranges, the usual order between fuels, and day over day moves.
+- `fuelmon.agreement` compares the parser with iMEdD on a sample of days fixed in `VALIDATION.md` before the run.
+- Ten real bulletins, one per layout era plus the odd cases found by the agreement run, are test fixtures.
+
+### Why each choice was made
+
+- **Positions instead of text.** Text extraction moved a whole column by one row on at least two days and gave prices that pass every range check. With positions, a price that sits far from every column, or two prices in one column, stop the parse instead of shifting silently.
+- **A fixed character map for the old font.** The old font prints Τ as Σ, Ι as Η and so on, always the same way. Garbling each canonical name with the same map and looking it up exactly is simpler and safer than fuzzy matching. A test checks that no two names collide.
+- **Order checks between fuels.** Range checks alone cannot catch a column shift, because autogas in the diesel column is still a plausible number. The ratio of diesel to unleaded 95 can catch it.
+- **Rule before result.** The sample and the meaning of "agree" were committed and pushed before the first run.
+
+### Alternatives rejected
+
+- **Fuzzy name matching** (edit distance). Rejected: it can match the wrong prefecture without saying so.
+- **Camelot or tabula for tables.** Rejected: an extra Java or Ghostscript dependency, and the header spans three lines with labels that move between eras.
+- **An LLM to read the PDFs.** Kept for Phase 3 as a fallback only, accepted only when it passes the same validation.
+
+### Questions an interviewer would ask
+
+1. **How do you know the parser is right?** Ten real bulletins from every layout era with values read by eye, a match with iMEdD on the 2017 national row, and an agreement rate of 98.17% with iMEdD on a sample of days fixed in advance. Every difference I checked by hand was a column shift in iMEdD, not in my parser.
+2. **What happens when the ministry changes the layout?** If a header label is missing or a price falls between columns, the parse stops. The daily job then opens an issue and writes nothing.
+3. **Why are some limits warnings and others errors?** A missing prefecture is a gap, not wrong data, so up to two are a warning. A price out of range or a broken fuel order points to a parse error, so it stops the run.
+4. **How did you choose the jump limit?** From the national series: the largest daily move from 2017 to 2026 is about 6 cents. The error limit is 30 cents, five times that.
+5. **What did you get wrong along the way?** Two things. My own expected value for the Kyklades in 2019: the test failed, I checked the word positions, and the parser was right, because that row has no Super price. And a silent skip: on 2017-03-14 the Karditsa row is printed twice on top of itself, and the first parser dropped it without an error, so it looked like a gap in the data. Only rebuilding the words from deduplicated characters showed it. The lesson: a missing row is a finding to explain, not a gap to accept.
