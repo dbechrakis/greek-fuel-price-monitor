@@ -88,3 +88,34 @@ No product code. A one page data inventory ([PHASE0_DATA_INVENTORY.md](PHASE0_DA
 3. **Why not stop the backfill at the first error?** Nine years of PDFs have odd days. One report with all of them is more useful than many runs that each stop at the next one.
 4. **Where could SQL injection come in?** Values go in as statement parameters or inside an uploaded file, never as text in SQL. Table names are checked against a fixed list.
 5. **What is not tested yet?** The SQL itself against the real workspace. The tests use a fake transport. The first real run is the check, and a failure there opens an issue.
+
+## Phase 1, step 4: the forecast
+
+### What was built
+
+- `fuelmon.features`: causal features at a forecast origin. Last price and its age, price changes over 1, 7, 14 and 28 days, Brent in EUR lagged 7 days and its changes over 3, 7, 14 and 28 days, EUR/USD, horizon, day of week of the target, prefecture and fuel.
+- `fuelmon.baselines`: naive, seasonal naive and a damped trend ETS written in numpy.
+- `fuelmon.model`: one HistGradientBoosting model for every series and horizon, predicting the change from the last price with an absolute error loss.
+- `fuelmon.backtest` and `fuelmon.train`: a rolling origin backtest with bootstrap intervals, then training on all data and registration in the Unity Catalog registry as `workspace.fuel.price_forecast`.
+
+### Why each choice was made
+
+- **Predict the change, not the level.** A prediction of zero is the naive forecast, so the model starts from the baseline it must beat.
+- **One global model.** 255 series share the same mechanics (Brent, taxes, weekday habits). One model learns them from all series at once, which matters for small prefectures with noisy prices.
+- **Absolute error loss.** The score is MAE, and most daily changes are zero. A squared loss would chase the rare large moves.
+- **Brent lagged 7 days.** FRED publishes the Brent series several days late. Using the value of the origin day would be look-ahead in a live system even if the backtest looked fine.
+- **Intervals by resampling weeks.** All series move together on a given day, so resampling single cells would make the intervals far too narrow.
+- **ETS in numpy.** A small grid of damped Holt settings per series is enough as a baseline and avoids a heavy dependency.
+
+### Alternatives rejected
+
+- **LightGBM.** HistGradientBoosting is in scikit-learn, which is already pinned, and handles categories natively.
+- **Refitting at every origin.** Thirteen refits over a year give the same answer to the question "does it beat naive" at a fraction of the run time.
+- **Choosing the feature set on the real backtest.** That would make the reported score optimistic. The one change (the 3 day Brent change) was made on synthetic data before any real run.
+
+### Questions an interviewer would ask
+
+1. **How do you know there is no leakage?** A test changes every price and market value after an origin and checks that features, training rows and forecasts at that origin do not change.
+2. **What if the model does not beat naive?** Then the README says so. Pump prices are sticky, so naive is a strong baseline at 1 to 3 days.
+3. **Why bootstrap over origins?** Cells on the same day are correlated. Resampling weeks keeps that structure.
+4. **What is not done yet?** The score on real data, which needs the full backfill. Promotion of a new model over the champion, which needs the daily scoring of Phase 2.
