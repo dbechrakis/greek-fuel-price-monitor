@@ -1,0 +1,5 @@
+# For the train workflow: the model packages plus the MLflow client for the Databricks registry.
+-r requirements.txt
+-r requirements-model.txt
+mlflow-skinny==3.18.1
+databricks-sdk==0.174.0

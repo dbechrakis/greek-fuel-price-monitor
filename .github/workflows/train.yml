@@ -1,0 +1,59 @@
+name: train
+
+# Backtest the forecast on the data in Databricks, then train on all of it and register the model.
+# Run by hand once the backfill is loaded. The backtest result is kept as an artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      register:
+        description: Register the trained model in MLflow
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: train
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-train.txt
+      - name: Backtest and train
+        shell: bash
+        env:
+          PYTHONPATH: src
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+          DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
+          MLFLOW_TRACKING_URI: databricks
+          MLFLOW_REGISTRY_URI: databricks-uc
+          REGISTER: ${{ inputs.register }}
+        run: |
+          if [ "$REGISTER" = "true" ]; then
+            python -m fuelmon.train --out results/backtest.json
+          else
+            python -m fuelmon.train --out results/backtest.json --no-register
+          fi
+      - name: Job summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f results/backtest.json ]; then
+            { echo '## Backtest'; echo '```json'; cat results/backtest.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backtest
+          path: results/backtest.json
+          if-no-files-found: ignore

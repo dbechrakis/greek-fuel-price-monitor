@@ -118,7 +118,14 @@ class Client:
         if state != "SUCCEEDED":
             error = resp.get("status", {}).get("error", {}).get("message", "")
             raise DatabricksError(f"statement {state}: {error[:500]}")
-        return resp.get("result", {}).get("data_array") or []
+        result = resp.get("result", {})
+        rows = list(result.get("data_array") or [])
+        # Large answers come in chunks: follow next_chunk_index until there is none.
+        while result.get("next_chunk_index") is not None:
+            result = self._call("GET", f"/api/2.0/sql/statements/{resp['statement_id']}/result/chunks/"
+                                       f"{result['next_chunk_index']}")
+            rows.extend(result.get("data_array") or [])
+        return rows
 
     def diagnose(self) -> str:
         """Say what the token can see, to explain a failed call. Never prints the host, id or token."""

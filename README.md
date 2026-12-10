@@ -8,13 +8,13 @@ Greece publishes average pump prices for every prefecture each day, but only as 
 
 ## Status
 
-Phase 0, the feasibility spike, is done. See [docs/PHASE0_DATA_INVENTORY.md](docs/PHASE0_DATA_INVENTORY.md) for the sources, their history and the risks. Phase 1 is in progress: the bulletin parser, its validation and the load into Databricks are built. The forecast is next.
+Phase 0, the feasibility spike, is done. See [docs/PHASE0_DATA_INVENTORY.md](docs/PHASE0_DATA_INVENTORY.md) for the sources, their history and the risks. Phase 1 is in progress: the bulletin parser, its validation and the load into Databricks run daily. The forecast backtest is built and waits for the full history.
 
 | Item | Value |
 | --- | --- |
 | Live API | [TBD] produced by the release workflow in Phase 1 |
 | Parser agreement with iMEdD | 98.17% of 34,337 cells on a fixed sample of 152 days. Every difference checked by hand was an iMEdD column shift. See [VALIDATION.md](VALIDATION.md) entry 3 |
-| Forecast MAE and share of prefecture days beating naive | [TBD] produced by the backtest in Phase 1 |
+| Forecast MAE and share of prefecture days beating naive | [TBD] produced by the `train` workflow once the backfill is loaded. Rules fixed in [VALIDATION.md](VALIDATION.md) entry 6 |
 
 ## Data sources
 
