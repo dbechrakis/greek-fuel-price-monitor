@@ -1,8 +1,14 @@
 name: reachability
 
-# Manual check that every data source answers from a GitHub runner.
+# Check that every data source answers from a GitHub runner.
+# Runs by hand, and on pull requests that change the probe.
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - src/fuelmon/reachability.py
+      - src/fuelmon/listing.py
+      - .github/workflows/reachability.yml
 
 permissions:
   contents: read
