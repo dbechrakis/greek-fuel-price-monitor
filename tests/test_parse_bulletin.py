@@ -1,0 +1,128 @@
+"""Parser tests on one real bulletin per layout era.
+
+Expected values were read by eye from the PDFs. For 2017-03-14 the national
+row also matches the iMEdD national file, and for 2025-06-11 the Attica row
+matches iMEdD, which plain text extraction got wrong.
+"""
+
+import datetime as dt
+from decimal import Decimal
+from pathlib import Path
+
+import pytest
+
+from fuelmon import parse_bulletin as pb
+from fuelmon import prefectures
+
+FIXTURES = Path(__file__).parent / "fixtures" / "bulletins"
+
+
+def parse(name: str, day: dt.date) -> pb.Bulletin:
+    return pb.parse(FIXTURES / f"IMERISIO_DELTIO_ANA_NOMO_{name}.pdf", day)
+
+
+def D(s: str | None) -> Decimal | None:
+    return None if s is None else Decimal(s)
+
+
+CASES = [
+    # file, day, fuels, prefecture, expected prices in fuel order
+    ("14_03_2017", dt.date(2017, 3, 14), ["u95", "u100", "super", "diesel", "autogas", "heating"],
+     "ΧΙΟΥ", ["1.582", "1.765", "1.934", "1.294", None, "0.987"]),
+    ("15_06_2018", dt.date(2018, 6, 15), ["u95", "u100", "super", "diesel", "autogas"],
+     "ΚΥΚΛΑΔΩΝ", ["1.877", "1.992", None, "1.591", "0.959"]),
+    ("11_12_2019", dt.date(2019, 12, 11), ["u95", "u100", "super", "diesel", "autogas", "heating"],
+     "ΚΥΚΛΑΔΩΝ", ["1.796", "2.000", None, "1.543", "0.964", "1.200"]),
+    ("10_06_2020", dt.date(2020, 6, 10), ["u95", "u100", "super", "diesel", "autogas"],
+     "ΧΙΟΥ", ["1.433", "1.747", None, "1.231", "0.949"]),
+    ("09_06_2021", dt.date(2021, 6, 9), ["u95", "u100", "super", "diesel", "autogas"],
+     "ΧΙΟΥ", ["1.620", "1.831", None, "1.312", "1.029"]),
+    ("4_03_2023", dt.date(2023, 3, 4), ["u95", "u100", "diesel", "autogas", "heating"],
+     "ΧΙΟΥ", ["1.896", "2.084", "1.689", "1.289", "1.179"]),
+    ("11_06_2025", dt.date(2025, 6, 11), ["u95", "u100", "diesel", "autogas"],
+     "ΑΤΤΙΚΗΣ", ["1.708", "1.932", "1.454", "0.844"]),
+    ("09_12_2026", dt.date(2026, 12, 9), ["u95", "u100", "diesel", "autogas", "heating"],
+     "ΧΙΟΥ", ["1.909", "2.319", "1.906", "1.439", "1.474"]),
+]
+
+
+@pytest.mark.parametrize("name,day,fuels,prefecture,expected", CASES, ids=[c[0] for c in CASES])
+def test_era(name, day, fuels, prefecture, expected):
+    b = parse(name, day)
+    assert b.stated_day == day
+    assert b.fuels == fuels
+    assert b.unknown_names == [] and b.orphan_values == []
+    assert [b.prices[prefecture][f] for f in fuels] == [D(x) for x in expected]
+
+
+def test_2019_heating_sits_before_autogas_and_a_blank_super_cell_is_skipped():
+    # In winter 2019 the heating column comes before autogas, the opposite of 2023 on.
+    # The Kyklades row has no Super price, so it has five values for six columns.
+    b = parse("11_12_2019", dt.date(2019, 12, 11))
+    assert b.prices["ΑΤΤΙΚΗΣ"]["heating"] == Decimal("1.041")
+    assert b.prices["ΑΤΤΙΚΗΣ"]["autogas"] == Decimal("0.757")
+    assert b.prices["ΚΥΚΛΑΔΩΝ"]["super"] is None
+    assert b.prices["ΚΥΚΛΑΔΩΝ"]["heating"] == Decimal("1.200")
+
+
+def test_garbled_names_are_mapped_and_the_split_national_row_is_joined():
+    b = parse("11_12_2019", dt.date(2019, 12, 11))
+    assert set(b.prices) == set(prefectures.PREFECTURES)
+    assert b.national["u95"] == Decimal("1.594") and b.national["autogas"] == Decimal("0.800")
+
+
+def test_2025_row_shift_case():
+    # pdftotext moved the autogas column one row down on this day. Positions keep it in place.
+    b = parse("11_06_2025", dt.date(2025, 6, 11))
+    assert b.prices["ΑΤΤΙΚΗΣ"]["autogas"] == Decimal("0.844")
+    assert b.prices["ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ"]["autogas"] == Decimal("0.896")
+    assert b.prices["ΑΡΚΑΔΙΑΣ"]["autogas"] == Decimal("0.900")
+
+
+def test_2017_national_matches_imedd_and_one_prefecture_is_absent():
+    b = parse("14_03_2017", dt.date(2017, 3, 14))
+    assert [b.national[f] for f in ("u95", "u100", "diesel", "autogas")] == \
+        [Decimal("1.533"), Decimal("1.727"), Decimal("1.292"), Decimal("0.859")]
+    assert "ΚΑΡΔΙΤΣΗΣ" not in b.prices and len(b.prices) == 50
+
+
+def test_records_are_long_format():
+    b = parse("11_06_2025", dt.date(2025, 6, 11))
+    recs = b.records()
+    assert len(recs) == 51 * 4
+    assert {"day", "prefecture", "fuel", "price"} == set(recs[0])
+
+
+def test_every_garbled_name_is_unique():
+    assert len({prefectures.garble(p) for p in prefectures.PREFECTURES}) == len(prefectures.PREFECTURES)
+    assert prefectures.canonical(prefectures.garble("ΚΟΖΑΝΗΣ")) == "ΚΟΖΑΝΗΣ"
+    assert prefectures.canonical("ΚΟΖΑΝΗΣ") == "ΚΟΖΑΝΗΣ"
+    assert prefectures.canonical("ΑΓΙΟΝ ΟΡΟΣ") is None
+
+
+def _w(text, x0, x1, top):
+    return {"text": text, "x0": x0, "x1": x1, "top": top}
+
+
+def test_value_far_from_every_column_stops_the_parse():
+    columns = {"u95": 100.0, "u100": 160.0}
+    with pytest.raises(pb.ParseError, match="points from the nearest column"):
+        pb._assign([_w("1,500", 300, 320, 10)], columns, "ΝΟΜΟΣ Χ")
+
+
+def test_two_values_in_one_column_stop_the_parse():
+    columns = {"u95": 100.0, "u100": 160.0}
+    with pytest.raises(pb.ParseError, match="two values"):
+        pb._assign([_w("1,500", 90, 110, 10), _w("1,600", 95, 115, 10)], columns, "ΝΟΜΟΣ Χ")
+
+
+def test_split_row_merge_only_joins_a_name_line():
+    lines = [
+        [_w("ΠΑΝΕΛΛΗΝΙΟΣ", 70, 140, 300)],
+        [_w("1,594", 260, 285, 305)],
+        [_w("Μ.Ο.", 140, 160, 311)],
+        [_w("9,999", 260, 285, 400)],
+    ]
+    merged = pb._merge_split_rows(lines)
+    assert [w["text"] for w in merged[0]] == ["ΠΑΝΕΛΛΗΝΙΟΣ", "1,594"]
+    assert [w["text"] for w in merged[-1]] == ["9,999"]  # nothing to join, stays alone
