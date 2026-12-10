@@ -42,9 +42,16 @@ jobs:
             "$IMAGE:$GITHUB_REF_NAME"
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/health && break; sleep 1; done
           test "$(docker inspect --format '{{.Config.User}}' api)" = "api"
-          p=$(curl -sf http://127.0.0.1:8000/prefectures | python3 -c "import json,sys; d=json.load(sys.stdin); k=sorted(d)[0]; print(k, d[k][0])")
-          set -- $p
-          curl -sf "http://127.0.0.1:8000/forecast?prefecture=$1&fuel=$2" | python3 -c "import json,sys; f=json.load(sys.stdin)['forecast']; assert [r['horizon'] for r in f] == list(range(1, 8)), f; print(f[0])"
+          python3 - <<'PY'
+          import json, urllib.parse, urllib.request
+          base = "http://127.0.0.1:8000"
+          d = json.load(urllib.request.urlopen(base + "/prefectures"))
+          for k in sorted(d):  # names with spaces and Greek letters must work
+              q = urllib.parse.urlencode({"prefecture": k, "fuel": d[k][0]})
+              f = json.load(urllib.request.urlopen(base + "/forecast?" + q))["forecast"]
+              assert [r["horizon"] for r in f] == list(range(1, 8)), (k, f)
+          print("forecast ok for", len(d), "prefectures")
+          PY
       - name: Container logs on failure
         if: failure()
         run: docker logs api || true
