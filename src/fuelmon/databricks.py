@@ -1,0 +1,106 @@
+"""A small client for the two Databricks REST APIs this project needs.
+
+* SQL Statement Execution: run SQL on a SQL warehouse.
+* Files: upload a file into a Unity Catalog volume.
+
+Only the standard library is used. The token is read from the environment and
+never printed: error messages carry the HTTP status and the API's message only.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from dataclasses import dataclass
+from typing import Any, Callable
+
+# A transport takes (method, url, headers, body) and returns (status, body).
+Transport = Callable[[str, str, dict, bytes | None], tuple[int, bytes]]
+
+
+class DatabricksError(RuntimeError):
+    pass
+
+
+def urllib_transport(method: str, url: str, headers: dict, body: bytes | None) -> tuple[int, bytes]:
+    req = urllib.request.Request(url, data=body, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            return resp.status, resp.read()
+    except urllib.error.HTTPError as exc:
+        return exc.code, exc.read()
+
+
+@dataclass
+class Client:
+    host: str
+    token: str
+    warehouse_id: str
+    transport: Transport = urllib_transport
+    poll_seconds: float = 2.0
+
+    @classmethod
+    def from_env(cls) -> "Client":
+        missing = [k for k in ("DATABRICKS_HOST", "DATABRICKS_TOKEN", "DATABRICKS_WAREHOUSE_ID") if not os.environ.get(k)]
+        if missing:
+            raise DatabricksError(f"missing environment variables {missing}")
+        host = os.environ["DATABRICKS_HOST"].strip().rstrip("/")
+        if not host.startswith("https://"):
+            host = "https://" + host
+        return cls(host, os.environ["DATABRICKS_TOKEN"].strip(), os.environ["DATABRICKS_WAREHOUSE_ID"].strip())
+
+    def _call(self, method: str, path: str, payload: Any = None, raw: bytes | None = None,
+              content_type: str = "application/json") -> dict:
+        body = raw if raw is not None else (json.dumps(payload).encode() if payload is not None else None)
+        headers = {"Authorization": f"Bearer {self.token}", "Content-Type": content_type}
+        status, data = self.transport(method, self.host + path, headers, body)
+        if status >= 400:
+            try:
+                message = json.loads(data).get("message", "")
+            except (ValueError, AttributeError):
+                message = ""
+            raise DatabricksError(f"{method} {path.split('?')[0]} failed with HTTP {status}: {message[:300]}")
+        if not data:
+            return {}
+        try:
+            return json.loads(data)
+        except ValueError as exc:
+            # Seen when the host is wrong: the workspace login page comes back as HTML.
+            raise DatabricksError(f"{method} {path.split('?')[0]} did not return JSON, check DATABRICKS_HOST") from exc
+
+    def sql(self, statement: str, parameters: list[dict] | None = None, timeout_seconds: float = 600) -> list[list]:
+        """Run one statement and return its rows (strings or None), waiting until it ends."""
+        payload: dict[str, Any] = {
+            "warehouse_id": self.warehouse_id,
+            "statement": statement,
+            "wait_timeout": "30s",
+            "on_wait_timeout": "CONTINUE",
+            "format": "JSON_ARRAY",
+            "disposition": "INLINE",
+        }
+        if parameters:
+            payload["parameters"] = parameters
+        resp = self._call("POST", "/api/2.0/sql/statements", payload)
+        deadline = time.monotonic() + timeout_seconds
+        while resp.get("status", {}).get("state") in ("PENDING", "RUNNING"):
+            if time.monotonic() > deadline:
+                raise DatabricksError("statement timed out")
+            time.sleep(self.poll_seconds)
+            resp = self._call("GET", f"/api/2.0/sql/statements/{resp['statement_id']}")
+        state = resp.get("status", {}).get("state")
+        if state != "SUCCEEDED":
+            error = resp.get("status", {}).get("error", {}).get("message", "")
+            raise DatabricksError(f"statement {state}: {error[:500]}")
+        return resp.get("result", {}).get("data_array") or []
+
+    def put_file(self, volume_path: str, content: bytes) -> None:
+        """Upload bytes to a path such as /Volumes/workspace/fuel/landing/x.csv, replacing it."""
+        if not volume_path.startswith("/Volumes/"):
+            raise ValueError("volume_path must start with /Volumes/")
+        quoted = urllib.parse.quote(volume_path)
+        self._call("PUT", f"/api/2.0/fs/files{quoted}?overwrite=true", raw=content,
+                   content_type="application/octet-stream")

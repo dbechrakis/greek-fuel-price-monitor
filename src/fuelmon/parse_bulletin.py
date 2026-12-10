@@ -154,7 +154,11 @@ def _is_prefecture(label: str) -> bool:
 
 def parse(source: str | Path | BinaryIO, day: dt.date) -> Bulletin:
     """Parse one bulletin PDF. `day` is the price date taken from the listing page."""
-    with pdfplumber.open(source) as pdf:
+    try:
+        pdf = pdfplumber.open(source)
+    except Exception as exc:  # pdfminer raises its own types for a broken file
+        raise ParseError(f"not a readable PDF: {exc}") from exc
+    with pdf:
         # Duplicate characters are dropped first: on 2017-03-14 the Karditsa row is printed
         # twice on top of itself. Words are then split by font: on 2023-01-07 the first row is
         # printed over the bold header, and only the font tells header letters from prices.

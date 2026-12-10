@@ -1,0 +1,120 @@
+import datetime as dt
+import shutil
+from decimal import Decimal
+from pathlib import Path
+
+import pytest
+
+from fuelmon import ingest, listing, market
+
+FIXTURES = Path(__file__).parent / "fixtures" / "bulletins"
+D_2025 = dt.date(2025, 6, 11)
+D_2026 = dt.date(2026, 12, 9)
+
+
+class FakeStore:
+    def __init__(self, before=(None, {})):
+        self.before = before
+        self.prices, self.runs = [], []
+
+    def prices_before(self, day):
+        return self.before
+
+    def write_prices(self, records):
+        self.prices.extend(records)
+        return sum(1 for r in records if r["price"] is not None)
+
+    def write_runs(self, runs):
+        self.runs.extend(runs)
+
+
+def available_and_cache(tmp_path, files):
+    """Bulletins whose PDFs are already in the cache, so nothing is downloaded."""
+    available = {}
+    for day, name in files.items():
+        shutil.copy(FIXTURES / name, tmp_path / f"{day.isoformat()}.pdf")
+        available[day] = listing.Bulletin(day, "ANA_NOMO", name, f"https://example/{name}")
+    return available
+
+
+def no_fetch(url):
+    raise AssertionError("must not download")
+
+
+def test_good_days_are_written_with_their_hash(tmp_path):
+    available = available_and_cache(tmp_path, {D_2025: "IMERISIO_DELTIO_ANA_NOMO_11_06_2025.pdf"})
+    store = FakeStore()
+    out = ingest.process([D_2025], available, store, tmp_path, stop_on_failure=True, fetcher=no_fetch)
+    assert out.ok == [D_2025] and not out.failed
+    assert len(store.prices) == 51 * 4 and len(store.runs) == 1
+    assert store.runs[0]["status"] == "ok" and len(store.runs[0]["pdf_sha256"]) == 64
+
+
+def test_daily_stops_at_the_first_failure_and_writes_nothing_from_it(tmp_path):
+    # The 2026 bulletin claims 2026-12-09, so filing it under 2026-12-10 fails the date check.
+    bad_day = dt.date(2026, 12, 10)
+    available = available_and_cache(tmp_path, {
+        D_2025: "IMERISIO_DELTIO_ANA_NOMO_11_06_2025.pdf",
+        bad_day: "IMERISIO_DELTIO_ANA_NOMO_09_12_2026.pdf",
+    })
+    store = FakeStore()
+    out = ingest.process([D_2025, bad_day], available, store, tmp_path, stop_on_failure=True, fetcher=no_fetch)
+    assert out.stopped_at == bad_day and list(out.failed) == ["2026-12-10"]
+    assert {r["day"] for r in store.prices} == {D_2025}
+    assert [r["status"] for r in store.runs] == ["ok", "invalid"]
+
+
+def test_backfill_skips_a_failed_day_and_goes_on(tmp_path):
+    bad_day = dt.date(2026, 12, 8)
+    available = available_and_cache(tmp_path, {
+        bad_day: "IMERISIO_DELTIO_ANA_NOMO_11_06_2025.pdf",  # wrong date inside
+        D_2026: "IMERISIO_DELTIO_ANA_NOMO_09_12_2026.pdf",
+    })
+    store = FakeStore()
+    out = ingest.process([bad_day, D_2026], available, store, tmp_path, stop_on_failure=False, fetcher=no_fetch)
+    assert out.ok == [D_2026] and list(out.failed) == ["2026-12-08"] and out.stopped_at is None
+    assert {r["day"] for r in store.prices} == {D_2026}
+
+
+def test_day_over_day_check_uses_the_stored_previous_day(tmp_path):
+    available = available_and_cache(tmp_path, {D_2026: "IMERISIO_DELTIO_ANA_NOMO_09_12_2026.pdf"})
+    # A stored Attica diesel 40 cents below today's is an error.
+    store = FakeStore(before=(dt.date(2026, 12, 8), {"ΑΤΤΙΚΗΣ": {"diesel": Decimal("1.457")}}))
+    out = ingest.process([D_2026], available, store, tmp_path, stop_on_failure=True, fetcher=no_fetch)
+    assert "2026-12-09" in out.failed and "moved" in out.failed["2026-12-09"][0]
+    assert store.prices == []
+
+
+def test_parse_failure_is_recorded(tmp_path):
+    (tmp_path / "2026-12-09.pdf").write_bytes(b"%PDF-1.4 not really a pdf")
+    available = {D_2026: listing.Bulletin(D_2026, "ANA_NOMO", "x.pdf", "https://example/x.pdf")}
+    store = FakeStore()
+    out = ingest.process([D_2026], available, store, tmp_path, stop_on_failure=True, fetcher=no_fetch)
+    assert store.runs[0]["status"] == "parse_failed" and "not a readable PDF" in out.failed["2026-12-09"][0]
+
+
+def test_summary_says_where_it_stopped():
+    out = ingest.Outcome(ok=[D_2025], failed={"2026-12-10": ["bulletin says 2026-12-09"]}, stopped_at=dt.date(2026, 12, 10))
+    text = ingest.summary_markdown("daily", out, "Brent 1 days", "r1")
+    assert "Stopped at 2026-12-10" in text and "bulletin says" in text
+
+
+FRED = b"observation_date,DCOILBRENTEU\n2016-12-30,56.8\n2017-01-02,\n2017-01-03,55.05\n2017-01-04,.\n"
+ECB = b"KEY,FREQ,CURRENCY,CURRENCY_DENOM,EXR_TYPE,EXR_SUFFIX,TIME_PERIOD,OBS_VALUE\nEXR.D.USD.EUR.SP00.A,D,USD,EUR,SP00,A,2017-01-02,1.0465\n"
+
+
+def test_fred_drops_holidays_and_days_before_start():
+    assert market.parse_fred(FRED) == [(dt.date(2017, 1, 3), Decimal("55.05"))]
+
+
+def test_ecb_parses_reference_rate():
+    assert market.parse_ecb(ECB) == [(dt.date(2017, 1, 2), Decimal("1.0465"))]
+
+
+def test_market_rejects_a_changed_header_and_impossible_values():
+    with pytest.raises(market.MarketDataError, match="header"):
+        market.parse_fred(b"DATE,VALUE\n2017-01-03,55\n")
+    with pytest.raises(market.MarketDataError, match="outside"):
+        market.parse_fred(b"observation_date,DCOILBRENTEU\n2017-01-03,5505\n")
+    with pytest.raises(market.MarketDataError, match="outside"):
+        market.parse_ecb(ECB.replace(b"1.0465", b"104.65"))
