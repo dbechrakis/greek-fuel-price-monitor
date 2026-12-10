@@ -1,0 +1,168 @@
+"""Load bulletins and market data into Databricks.
+
+    python -m fuelmon.ingest daily              # new bulletins since the last good day, plus market data
+    python -m fuelmon.ingest backfill --start 2017-03-14 --end 2017-12-31
+
+Daily: the first bulletin that fails to parse or validate stops the run. Nothing
+of that bulletin or any later one is written, its failure is logged in
+bulletin_runs, and the exit code is 1 so the workflow opens an issue.
+
+Backfill: a failed day is logged and skipped, the run goes on, good days are
+written, and the exit code is 1 if any day failed. Stopping a nine year
+backfill at its first odd day would hide every later problem.
+
+Both write a Markdown summary to --summary for the job page and the issue.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import sys
+import tempfile
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from fuelmon import download, listing, market
+from fuelmon.databricks import Client
+from fuelmon.parse_bulletin import Bulletin, ParseError, parse
+from fuelmon.store import Store
+from fuelmon.validate import validate
+
+BATCH_DAYS = 60  # bulletins per upload during a backfill
+MAX_DAILY_DAYS = 14  # a daily run catches up at most this many days
+
+
+@dataclass
+class Outcome:
+    ok: list[dt.date] = field(default_factory=list)
+    failed: dict[str, list[str]] = field(default_factory=dict)  # day -> errors
+    warned: dict[str, list[str]] = field(default_factory=dict)
+    rows_merged: int = 0
+    stopped_at: dt.date | None = None
+
+
+def process(days: list[dt.date], available: dict[dt.date, listing.Bulletin], store: Store, cache: Path,
+            stop_on_failure: bool, fetcher=download.fetch) -> Outcome:
+    out = Outcome()
+    previous: Bulletin | None = None
+    if days:
+        last_day, last_prices = store.prices_before(days[0])
+        if last_day is not None:
+            previous = Bulletin(day=last_day, stated_day=last_day, fuels=[], prices=last_prices)
+
+    records: list[dict] = []
+    runs: list[dict] = []
+
+    def flush() -> None:
+        out.rows_merged += store.write_prices(records)
+        store.write_runs(runs)
+        records.clear()
+        runs.clear()
+
+    for day in days:
+        b = available[day]
+        run = {"day": day, "pdf_sha256": None, "source_url": b.url, "status": "ok", "errors": [], "warnings": []}
+        try:
+            path = download.cached(b, cache, fetcher)
+            run["pdf_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+            bulletin = parse(path, day)
+            report = validate(bulletin, previous)
+            run["errors"], run["warnings"] = report.errors, report.warnings
+            if not report.ok:
+                run["status"] = "invalid"
+        except ParseError as exc:
+            run["status"], run["errors"] = "parse_failed", [str(exc)]
+        except (OSError, ValueError) as exc:
+            run["status"], run["errors"] = "download_failed", [f"{type(exc).__name__}: {exc}"]
+
+        runs.append(run)
+        if run["warnings"]:
+            out.warned[day.isoformat()] = run["warnings"]
+        if run["status"] != "ok":
+            out.failed[day.isoformat()] = run["errors"]
+            if stop_on_failure:
+                # Good days before the failure are written. The failed day only gets its run row.
+                out.stopped_at = day
+                flush()
+                return out
+            continue
+
+        out.ok.append(day)
+        for rec in bulletin.records():
+            records.append({**rec, "pdf_sha256": run["pdf_sha256"], "source_url": b.url})
+        previous = bulletin
+        if len(runs) >= BATCH_DAYS and not stop_on_failure:
+            flush()
+    flush()
+    return out
+
+
+def load_market(store: Store) -> str:
+    brent, eurusd = market.brent(), market.eurusd()
+    store.write_series("brent_daily", "usd_per_barrel", "brent", brent)
+    store.write_series("eurusd_daily", "usd_per_eur", "eurusd", eurusd)
+    return f"Brent {len(brent)} days to {brent[-1][0]}, EUR/USD {len(eurusd)} days to {eurusd[-1][0]}"
+
+
+def summary_markdown(mode: str, out: Outcome, market_line: str | None, run_id: str) -> str:
+    lines = [f"## Ingest {mode}, run `{run_id}`", ""]
+    if market_line:
+        lines.append(f"- Market data: {market_line}")
+    lines.append(f"- Bulletins written: {len(out.ok)} days, {out.rows_merged} prices merged")
+    if out.ok:
+        lines.append(f"- First and last day written: {out.ok[0]} and {out.ok[-1]}")
+    lines.append(f"- Failed days: {len(out.failed)}")
+    if out.stopped_at:
+        lines.append(f"- **Stopped at {out.stopped_at}. Nothing from that day or later was written.**")
+    for day, errors in list(out.failed.items())[:50]:
+        lines.append(f"  - {day}: {'; '.join(e[:200] for e in errors)}")
+    if out.warned:
+        lines.append(f"- Days with warnings: {len(out.warned)}")
+    return "\n".join(lines) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="mode", required=True)
+    sub.add_parser("daily")
+    bf = sub.add_parser("backfill")
+    bf.add_argument("--start", type=dt.date.fromisoformat, required=True)
+    bf.add_argument("--end", type=dt.date.fromisoformat, required=True)
+    ap.add_argument("--summary", type=Path, default=Path("ingest_summary.md"))
+    ap.add_argument("--result", type=Path, default=Path("ingest_result.json"))
+    ap.add_argument("--cache", type=Path, default=None)
+    args = ap.parse_args(argv)
+
+    store = Store(Client.from_env())
+    store.ensure_tables()
+    available = download.bulletins_by_day()
+    cache = args.cache or Path(tempfile.mkdtemp(prefix="bulletins-"))
+
+    market_line = None
+    if args.mode == "daily":
+        market_line = load_market(store)
+        last_ok = store.last_ok_day()
+        newer = sorted(d for d in available if last_ok is None or d > last_ok)
+        days = newer[-MAX_DAILY_DAYS:] if last_ok is not None else newer[-1:]
+        out = process(days, available, store, cache, stop_on_failure=True)
+    else:
+        days = sorted(d for d in available if args.start <= d <= args.end)
+        out = process(days, available, store, cache, stop_on_failure=False)
+
+    text = summary_markdown(args.mode, out, market_line, store.run_id)
+    args.summary.write_text(text, encoding="utf-8")
+    args.result.write_text(json.dumps({
+        "mode": args.mode, "run_id": store.run_id, "days_requested": [d.isoformat() for d in days],
+        "days_written": [d.isoformat() for d in out.ok], "failed": out.failed, "warnings": out.warned,
+        "rows_merged": out.rows_merged, "stopped_at": out.stopped_at.isoformat() if out.stopped_at else None,
+    }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(text)
+    return 1 if out.failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
