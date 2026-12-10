@@ -1,0 +1,120 @@
+import csv
+import datetime as dt
+import io
+import json
+from decimal import Decimal
+
+import pytest
+
+from fuelmon import store as st
+from fuelmon.databricks import Client, DatabricksError
+
+TOKEN = "dapi-test-token-not-real"
+
+
+class FakeTransport:
+    """Records calls and answers like the SQL Statement Execution and Files APIs."""
+
+    def __init__(self, sql_rows=None, fail_status=None, pending_once=False, html=False):
+        self.calls = []
+        self.sql_rows = sql_rows or []
+        self.fail_status = fail_status
+        self.pending_once = pending_once
+        self.html = html
+
+    def __call__(self, method, url, headers, body):
+        self.calls.append((method, url, headers, body))
+        if self.fail_status:
+            return self.fail_status, json.dumps({"message": "PERMISSION_DENIED: nope"}).encode()
+        if self.html:
+            return 200, b"<html>login</html>"
+        if "/fs/files/" in url:
+            return 204, b""
+        if method == "POST" and self.pending_once:
+            self.pending_once = False
+            return 200, json.dumps({"statement_id": "s1", "status": {"state": "PENDING"}}).encode()
+        return 200, json.dumps({"statement_id": "s1", "status": {"state": "SUCCEEDED"},
+                                "result": {"data_array": self.sql_rows}}).encode()
+
+
+def client(t):
+    return Client("https://example.cloud.databricks.com", TOKEN, "wh1", transport=t, poll_seconds=0)
+
+
+def test_sql_waits_for_a_pending_statement_and_returns_rows():
+    t = FakeTransport(sql_rows=[["2026-12-09"]], pending_once=True)
+    assert client(t).sql("SELECT 1") == [["2026-12-09"]]
+    assert [c[0] for c in t.calls] == ["POST", "GET"]
+    payload = json.loads(t.calls[0][3])
+    assert payload["warehouse_id"] == "wh1" and payload["statement"] == "SELECT 1"
+    assert t.calls[0][2]["Authorization"] == f"Bearer {TOKEN}"
+
+
+def test_errors_never_contain_the_token():
+    with pytest.raises(DatabricksError) as exc:
+        client(FakeTransport(fail_status=403)).sql("SELECT 1")
+    assert "403" in str(exc.value) and "PERMISSION_DENIED" in str(exc.value)
+    assert TOKEN not in str(exc.value)
+
+
+def test_html_answer_points_at_the_host():
+    with pytest.raises(DatabricksError, match="DATABRICKS_HOST"):
+        client(FakeTransport(html=True)).sql("SELECT 1")
+
+
+def test_put_file_only_into_volumes():
+    t = FakeTransport()
+    client(t).put_file("/Volumes/workspace/fuel/landing/x.csv", b"a,b\n")
+    assert t.calls[0][0] == "PUT" and "/api/2.0/fs/files/Volumes/workspace/fuel/landing/x.csv" in t.calls[0][1]
+    with pytest.raises(ValueError):
+        client(t).put_file("/tmp/x.csv", b"")
+
+
+def test_from_env_reports_missing_names_only(monkeypatch):
+    for k in ("DATABRICKS_HOST", "DATABRICKS_TOKEN", "DATABRICKS_WAREHOUSE_ID"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("DATABRICKS_TOKEN", TOKEN)
+    with pytest.raises(DatabricksError) as exc:
+        Client.from_env()
+    assert "DATABRICKS_HOST" in str(exc.value) and TOKEN not in str(exc.value)
+    monkeypatch.setenv("DATABRICKS_HOST", "dbc-1.cloud.databricks.com/")
+    monkeypatch.setenv("DATABRICKS_WAREHOUSE_ID", "wh1")
+    assert Client.from_env().host == "https://dbc-1.cloud.databricks.com"
+
+
+def test_csv_quotes_commas_quotes_and_greek():
+    data = st.to_csv(["day", "errors"], [[dt.date(2026, 12, 9), '["a, b", "say \\"x\\""]'], [None, "ΑΤΤΙΚΗΣ"]])
+    rows = list(csv.reader(io.StringIO(data.decode("utf-8"))))
+    assert rows[1] == ["2026-12-09", '["a, b", "say \\"x\\""]'] and rows[2] == ["", "ΑΤΤΙΚΗΣ"]
+
+
+def test_write_prices_uploads_once_then_inserts_and_merges():
+    t = FakeTransport()
+    s = st.Store(client(t), run_id="r1")
+    recs = [
+        {"day": dt.date(2026, 12, 9), "prefecture": "ΑΤΤΙΚΗΣ", "fuel": "u95", "price": Decimal("1.857"),
+         "pdf_sha256": "h", "source_url": "u"},
+        {"day": dt.date(2026, 12, 9), "prefecture": "ΑΤΤΙΚΗΣ", "fuel": "super", "price": None,
+         "pdf_sha256": "h", "source_url": "u"},
+    ]
+    assert s.write_prices(recs) == 1
+    puts = [c for c in t.calls if c[0] == "PUT"]
+    statements = [json.loads(c[3])["statement"] for c in t.calls if c[0] == "POST"]
+    assert len(puts) == 1 and "/landing/bulletins/r1-0001.csv" in puts[0][1]
+    assert "INSERT INTO workspace.fuel.bulletin_bronze" in statements[0]
+    assert "MERGE INTO workspace.fuel.prices_silver" in statements[1] and "price IS NOT NULL" in statements[1]
+    assert "ON t.day = s.day AND t.prefecture = s.prefecture AND t.fuel = s.fuel" in statements[1]
+
+
+def test_prices_before_uses_a_parameter_not_string_formatting():
+    t = FakeTransport(sql_rows=[["2026-12-08", "ΑΤΤΙΚΗΣ", "u95", "1.850"]])
+    day, prices = st.Store(client(t)).prices_before(dt.date(2026, 12, 9))
+    payload = json.loads(t.calls[0][3])
+    assert payload["parameters"] == [{"name": "d", "value": "2026-12-09", "type": "DATE"}]
+    assert "2026-12-09" not in payload["statement"]
+    assert day == dt.date(2026, 12, 8) and prices["ΑΤΤΙΚΗΣ"]["u95"] == Decimal("1.850")
+
+
+def test_write_series_rejects_unknown_tables():
+    with pytest.raises(ValueError):
+        st.Store(client(FakeTransport())).write_series("prices_silver; DROP", "x", "k", [(dt.date(2026, 1, 1), Decimal(1))])

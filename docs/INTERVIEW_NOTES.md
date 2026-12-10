@@ -57,3 +57,34 @@ No product code. A one page data inventory ([PHASE0_DATA_INVENTORY.md](PHASE0_DA
 3. **Why are some limits warnings and others errors?** A missing prefecture is a gap, not wrong data, so up to two are a warning. A price out of range or a broken fuel order points to a parse error, so it stops the run.
 4. **How did you choose the jump limit?** From the national series: the largest daily move from 2017 to 2026 is about 6 cents. The error limit is 30 cents, five times that.
 5. **What did you get wrong along the way?** Two things. My own expected value for the Kyklades in 2019: the test failed, I checked the word positions, and the parser was right, because that row has no Super price. And a silent skip: on 2017-03-14 the Karditsa row is printed twice on top of itself, and the first parser dropped it without an error, so it looked like a gap in the data. Only rebuilding the words from deduplicated characters showed it. The lesson: a missing row is a finding to explain, not a gap to accept.
+
+## Phase 1, step 3: loading into Databricks
+
+### What was built
+
+- `fuelmon.databricks`: a small client for the SQL Statement Execution API and the Files API, standard library only.
+- `fuelmon.store`: the schema `workspace.fuel`, a volume for landing files, and five Delta tables: `bulletin_runs` (every attempt, passed or failed), `bulletin_bronze` (every parsed cell as read), `prices_silver` (one price per day, prefecture and fuel), `brent_daily` and `eurusd_daily`.
+- `fuelmon.market`: Brent from FRED and EUR/USD from the ECB, with header and range checks.
+- `fuelmon.ingest` and two workflows: `daily` on a cron and `backfill` by hand, one year at a time. A failed run opens an issue.
+
+### Why each choice was made
+
+- **Ingestion runs in GitHub Actions, not in Databricks.** Databricks Free Edition has limited outbound internet. Actions can reach the sources, as the reachability check showed.
+- **CSV into a volume, then one SQL statement.** One upload and one `MERGE` per batch instead of thousands of `INSERT` statements. The landing file stays as a record of what was loaded.
+- **`MERGE` on the key for silver, append for bronze.** Loading a day twice keeps one price in silver, while bronze keeps every load for audit.
+- **A token, not OIDC, for Databricks.** OIDC from GitHub to Databricks is set up in the account console, which Free Edition does not have. The token lives only in GitHub secrets, has a 90 day life, and the client never puts it in an error message (a test checks this). Azure, in the release step, will use OIDC as in the earlier project.
+- **Daily stops, backfill goes on.** A daily failure needs a person today. A backfill failure is one of many to read in one report.
+
+### Alternatives rejected
+
+- **`databricks-sql-connector`.** Rejected for now: two REST calls do the job without a heavy dependency.
+- **Parquet landing files.** Rejected: it adds pyarrow for a few thousand rows a day. CSV with every field quoted is enough.
+- **Filling holidays in Brent at load time.** Rejected: filling is a modelling choice and belongs in the feature step, where it can be tested for leakage.
+
+### Questions an interviewer would ask
+
+1. **What happens if the same day is loaded twice?** Silver keeps one row per key because of the `MERGE`. Bronze gets a second copy with a new run id, which is the audit trail.
+2. **How would you know if the ministry stopped publishing?** The daily run writes nothing new and `bulletin_runs` shows no new day. A freshness check in the API health endpoint will show the age of the latest day.
+3. **Why not stop the backfill at the first error?** Nine years of PDFs have odd days. One report with all of them is more useful than many runs that each stop at the next one.
+4. **Where could SQL injection come in?** Values go in as statement parameters or inside an uploaded file, never as text in SQL. Table names are checked against a fixed list.
+5. **What is not tested yet?** The SQL itself against the real workspace. The tests use a fake transport. The first real run is the check, and a failure there opens an issue.
