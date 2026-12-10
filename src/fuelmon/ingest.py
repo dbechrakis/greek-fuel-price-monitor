@@ -137,12 +137,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cache", type=Path, default=None)
     args = ap.parse_args(argv)
 
+    client = None
     try:
-        store = Store(Client.from_env())
+        client = Client.from_env()
+        store = Store(client)
         store.ensure_tables()
     except DatabricksError as exc:
         # Written so the issue says why. The message never holds the token.
-        args.summary.write_text(f"## Ingest {args.mode}\n\n- **Could not reach Databricks:** {exc}\n", encoding="utf-8")
+        detail = f"\n- {client.diagnose()}" if client is not None else ""
+        args.summary.write_text(f"## Ingest {args.mode}\n\n- **Could not reach Databricks:** {exc}{detail}\n",
+                                encoding="utf-8")
         raise
     available = download.bulletins_by_day()
     cache = args.cache or Path(tempfile.mkdtemp(prefix="bulletins-"))
