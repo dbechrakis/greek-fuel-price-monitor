@@ -1,1 +1,43 @@
-# greek-fuel-price-monitor
+# Greek Fuel Price & Margin Monitor
+
+Greece publishes average pump prices for every prefecture each day, but only as PDF bulletins. This project turns them into clean daily data, adds Brent in euros and the ex refinery price, and answers three questions:
+
+1. How much and how fast does a change in Brent reach pump prices, and do prices rise faster than they fall?
+2. Where is the retail margin over the refinery price persistently high compared with the prefecture's own history and its peers?
+3. What will the price be in each prefecture over the next 1 to 7 days, and does a model beat simple baselines?
+
+## Status
+
+Phase 0, the feasibility spike, is done. See [docs/PHASE0_DATA_INVENTORY.md](docs/PHASE0_DATA_INVENTORY.md) for the sources, their history and the risks. Phase 1 is in progress.
+
+| Item | Value |
+| --- | --- |
+| Live API | [TBD] produced by the release workflow in Phase 1 |
+| Parser agreement with iMEdD | [TBD] produced by the parser check in Phase 1 |
+| Forecast MAE and share of prefecture days beating naive | [TBD] produced by the backtest in Phase 1 |
+
+## Data sources
+
+- Daily bulletins of the Fuel Price Observatory, Ministry of Development ([fuelprices.gr](https://www.fuelprices.gr)).
+- Ex refinery prices published by the Ministry ([oil.mindev.gov.gr](https://oil.mindev.gov.gr)).
+- Brent: FRED series DCOILBRENTEU. EUR/USD: ECB reference rates.
+- [iMEdD Lab](https://lab.imedd.org) open datasets (CC BY-NC 4.0), used only to check the parser.
+- [mavroprovato/fuelpricesgr](https://github.com/mavroprovato/fuelpricesgr) (MIT) was read as a reference for the bulletin layouts. No code was copied.
+
+## Run the tests
+
+```bash
+python -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest
+```
+
+To check that every source answers from your machine:
+
+```bash
+PYTHONPATH=src python -m fuelmon.reachability
+```
+
+## License
+
+MIT. The data belongs to its publishers and keeps their terms.

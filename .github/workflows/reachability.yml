@@ -1,0 +1,34 @@
+name: reachability
+
+# Check that every data source answers from a GitHub runner.
+# Runs by hand, and on pull requests that change the probe.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - src/fuelmon/reachability.py
+      - src/fuelmon/listing.py
+      - .github/workflows/reachability.yml
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe sources
+        shell: bash
+        env:
+          PYTHONPATH: src
+        run: python -m fuelmon.reachability | tee reachability.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reachability
+          path: reachability.json
