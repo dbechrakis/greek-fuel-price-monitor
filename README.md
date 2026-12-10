@@ -8,7 +8,7 @@ Greece publishes average pump prices for every prefecture each day, but only as 
 
 ## Status
 
-Phase 0, the feasibility spike, is done. See [docs/PHASE0_DATA_INVENTORY.md](docs/PHASE0_DATA_INVENTORY.md) for the sources, their history and the risks. Phase 1 is in progress: the bulletin parser and its validation are done, the daily ingestion is next.
+Phase 0, the feasibility spike, is done. See [docs/PHASE0_DATA_INVENTORY.md](docs/PHASE0_DATA_INVENTORY.md) for the sources, their history and the risks. Phase 1 is in progress: the bulletin parser, its validation and the load into Databricks are built. The forecast is next.
 
 | Item | Value |
 | --- | --- |
@@ -23,6 +23,12 @@ Phase 0, the feasibility spike, is done. See [docs/PHASE0_DATA_INVENTORY.md](doc
 - Brent: FRED series DCOILBRENTEU. EUR/USD: ECB reference rates.
 - [iMEdD Lab](https://lab.imedd.org) open datasets (CC BY-NC 4.0), used only to check the parser.
 - [mavroprovato/fuelpricesgr](https://github.com/mavroprovato/fuelpricesgr) (MIT) was read as a reference for the bulletin layouts. No code was copied.
+
+## How data gets in
+
+A GitHub Actions job runs each afternoon. It reads the listing page of fuelprices.gr, downloads new bulletins, parses and validates them, and loads them into Delta tables in a Databricks Free Edition workspace (`workspace.fuel`). It also reloads Brent and EUR/USD. A bulletin that fails a check stops the run and opens an issue. History is loaded with the `backfill` workflow, one year at a time.
+
+The workflows need three repository secrets: `DATABRICKS_HOST`, `DATABRICKS_TOKEN` and `DATABRICKS_WAREHOUSE_ID`.
 
 ## Run the tests
 
