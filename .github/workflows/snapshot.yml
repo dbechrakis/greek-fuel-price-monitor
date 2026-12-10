@@ -1,0 +1,51 @@
+name: snapshot
+
+# After each successful daily load, forecast every prefecture and fuel with the @champion model and publish the result
+# as the asset snapshot.json of the release "snapshot". The API reads that file.
+on:
+  workflow_run:
+    workflows: [daily]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-train.txt
+      - name: Build the snapshot
+        env:
+          PYTHONPATH: src
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+          DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
+          MLFLOW_TRACKING_URI: databricks
+          MLFLOW_REGISTRY_URI: databricks-uc
+        run: python -m fuelmon.snapshot --out snapshot.json
+      - name: Check it the way the API will
+        env:
+          PYTHONPATH: src
+        run: |
+          pip install -r requirements-api.txt
+          python -c "import json; from fuelmon.api import check; s = check(json.load(open('snapshot.json', encoding='utf-8'))); print(s['data_last_day'], s['model'])"
+      - name: Publish as the release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view snapshot >/dev/null 2>&1 || gh release create snapshot --title "Daily snapshot" \
+            --notes "Forecasts and recent prices, rebuilt after each daily load. Read by the API." --latest=false
+          gh release upload snapshot snapshot.json --clobber
