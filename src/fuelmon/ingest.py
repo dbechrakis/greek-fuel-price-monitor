@@ -26,7 +26,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from fuelmon import download, listing, market
-from fuelmon.databricks import Client
+from fuelmon.databricks import Client, DatabricksError
 from fuelmon.parse_bulletin import Bulletin, ParseError, parse
 from fuelmon.store import Store
 from fuelmon.validate import validate
@@ -137,8 +137,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cache", type=Path, default=None)
     args = ap.parse_args(argv)
 
-    store = Store(Client.from_env())
-    store.ensure_tables()
+    try:
+        store = Store(Client.from_env())
+        store.ensure_tables()
+    except DatabricksError as exc:
+        # Written so the issue says why. The message never holds the token.
+        args.summary.write_text(f"## Ingest {args.mode}\n\n- **Could not reach Databricks:** {exc}\n", encoding="utf-8")
+        raise
     available = download.bulletins_by_day()
     cache = args.cache or Path(tempfile.mkdtemp(prefix="bulletins-"))
 
