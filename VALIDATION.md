@@ -48,3 +48,14 @@ What this does not show: agreement before 2022-07-11, where iMEdD has no prefect
 - Backfills log a failed day and go on, because stopping a nine year load at its first odd day would hide every later problem. They still write no row of a failed day, and the run still fails and opens an issue when any day failed.
 - The day over day check of the first day in a run uses the latest day already stored in `prices_silver`.
 - Brent and EUR/USD from 2017 are reloaded each day and merged on the day. Days with no value are dropped and never filled at this stage.
+
+## 6. Forecast backtest rules, fixed before the first run on real data (2026-12-10)
+
+- **Target.** The price of each prefecture and fuel 1 to 7 calendar days after the origin. A target day with no bulletin is not scored.
+- **What is known at an origin.** The bulletin of the origin day and everything before it. Brent with a lag of 7 days, because FRED publishes it late. EUR/USD of the day before.
+- **Methods.** Naive (last price), seasonal naive (the price 7 days before the target day), damped trend ETS fitted per series on the last 120 days, and one HistGradientBoosting model for all series that predicts the change from the last price.
+- **Backtest.** Weekly origins over the last 364 days of data. The model is refitted every 28 days on rows whose target day is on or before the refit day, from origins every 3 days over the 3 years before it.
+- **Scores.** MAE per method, overall and per horizon. For each scored cell, whether the model is closer than naive, further, or within 0.0005 EUR of it (a tie). 95% intervals by resampling the weekly origins 1,000 times.
+- **Decision rule.** The model is said to beat naive only if the whole interval of MAE(model) minus MAE(naive) is below zero. If it is not, the README says so plainly.
+- **One choice made before any real data was seen.** The 3 day change in Brent was added as a feature after the synthetic test in `tests/test_forecast.py` showed the model could not follow a fast change without it. No setting was tuned on real data.
+- **Leakage tests.** Changing every price and market value after an origin changes no feature, no training row and no forecast made at that origin.
