@@ -7,7 +7,7 @@ from decimal import Decimal
 import pytest
 
 from fuelmon import store as st
-from fuelmon.databricks import Client, DatabricksError
+from fuelmon.databricks import Client, DatabricksError, normalise_host, normalise_warehouse_id
 
 TOKEN = "dapi-test-token-not-real"
 
@@ -118,3 +118,37 @@ def test_prices_before_uses_a_parameter_not_string_formatting():
 def test_write_series_rejects_unknown_tables():
     with pytest.raises(ValueError):
         st.Store(client(FakeTransport())).write_series("prices_silver; DROP", "x", "k", [(dt.date(2026, 1, 1), Decimal(1))])
+
+
+@pytest.mark.parametrize("value", [
+    "https://dbc-1.cloud.databricks.com",
+    "https://dbc-1.cloud.databricks.com/",
+    " dbc-1.cloud.databricks.com ",
+    "https://dbc-1.cloud.databricks.com/?o=123456789",
+    "https://dbc-1.cloud.databricks.com/browse?o=1",
+    "https://dbc-1.cloud.databricks.com/sql/warehouses/abc",
+])
+def test_host_keeps_only_the_domain(value):
+    assert normalise_host(value) == "https://dbc-1.cloud.databricks.com"
+
+
+def test_warehouse_id_accepts_the_http_path():
+    assert normalise_warehouse_id("/sql/1.0/warehouses/abc123") == "abc123"
+    assert normalise_warehouse_id(" abc123 ") == "abc123"
+
+
+def test_empty_404_points_at_the_settings():
+    class NotFound(FakeTransport):
+        def __call__(self, method, url, headers, body):
+            return 404, b""
+    with pytest.raises(DatabricksError, match="DATABRICKS_HOST and DATABRICKS_WAREHOUSE_ID"):
+        client(NotFound()).sql("SELECT 1")
+
+
+def test_ingest_writes_a_summary_when_databricks_is_unreachable(tmp_path, monkeypatch):
+    from fuelmon import ingest
+    monkeypatch.delenv("DATABRICKS_HOST", raising=False)
+    summary = tmp_path / "s.md"
+    with pytest.raises(DatabricksError):
+        ingest.main(["--summary", str(summary), "daily"])
+    assert "Could not reach Databricks" in summary.read_text(encoding="utf-8")
