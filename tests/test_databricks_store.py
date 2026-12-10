@@ -152,3 +152,33 @@ def test_ingest_writes_a_summary_when_databricks_is_unreachable(tmp_path, monkey
     with pytest.raises(DatabricksError):
         ingest.main(["--summary", str(summary), "daily"])
     assert "Could not reach Databricks" in summary.read_text(encoding="utf-8")
+
+
+class Warehouses(FakeTransport):
+    def __init__(self, listed):
+        super().__init__()
+        self.listed = listed
+
+    def __call__(self, method, url, headers, body):
+        if url.endswith("/api/2.0/sql/warehouses"):
+            return 200, json.dumps({"warehouses": self.listed}).encode()
+        return 404, json.dumps({"error_code": "NOT_FOUND", "message": "not found"}).encode()
+
+
+def test_error_carries_the_error_code():
+    with pytest.raises(DatabricksError, match="NOT_FOUND not found"):
+        client(Warehouses([])).sql("SELECT 1")
+
+
+def test_diagnose_says_when_the_warehouse_id_is_not_listed():
+    text = client(Warehouses([{"id": "other", "name": "Serverless Starter Warehouse", "state": "STOPPED"}])).diagnose()
+    assert "Serverless Starter Warehouse (STOPPED)" in text and "is NOT one of them" in text
+    assert "wh1" not in text and TOKEN not in text
+
+
+def test_diagnose_says_when_the_warehouse_id_is_listed():
+    assert "is one of them" in client(Warehouses([{"id": "wh1", "name": "w", "state": "RUNNING"}])).diagnose()
+
+
+def test_diagnose_reports_a_failed_listing():
+    assert "also failed" in client(FakeTransport(fail_status=403)).diagnose()
