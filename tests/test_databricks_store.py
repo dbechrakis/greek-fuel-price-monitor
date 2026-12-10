@@ -182,3 +182,16 @@ def test_diagnose_says_when_the_warehouse_id_is_listed():
 
 def test_diagnose_reports_a_failed_listing():
     assert "also failed" in client(FakeTransport(fail_status=403)).diagnose()
+
+
+def test_sql_follows_result_chunks():
+    class Chunked(FakeTransport):
+        def __call__(self, method, url, headers, body):
+            self.calls.append((method, url, headers, body))
+            if url.endswith("/result/chunks/1"):
+                return 200, json.dumps({"data_array": [["b"]], "next_chunk_index": 2}).encode()
+            if url.endswith("/result/chunks/2"):
+                return 200, json.dumps({"data_array": [["c"]]}).encode()
+            return 200, json.dumps({"statement_id": "s1", "status": {"state": "SUCCEEDED"},
+                                    "result": {"data_array": [["a"]], "next_chunk_index": 1}}).encode()
+    assert client(Chunked()).sql("SELECT x") == [["a"], ["b"], ["c"]]
