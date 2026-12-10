@@ -1,0 +1,2 @@
+# Pinned test tools. Runtime code in this PR uses the standard library only.
+pytest==8.3.4
