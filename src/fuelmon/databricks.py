@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -35,6 +36,22 @@ def urllib_transport(method: str, url: str, headers: dict, body: bytes | None) -
         return exc.code, exc.read()
 
 
+def normalise_host(value: str) -> str:
+    """Keep only https://<domain>. A URL copied from the browser often carries a path or ?o=<id>."""
+    value = value.strip()
+    if "://" not in value:
+        value = "https://" + value
+    netloc = urllib.parse.urlsplit(value).netloc
+    if not netloc:
+        raise DatabricksError("DATABRICKS_HOST has no domain")
+    return "https://" + netloc
+
+
+def normalise_warehouse_id(value: str) -> str:
+    """Accept the id or the whole HTTP path /sql/1.0/warehouses/<id>."""
+    return value.strip().rstrip("/").rsplit("/", 1)[-1]
+
+
 @dataclass
 class Client:
     host: str
@@ -48,10 +65,14 @@ class Client:
         missing = [k for k in ("DATABRICKS_HOST", "DATABRICKS_TOKEN", "DATABRICKS_WAREHOUSE_ID") if not os.environ.get(k)]
         if missing:
             raise DatabricksError(f"missing environment variables {missing}")
-        host = os.environ["DATABRICKS_HOST"].strip().rstrip("/")
-        if not host.startswith("https://"):
-            host = "https://" + host
-        return cls(host, os.environ["DATABRICKS_TOKEN"].strip(), os.environ["DATABRICKS_WAREHOUSE_ID"].strip())
+        raw_host, raw_id = os.environ["DATABRICKS_HOST"].strip(), os.environ["DATABRICKS_WAREHOUSE_ID"].strip()
+        host, warehouse_id = normalise_host(raw_host), normalise_warehouse_id(raw_id)
+        # Say what was dropped without printing the values.
+        if host not in (raw_host, raw_host.rstrip("/")):
+            print("DATABRICKS_HOST had more than the domain, only the domain is used", file=sys.stderr)
+        if warehouse_id != raw_id:
+            print("DATABRICKS_WAREHOUSE_ID looked like a path, only its last part is used", file=sys.stderr)
+        return cls(host, os.environ["DATABRICKS_TOKEN"].strip(), warehouse_id)
 
     def _call(self, method: str, path: str, payload: Any = None, raw: bytes | None = None,
               content_type: str = "application/json") -> dict:
@@ -63,7 +84,8 @@ class Client:
                 message = json.loads(data).get("message", "")
             except (ValueError, AttributeError):
                 message = ""
-            raise DatabricksError(f"{method} {path.split('?')[0]} failed with HTTP {status}: {message[:300]}")
+            hint = " (check DATABRICKS_HOST and DATABRICKS_WAREHOUSE_ID)" if status == 404 and not message else ""
+            raise DatabricksError(f"{method} {path.split('?')[0]} failed with HTTP {status}: {message[:300]}{hint}")
         if not data:
             return {}
         try:
