@@ -141,3 +141,44 @@ def test_first_row_printed_over_the_header_is_read():
     assert b.fuels == ["u95", "u100", "diesel", "autogas", "heating"]
     assert [b.prices["ΑΤΤΙΚΗΣ"][f] for f in b.fuels] ==         [Decimal("1.825"), Decimal("2.023"), Decimal("1.762"), Decimal("0.894"), Decimal("1.229")]
     assert len(b.prices) == 51 and not b.unknown_names
+
+
+def test_name_printed_over_the_price_columns_2017_03_27():
+    # 'ΑΤΤΙΚΗ1Σ,485': the name runs into the unleaded columns. Values read by eye.
+    b = parse("27_03_2017", dt.date(2017, 3, 27))
+    assert len(b.prices) == 51 and not b.unknown_names
+    assert b.prices["ΑΤΤΙΚΗΣ"]["u95"] == D("1.485") and b.prices["ΑΤΤΙΚΗΣ"]["u100"] == D("1.700")
+    aitoloakarnania = b.prices["ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ"]
+    assert (aitoloakarnania["u95"], aitoloakarnania["u100"], aitoloakarnania["super"]) == (D("1.535"), D("1.737"), D("1.647"))
+
+
+def test_national_list_below_the_table_is_not_read_2017_09_03():
+    b = parse("03_09_2017", dt.date(2017, 9, 3))
+    assert len(b.prices) == 51 and not b.orphan_values
+    assert b.national["u95"] == D("1.492") and b.national["autogas"] == D("0.789")
+
+
+def test_partly_garbled_names_2017_11_01():
+    b = parse("01_11_2017", dt.date(2017, 11, 1))
+    assert len(b.prices) == 51 and not b.unknown_names and b.national
+
+
+def test_bulletin_with_no_autogas_column_2017_11_08():
+    b = parse("08_11_2017", dt.date(2017, 11, 8))
+    assert "autogas" not in b.fuels and len(b.prices) == 51
+    assert b.prices["ΑΤΤΙΚΗΣ"] == {"u95": D("1.499"), "u100": D("1.700"), "super": D("1.632"),
+                                  "diesel": D("1.267"), "heating": D("0.954")}
+
+
+def test_partial_garble_maps_every_name_once():
+    assert {prefectures.canonical(prefectures.garble_partial(p)) for p in prefectures.PREFECTURES} == set(prefectures.PREFECTURES)
+    assert prefectures.canonical("ΑΣΣΙΚΗ΢") == "ΑΤΤΙΚΗΣ" and prefectures.canonical("ΣΡΙΚΑΛΩΝ") == "ΤΡΙΚΑΛΩΝ"
+
+
+def test_digits_mixed_into_a_name_must_form_prices():
+    def ch(t, x):
+        return {"text": t, "x0": x, "x1": x + 1, "top": 10, "bottom": 12, "fontname": "f"}
+    word = {"text": "ΑΒ1,2", "x0": 0, "x1": 5, "top": 10, "bottom": 12, "fontname": "f",
+            "chars": [ch("Α", 0), ch("Β", 1), ch("1", 2), ch(",", 3), ch("2", 4)]}
+    with pytest.raises(pb.ParseError, match="do not form prices"):
+        pb._split_names_from_prices([word])

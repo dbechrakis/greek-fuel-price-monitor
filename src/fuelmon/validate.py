@@ -13,7 +13,7 @@ from decimal import Decimal
 from fuelmon import prefectures
 from fuelmon.parse_bulletin import AUTOGAS, DIESEL, HEATING, SUPER, U95, U100, Bulletin
 
-CORE_FUELS = (U95, U100, DIESEL, AUTOGAS)
+CORE_FUELS = (U95, U100, DIESEL)
 
 # EUR per litre, including VAT. Wide on purpose: they catch decimal and column errors, not real moves.
 PRICE_RANGE: dict[str, tuple[Decimal, Decimal]] = {
@@ -56,6 +56,8 @@ def validate(b: Bulletin, previous: Bulletin | None = None) -> Report:
     missing_fuels = [f for f in CORE_FUELS if f not in b.fuels]
     if missing_fuels:
         r.errors.append(f"missing fuel columns {missing_fuels}")
+    if AUTOGAS not in b.fuels:
+        r.warnings.append("no autogas column in this bulletin")
 
     if b.unknown_names:
         r.errors.append(f"unknown prefecture names {b.unknown_names}")

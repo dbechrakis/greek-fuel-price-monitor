@@ -105,7 +105,8 @@ def _columns(words: list[dict], first_row_top: float) -> dict[str, float]:
         heat = last(lambda t: t.startswith("Θέρμαν"))
         if heat is not None:
             found[HEATING] = _centre(heat)
-    missing = {U95, U100, DIESEL, AUTOGAS} - found.keys()
+    # Autogas is not required: the bulletin of 2017-11-08 has no autogas column at all.
+    missing = {U95, U100, DIESEL} - found.keys()
     if missing:
         raise ParseError(f"header has no column for {sorted(missing)}")
     return found
@@ -144,12 +145,47 @@ def _row_label(line: list[dict]) -> str:
 
 
 def _is_national(label: str) -> bool:
-    return label.startswith("ΠΑΝΕΛΛΗΝΙΟΣ") or label.startswith(prefectures.garble("ΠΑΝΕΛΛΗΝΙΟΣ"))
+    return any(label.startswith(f("ΠΑΝΕΛΛΗΝΙΟΣ")) for f in (str, prefectures.garble, prefectures.garble_partial))
 
 
 def _is_prefecture(label: str) -> bool:
     first = label.split(" ", 1)[0]
-    return first in ("ΝΟΜΟΣ", prefectures.garble("ΝΟΜΟΣ"))
+    return first in ("ΝΟΜΟΣ", prefectures.garble("ΝΟΜΟΣ"), prefectures.garble_partial("ΝΟΜΟΣ"))
+
+
+_DIGITS = set("0123456789,")
+
+
+def _split_names_from_prices(words: list[dict]) -> list[dict]:
+    """Pull prices out of words where a long name was printed over a price column.
+
+    On 2017-03-27 the names run into the unleaded columns, so a word reads 'ΑΤΤΙΚΗ1Σ,485'.
+    Names never hold digits or commas, so in a word with both letters and digits the digit
+    characters are taken out, joined across the line in x order and cut into prices.
+    """
+    out: list[dict] = []
+    loose: dict[float, list[dict]] = {}
+    for w in words:
+        chars = w.pop("chars", [])
+        digits = [c for c in chars if c["text"] in _DIGITS]
+        letters = [c for c in chars if c["text"] not in _DIGITS]
+        # Only capital letters plus digits: a name over a price. Dates and header text stay as they are.
+        if not any(c["text"].isdigit() for c in digits) or not letters or not all(c["text"].isupper() for c in letters):
+            out.append(w)
+            continue
+        out.append({**w, "text": "".join(c["text"] for c in letters),
+                    "x0": letters[0]["x0"], "x1": letters[-1]["x1"]})
+        loose.setdefault(round(w["top"]), []).extend(digits)
+    for top, digits in loose.items():
+        digits.sort(key=lambda c: c["x0"])
+        text = "".join(c["text"] for c in digits)
+        if not re.fullmatch(r"(\d,\d{3})+", text):
+            raise ParseError(f"digits mixed into names do not form prices: {text}")
+        for i in range(0, len(digits), 5):
+            part = digits[i:i + 5]
+            out.append({"text": "".join(c["text"] for c in part), "x0": part[0]["x0"], "x1": part[-1]["x1"],
+                        "top": part[0]["top"], "bottom": part[0]["bottom"], "fontname": part[0]["fontname"]})
+    return out
 
 
 def parse(source: str | Path | BinaryIO, day: dt.date) -> Bulletin:
@@ -165,7 +201,8 @@ def parse(source: str | Path | BinaryIO, day: dt.date) -> Bulletin:
         pages = []
         for p in pdf.pages:
             clean = p.dedupe_chars()
-            pages.append((clean.extract_words(extra_attrs=["fontname"]), clean.extract_text() or ""))
+            words = clean.extract_words(extra_attrs=["fontname"], return_chars=True)
+            pages.append((_split_names_from_prices(words), clean.extract_text() or ""))
     if not pages:
         raise ParseError("empty PDF")
 
@@ -173,6 +210,8 @@ def parse(source: str | Path | BinaryIO, day: dt.date) -> Bulletin:
     columns: dict[str, float] | None = None
 
     for words, _text in pages:
+        if bulletin.national:
+            break
         for line in _merge_split_rows(_lines(words)):
             label = _row_label(line)
             values = [w for w in line if _PRICE.match(w["text"]) or w["text"] in _EMPTY]
@@ -187,8 +226,10 @@ def parse(source: str | Path | BinaryIO, day: dt.date) -> Bulletin:
                 bulletin.fuels = [f for f in FUELS if f in columns]
             row = _assign(values, columns, label)
             if _is_national(label):
+                # The national row ends the table. Some bulletins (2017-09-03) repeat it below
+                # as a list of fuel and price, which must not be read as rows.
                 bulletin.national = row
-                continue
+                break
             name = prefectures.canonical(label.split(" ", 1)[1] if " " in label else "")
             if name is None:
                 bulletin.unknown_names.append(label)
