@@ -119,3 +119,30 @@ No product code. A one page data inventory ([PHASE0_DATA_INVENTORY.md](PHASE0_DA
 2. **What if the model does not beat naive?** Then the README says so. Pump prices are sticky, so naive is a strong baseline at 1 to 3 days.
 3. **Why bootstrap over origins?** Cells on the same day are correlated. Resampling weeks keeps that structure.
 4. **What is not done yet?** The score on real data, which needs the full backfill. Promotion of a new model over the champion, which needs the daily scoring of Phase 2.
+
+## Phase 1, step 5: the API
+
+### What was built
+
+- `fuelmon.snapshot`: after each daily load, forecasts every series with the `@champion` model and writes one JSON file with the forecast and 90 days of history.
+- `fuelmon.api`: a FastAPI service that serves that file. It checks each new file before it replaces the old one.
+- A Dockerfile, the `snapshot` workflow that publishes the file as a release asset, and the `release` workflow that builds, checks and pushes the image and can deploy it to Azure with OIDC.
+
+### Why each choice was made
+
+- **Serve a precomputed file.** Prices change once a day, so the forecast can be computed once a day. The API then needs no database, no model library and no secret, and it starts in about a second.
+- **A release asset as the store.** It costs nothing, needs no extra account, and every version stays visible.
+- **Keep the last good file.** If a new file is missing or malformed, the API keeps serving the previous one and reports the error in `/health`.
+- **The naive forecast beside the model.** A user can see how far the model moves from the last price.
+
+### Alternatives rejected
+
+- **Loading the model in the container.** It would pull in scikit-learn and pandas and need Databricks credentials at runtime.
+- **Databricks Model Serving.** Not available on the Free Edition.
+
+### Questions an interviewer would ask
+
+1. **How fresh is the answer?** `/health` reports the last data day and its age, so a stale feed is visible.
+2. **What if the snapshot job fails?** The API serves the last good file, and the age in `/health` grows.
+3. **How is the image checked?** The release workflow runs it read-only, as a non-root user, against the committed test snapshot, before it is pushed.
+
