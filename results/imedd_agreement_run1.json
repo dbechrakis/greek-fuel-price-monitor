@@ -1,0 +1,4457 @@
+{
+  "rule": "VALIDATION.md entry 2",
+  "sample": {
+    "first": "2022-07-11",
+    "last": "2026-12-08",
+    "every_n_days": 10
+  },
+  "days_in_sample": 162,
+  "days_parsed": 150,
+  "days_without_bulletin": [
+    "2023-02-06",
+    "2023-03-08",
+    "2023-03-18",
+    "2023-03-28",
+    "2023-07-06",
+    "2023-07-16",
+    "2023-07-26",
+    "2023-08-05",
+    "2023-08-15",
+    "2023-08-25"
+  ],
+  "days_parse_failed": {
+    "2023-01-07": "header has no column for ['autogas', 'diesel', 'u100', 'u95']",
+    "2026-03-22": "header has no column for ['autogas']"
+  },
+  "days_failing_validation": {},
+  "imedd_rows_with_unknown_name": 7,
+  "cells_compared": 33834,
+  "cells_equal": 33206,
+  "agreement_rate": 0.981439,
+  "by_fuel": {
+    "autogas": {
+      "compared": 7555,
+      "differ": 263
+    },
+    "diesel": {
+      "compared": 7650,
+      "differ": 357
+    },
+    "heating": {
+      "compared": 3304,
+      "differ": 0
+    },
+    "super": {
+      "compared": 25,
+      "differ": 8
+    },
+    "u100": {
+      "compared": 7650,
+      "differ": 0
+    },
+    "u95": {
+      "compared": 7650,
+      "differ": 0
+    }
+  },
+  "only_ours": 808,
+  "only_imedd": 349,
+  "disagreements": [
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.852",
+      "imedd": "1.037"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "1.815",
+      "imedd": "0.965"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΑΡΚΑΔΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.833",
+      "imedd": "0.990"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΑΡΤΗΣ",
+      "fuel": "diesel",
+      "ours": "1.822",
+      "imedd": "0.999"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΑΤΤΙΚΗΣ",
+      "fuel": "diesel",
+      "ours": "1.788",
+      "imedd": "0.910"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΑΧΑΪΑΣ",
+      "fuel": "diesel",
+      "ours": "1.834",
+      "imedd": "1.022"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΒΟΙΩΤΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.821",
+      "imedd": "0.983"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΓΡΕΒΕΝΩΝ",
+      "fuel": "diesel",
+      "ours": "1.863",
+      "imedd": "0.992"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΔΡΑΜΑΣ",
+      "fuel": "diesel",
+      "ours": "1.808",
+      "imedd": "0.961"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΔΩΔΕΚΑΝΗΣΟΥ",
+      "fuel": "diesel",
+      "ours": "1.940",
+      "imedd": "1.184"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΕΒΡΟΥ",
+      "fuel": "autogas",
+      "ours": "1.021",
+      "imedd": "1.774"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΕΒΡΟΥ",
+      "fuel": "diesel",
+      "ours": "1.833",
+      "imedd": "1.021"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΕΒΡΟΥ",
+      "fuel": "super",
+      "ours": "1.774",
+      "imedd": "1.833"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΕΥΒΟΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.835",
+      "imedd": "0.978"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΕΥΡΥΤΑΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.899",
+      "imedd": "1.020"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΖΑΚΥΝΘΟΥ",
+      "fuel": "diesel",
+      "ours": "1.862",
+      "imedd": "1.034"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΗΛΕΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.824",
+      "imedd": "0.969"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΗΜΑΘΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.914",
+      "imedd": "1.810"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΗΜΑΘΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.797",
+      "imedd": "0.914"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΗΜΑΘΙΑΣ",
+      "fuel": "super",
+      "ours": "1.810",
+      "imedd": "1.797"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΗΡΑΚΛΕΙΟΥ",
+      "fuel": "autogas",
+      "ours": "1.060",
+      "imedd": "1.920"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΗΡΑΚΛΕΙΟΥ",
+      "fuel": "diesel",
+      "ours": "1.858",
+      "imedd": "1.060"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΗΡΑΚΛΕΙΟΥ",
+      "fuel": "super",
+      "ours": "1.920",
+      "imedd": "1.858"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΘΕΣΠΡΩΤΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.837",
+      "imedd": "1.044"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΘΕΣΣΑΛΟΝΙΚΗΣ",
+      "fuel": "autogas",
+      "ours": "0.947",
+      "imedd": "2.345"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΘΕΣΣΑΛΟΝΙΚΗΣ",
+      "fuel": "diesel",
+      "ours": "1.785",
+      "imedd": "0.947"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΘΕΣΣΑΛΟΝΙΚΗΣ",
+      "fuel": "super",
+      "ours": "2.345",
+      "imedd": "1.785"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΙΩΑΝΝΙΝΩΝ",
+      "fuel": "diesel",
+      "ours": "1.828",
+      "imedd": "0.966"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΚΑΒΑΛΑΣ",
+      "fuel": "diesel",
+      "ours": "1.835",
+      "imedd": "0.999"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΚΑΡΔΙΤΣΗΣ",
+      "fuel": "diesel",
+      "ours": "1.831",
+      "imedd": "0.974"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΚΑΣΤΟΡΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.846",
+      "imedd": "0.949"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΚΕΡΚΥΡΑΣ",
+      "fuel": "autogas",
+      "ours": "1.104",
+      "imedd": "1.799"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΚΕΡΚΥΡΑΣ",
+      "fuel": "diesel",
+      "ours": "1.870",
+      "imedd": "1.104"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΚΕΡΚΥΡΑΣ",
+      "fuel": "super",
+      "ours": "1.799",
+      "imedd": "1.870"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΚΕΦΑΛΛΗΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.903",
+      "imedd": "1.119"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΚΙΛΚΙΣ",
+      "fuel": "diesel",
+      "ours": "1.824",
+      "imedd": "0.982"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΚΟΖΑΝΗΣ",
+      "fuel": "diesel",
+      "ours": "1.828",
+      "imedd": "0.976"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΚΟΡΙΝΘΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.817",
+      "imedd": "0.977"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΚΥΚΛΑΔΩΝ",
+      "fuel": "diesel",
+      "ours": "2.058",
+      "imedd": "1.219"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΛΑΚΩΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.849",
+      "imedd": "1.015"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΛΑΡΙΣΗΣ",
+      "fuel": "diesel",
+      "ours": "1.809",
+      "imedd": "0.982"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΛΑΣΙΘΙΟΥ",
+      "fuel": "diesel",
+      "ours": "1.867",
+      "imedd": "1.138"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΛΕΣΒΟΥ",
+      "fuel": "diesel",
+      "ours": "1.889",
+      "imedd": "1.120"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΛΕΥΚΑΔΟΣ",
+      "fuel": "diesel",
+      "ours": "1.870",
+      "imedd": "1.000"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΜΑΓΝΗΣΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.988",
+      "imedd": "1.769"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΜΑΓΝΗΣΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.841",
+      "imedd": "0.988"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΜΑΓΝΗΣΙΑΣ",
+      "fuel": "super",
+      "ours": "1.769",
+      "imedd": "1.841"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΜΕΣΣΗΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.836",
+      "imedd": "0.997"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΞΑΝΘΗΣ",
+      "fuel": "diesel",
+      "ours": "1.833",
+      "imedd": "0.959"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΠΕΛΛΗΣ",
+      "fuel": "diesel",
+      "ours": "1.807",
+      "imedd": "0.952"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΠΙΕΡΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.810",
+      "imedd": "0.997"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΠΡΕΒΕΖΗΣ",
+      "fuel": "diesel",
+      "ours": "1.815",
+      "imedd": "0.945"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΡΕΘΥΜΝΗΣ",
+      "fuel": "diesel",
+      "ours": "1.874",
+      "imedd": "1.129"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΡΟΔΟΠΗΣ",
+      "fuel": "autogas",
+      "ours": "0.980",
+      "imedd": "1.762"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΡΟΔΟΠΗΣ",
+      "fuel": "diesel",
+      "ours": "1.825",
+      "imedd": "0.980"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΡΟΔΟΠΗΣ",
+      "fuel": "super",
+      "ours": "1.762",
+      "imedd": "1.825"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΣΑΜΟΥ",
+      "fuel": "diesel",
+      "ours": "1.896",
+      "imedd": "1.143"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΣΕΡΡΩΝ",
+      "fuel": "diesel",
+      "ours": "1.811",
+      "imedd": "0.986"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΤΡΙΚΑΛΩΝ",
+      "fuel": "diesel",
+      "ours": "1.816",
+      "imedd": "0.962"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΦΘΙΩΤΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "1.841",
+      "imedd": "1.013"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΦΛΩΡΙΝΗΣ",
+      "fuel": "diesel",
+      "ours": "1.856",
+      "imedd": "0.992"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΦΩΚΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "1.904",
+      "imedd": "1.058"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΧΑΛΚΙΔΙΚΗΣ",
+      "fuel": "diesel",
+      "ours": "1.851",
+      "imedd": "0.990"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΧΑΝΙΩΝ",
+      "fuel": "diesel",
+      "ours": "1.866",
+      "imedd": "1.145"
+    },
+    {
+      "day": "2022-09-29",
+      "prefecture": "ΧΙΟΥ",
+      "fuel": "diesel",
+      "ours": "1.800",
+      "imedd": "1.235"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.051",
+      "imedd": "1.037"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "2.004",
+      "imedd": "0.990"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΑΡΚΑΔΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.009",
+      "imedd": "0.997"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΑΡΤΗΣ",
+      "fuel": "diesel",
+      "ours": "2.011",
+      "imedd": "1.006"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΑΤΤΙΚΗΣ",
+      "fuel": "diesel",
+      "ours": "2.015",
+      "imedd": "0.936"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΑΧΑΪΑΣ",
+      "fuel": "diesel",
+      "ours": "2.058",
+      "imedd": "1.023"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΒΟΙΩΤΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.028",
+      "imedd": "0.992"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΓΡΕΒΕΝΩΝ",
+      "fuel": "diesel",
+      "ours": "2.056",
+      "imedd": "0.993"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΔΡΑΜΑΣ",
+      "fuel": "diesel",
+      "ours": "2.017",
+      "imedd": "0.977"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΔΩΔΕΚΑΝΗΣΟΥ",
+      "fuel": "diesel",
+      "ours": "2.087",
+      "imedd": "1.191"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΕΒΡΟΥ",
+      "fuel": "diesel",
+      "ours": "2.025",
+      "imedd": "1.034"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΕΥΒΟΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.037",
+      "imedd": "1.004"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΕΥΡΥΤΑΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.096",
+      "imedd": "1.036"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΖΑΚΥΝΘΟΥ",
+      "fuel": "diesel",
+      "ours": "1.994",
+      "imedd": "1.027"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΗΛΕΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.992",
+      "imedd": "0.981"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΗΜΑΘΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.994",
+      "imedd": "0.937"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΗΡΑΚΛΕΙΟΥ",
+      "fuel": "diesel",
+      "ours": "2.055",
+      "imedd": "1.071"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΘΕΣΠΡΩΤΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.046",
+      "imedd": "1.054"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΘΕΣΣΑΛΟΝΙΚΗΣ",
+      "fuel": "diesel",
+      "ours": "2.002",
+      "imedd": "0.964"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΙΩΑΝΝΙΝΩΝ",
+      "fuel": "diesel",
+      "ours": "2.008",
+      "imedd": "0.986"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΚΑΒΑΛΑΣ",
+      "fuel": "diesel",
+      "ours": "2.013",
+      "imedd": "0.992"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΚΑΡΔΙΤΣΗΣ",
+      "fuel": "diesel",
+      "ours": "2.041",
+      "imedd": "0.986"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΚΑΣΤΟΡΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.023",
+      "imedd": "0.983"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΚΕΡΚΥΡΑΣ",
+      "fuel": "diesel",
+      "ours": "2.044",
+      "imedd": "1.151"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΚΕΦΑΛΛΗΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.039",
+      "imedd": "1.119"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΚΙΛΚΙΣ",
+      "fuel": "diesel",
+      "ours": "1.998",
+      "imedd": "0.986"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΚΟΖΑΝΗΣ",
+      "fuel": "diesel",
+      "ours": "2.035",
+      "imedd": "0.994"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΚΟΡΙΝΘΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.962",
+      "imedd": "0.981"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΚΥΚΛΑΔΩΝ",
+      "fuel": "diesel",
+      "ours": "2.178",
+      "imedd": "1.211"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΛΑΚΩΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.019",
+      "imedd": "1.030"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΛΑΡΙΣΗΣ",
+      "fuel": "autogas",
+      "ours": "0.997",
+      "imedd": "2.245"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΛΑΡΙΣΗΣ",
+      "fuel": "diesel",
+      "ours": "2.012",
+      "imedd": "0.997"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΛΑΡΙΣΗΣ",
+      "fuel": "super",
+      "ours": "2.245",
+      "imedd": "2.012"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΛΑΣΙΘΙΟΥ",
+      "fuel": "diesel",
+      "ours": "2.056",
+      "imedd": "1.141"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΛΕΣΒΟΥ",
+      "fuel": "diesel",
+      "ours": "1.959",
+      "imedd": "1.120"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΛΕΥΚΑΔΟΣ",
+      "fuel": "diesel",
+      "ours": "2.025",
+      "imedd": "1.003"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΜΑΓΝΗΣΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.021",
+      "imedd": "0.984"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΜΕΣΣΗΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.011",
+      "imedd": "1.025"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΞΑΝΘΗΣ",
+      "fuel": "diesel",
+      "ours": "2.025",
+      "imedd": "0.963"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΠΕΛΛΗΣ",
+      "fuel": "diesel",
+      "ours": "1.999",
+      "imedd": "0.965"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΠΙΕΡΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.013",
+      "imedd": "1.001"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΠΡΕΒΕΖΗΣ",
+      "fuel": "diesel",
+      "ours": "2.033",
+      "imedd": "0.978"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΡΕΘΥΜΝΗΣ",
+      "fuel": "diesel",
+      "ours": "2.082",
+      "imedd": "1.148"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΡΟΔΟΠΗΣ",
+      "fuel": "diesel",
+      "ours": "2.035",
+      "imedd": "0.985"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΣΑΜΟΥ",
+      "fuel": "diesel",
+      "ours": "2.011",
+      "imedd": "1.138"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΣΕΡΡΩΝ",
+      "fuel": "diesel",
+      "ours": "2.005",
+      "imedd": "1.003"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΤΡΙΚΑΛΩΝ",
+      "fuel": "diesel",
+      "ours": "1.999",
+      "imedd": "0.987"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΦΘΙΩΤΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "2.044",
+      "imedd": "1.027"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΦΛΩΡΙΝΗΣ",
+      "fuel": "diesel",
+      "ours": "2.011",
+      "imedd": "1.006"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΦΩΚΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "2.094",
+      "imedd": "1.058"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΧΑΛΚΙΔΙΚΗΣ",
+      "fuel": "diesel",
+      "ours": "2.025",
+      "imedd": "1.010"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΧΑΝΙΩΝ",
+      "fuel": "diesel",
+      "ours": "2.086",
+      "imedd": "1.147"
+    },
+    {
+      "day": "2022-10-09",
+      "prefecture": "ΧΙΟΥ",
+      "fuel": "diesel",
+      "ours": "1.893",
+      "imedd": "1.269"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.074",
+      "imedd": "1.423"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.146",
+      "imedd": "1.074"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "autogas",
+      "ours": "1.034",
+      "imedd": "1.399"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "2.113",
+      "imedd": "1.034"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΑΡΚΑΔΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.032",
+      "imedd": "1.403"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΑΡΚΑΔΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.134",
+      "imedd": "1.032"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΑΡΤΗΣ",
+      "fuel": "autogas",
+      "ours": "1.040",
+      "imedd": "1.410"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΑΡΤΗΣ",
+      "fuel": "diesel",
+      "ours": "2.105",
+      "imedd": "1.040"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΑΤΤΙΚΗΣ",
+      "fuel": "autogas",
+      "ours": "0.948",
+      "imedd": "1.356"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΑΤΤΙΚΗΣ",
+      "fuel": "diesel",
+      "ours": "2.079",
+      "imedd": "0.948"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΑΧΑΪΑΣ",
+      "fuel": "autogas",
+      "ours": "1.051",
+      "imedd": "1.392"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΑΧΑΪΑΣ",
+      "fuel": "diesel",
+      "ours": "2.121",
+      "imedd": "1.051"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΒΟΙΩΤΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.032",
+      "imedd": "1.400"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΒΟΙΩΤΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.116",
+      "imedd": "1.032"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΓΡΕΒΕΝΩΝ",
+      "fuel": "autogas",
+      "ours": "1.029",
+      "imedd": "1.417"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΓΡΕΒΕΝΩΝ",
+      "fuel": "diesel",
+      "ours": "2.158",
+      "imedd": "1.029"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΔΡΑΜΑΣ",
+      "fuel": "autogas",
+      "ours": "0.974",
+      "imedd": "1.359"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΔΡΑΜΑΣ",
+      "fuel": "diesel",
+      "ours": "2.097",
+      "imedd": "0.974"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΔΩΔΕΚΑΝΗΣΟΥ",
+      "fuel": "autogas",
+      "ours": "1.204",
+      "imedd": "1.468"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΔΩΔΕΚΑΝΗΣΟΥ",
+      "fuel": "diesel",
+      "ours": "2.226",
+      "imedd": "1.204"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΕΒΡΟΥ",
+      "fuel": "autogas",
+      "ours": "1.054",
+      "imedd": "1.399"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΕΒΡΟΥ",
+      "fuel": "diesel",
+      "ours": "2.133",
+      "imedd": "1.054"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΕΥΒΟΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.014",
+      "imedd": "1.408"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΕΥΒΟΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.131",
+      "imedd": "1.014"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΕΥΡΥΤΑΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.051",
+      "imedd": "1.446"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΕΥΡΥΤΑΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.194",
+      "imedd": "1.051"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΖΑΚΥΝΘΟΥ",
+      "fuel": "autogas",
+      "ours": "1.100",
+      "imedd": "1.408"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΖΑΚΥΝΘΟΥ",
+      "fuel": "diesel",
+      "ours": "2.138",
+      "imedd": "1.100"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΗΛΕΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.017",
+      "imedd": "1.391"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΗΛΕΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.111",
+      "imedd": "1.017"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΗΜΑΘΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.969",
+      "imedd": "1.377"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΗΜΑΘΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.097",
+      "imedd": "0.969"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΗΡΑΚΛΕΙΟΥ",
+      "fuel": "autogas",
+      "ours": "1.084",
+      "imedd": "1.417"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΗΡΑΚΛΕΙΟΥ",
+      "fuel": "diesel",
+      "ours": "2.155",
+      "imedd": "1.084"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΘΕΣΠΡΩΤΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.067",
+      "imedd": "1.429"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΘΕΣΠΡΩΤΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.134",
+      "imedd": "1.067"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΘΕΣΣΑΛΟΝΙΚΗΣ",
+      "fuel": "autogas",
+      "ours": "0.977",
+      "imedd": "1.362"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΘΕΣΣΑΛΟΝΙΚΗΣ",
+      "fuel": "diesel",
+      "ours": "2.081",
+      "imedd": "0.977"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΙΩΑΝΝΙΝΩΝ",
+      "fuel": "autogas",
+      "ours": "1.008",
+      "imedd": "1.386"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΙΩΑΝΝΙΝΩΝ",
+      "fuel": "diesel",
+      "ours": "2.121",
+      "imedd": "1.008"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΚΑΒΑΛΑΣ",
+      "fuel": "autogas",
+      "ours": "1.035",
+      "imedd": "1.390"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΚΑΒΑΛΑΣ",
+      "fuel": "diesel",
+      "ours": "2.116",
+      "imedd": "1.035"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΚΑΡΔΙΤΣΗΣ",
+      "fuel": "autogas",
+      "ours": "1.014",
+      "imedd": "1.387"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΚΑΡΔΙΤΣΗΣ",
+      "fuel": "diesel",
+      "ours": "2.122",
+      "imedd": "1.014"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΚΑΣΤΟΡΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.010",
+      "imedd": "1.390"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΚΑΣΤΟΡΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.142",
+      "imedd": "1.010"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΚΕΡΚΥΡΑΣ",
+      "fuel": "autogas",
+      "ours": "1.162",
+      "imedd": "1.459"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΚΕΡΚΥΡΑΣ",
+      "fuel": "diesel",
+      "ours": "2.166",
+      "imedd": "1.162"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΚΕΦΑΛΛΗΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.159",
+      "imedd": "1.437"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΚΕΦΑΛΛΗΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.199",
+      "imedd": "1.159"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΚΙΛΚΙΣ",
+      "fuel": "autogas",
+      "ours": "1.002",
+      "imedd": "1.390"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΚΙΛΚΙΣ",
+      "fuel": "diesel",
+      "ours": "2.104",
+      "imedd": "1.002"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΚΟΖΑΝΗΣ",
+      "fuel": "autogas",
+      "ours": "1.001",
+      "imedd": "1.388"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΚΟΖΑΝΗΣ",
+      "fuel": "diesel",
+      "ours": "2.118",
+      "imedd": "1.001"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΚΟΡΙΝΘΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.010",
+      "imedd": "1.377"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΚΟΡΙΝΘΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.115",
+      "imedd": "1.010"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΚΥΚΛΑΔΩΝ",
+      "fuel": "autogas",
+      "ours": "1.253",
+      "imedd": "1.557"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΚΥΚΛΑΔΩΝ",
+      "fuel": "diesel",
+      "ours": "2.325",
+      "imedd": "1.253"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΛΑΚΩΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.043",
+      "imedd": "1.414"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΛΑΚΩΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.137",
+      "imedd": "1.043"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΛΑΡΙΣΗΣ",
+      "fuel": "autogas",
+      "ours": "1.015",
+      "imedd": "1.393"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΛΑΡΙΣΗΣ",
+      "fuel": "diesel",
+      "ours": "2.104",
+      "imedd": "1.015"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΛΑΣΙΘΙΟΥ",
+      "fuel": "autogas",
+      "ours": "1.157",
+      "imedd": "1.421"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΛΑΣΙΘΙΟΥ",
+      "fuel": "diesel",
+      "ours": "2.161",
+      "imedd": "1.157"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΛΕΣΒΟΥ",
+      "fuel": "autogas",
+      "ours": "1.142",
+      "imedd": "1.482"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΛΕΣΒΟΥ",
+      "fuel": "diesel",
+      "ours": "2.161",
+      "imedd": "1.142"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΛΕΥΚΑΔΟΣ",
+      "fuel": "autogas",
+      "ours": "1.006",
+      "imedd": "1.410"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΛΕΥΚΑΔΟΣ",
+      "fuel": "diesel",
+      "ours": "2.173",
+      "imedd": "1.006"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΜΑΓΝΗΣΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.039",
+      "imedd": "1.446"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΜΑΓΝΗΣΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.145",
+      "imedd": "1.039"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΜΕΣΣΗΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.047",
+      "imedd": "1.420"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΜΕΣΣΗΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.130",
+      "imedd": "1.047"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΞΑΝΘΗΣ",
+      "fuel": "autogas",
+      "ours": "0.952",
+      "imedd": "1.402"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΞΑΝΘΗΣ",
+      "fuel": "diesel",
+      "ours": "2.142",
+      "imedd": "0.952"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΠΕΛΛΗΣ",
+      "fuel": "autogas",
+      "ours": "0.989",
+      "imedd": "1.357"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΠΕΛΛΗΣ",
+      "fuel": "diesel",
+      "ours": "2.110",
+      "imedd": "0.989"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΠΙΕΡΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.018",
+      "imedd": "1.356"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΠΙΕΡΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.093",
+      "imedd": "1.018"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΠΡΕΒΕΖΗΣ",
+      "fuel": "autogas",
+      "ours": "1.011",
+      "imedd": "1.394"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΠΡΕΒΕΖΗΣ",
+      "fuel": "diesel",
+      "ours": "2.112",
+      "imedd": "1.011"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΡΕΘΥΜΝΗΣ",
+      "fuel": "autogas",
+      "ours": "1.118",
+      "imedd": "1.455"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΡΕΘΥΜΝΗΣ",
+      "fuel": "diesel",
+      "ours": "2.171",
+      "imedd": "1.118"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΡΟΔΟΠΗΣ",
+      "fuel": "autogas",
+      "ours": "1.031",
+      "imedd": "1.398"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΡΟΔΟΠΗΣ",
+      "fuel": "diesel",
+      "ours": "2.119",
+      "imedd": "1.031"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΣΑΜΟΥ",
+      "fuel": "autogas",
+      "ours": "1.167",
+      "imedd": "1.446"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΣΑΜΟΥ",
+      "fuel": "diesel",
+      "ours": "2.164",
+      "imedd": "1.167"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΣΕΡΡΩΝ",
+      "fuel": "autogas",
+      "ours": "1.028",
+      "imedd": "1.369"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΣΕΡΡΩΝ",
+      "fuel": "diesel",
+      "ours": "2.108",
+      "imedd": "1.028"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΤΡΙΚΑΛΩΝ",
+      "fuel": "autogas",
+      "ours": "1.001",
+      "imedd": "1.372"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΤΡΙΚΑΛΩΝ",
+      "fuel": "diesel",
+      "ours": "2.107",
+      "imedd": "1.001"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΦΘΙΩΤΙΔΟΣ",
+      "fuel": "autogas",
+      "ours": "1.050",
+      "imedd": "1.417"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΦΘΙΩΤΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "2.137",
+      "imedd": "1.050"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΦΛΩΡΙΝΗΣ",
+      "fuel": "autogas",
+      "ours": "1.037",
+      "imedd": "1.401"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΦΛΩΡΙΝΗΣ",
+      "fuel": "diesel",
+      "ours": "2.143",
+      "imedd": "1.037"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΦΩΚΙΔΟΣ",
+      "fuel": "autogas",
+      "ours": "1.083",
+      "imedd": "1.451"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΦΩΚΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "2.181",
+      "imedd": "1.083"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΧΑΛΚΙΔΙΚΗΣ",
+      "fuel": "autogas",
+      "ours": "1.025",
+      "imedd": "1.399"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΧΑΛΚΙΔΙΚΗΣ",
+      "fuel": "diesel",
+      "ours": "2.150",
+      "imedd": "1.025"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΧΑΝΙΩΝ",
+      "fuel": "autogas",
+      "ours": "1.145",
+      "imedd": "1.420"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΧΑΝΙΩΝ",
+      "fuel": "diesel",
+      "ours": "2.158",
+      "imedd": "1.145"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΧΙΟΥ",
+      "fuel": "autogas",
+      "ours": "1.289",
+      "imedd": "1.388"
+    },
+    {
+      "day": "2022-10-29",
+      "prefecture": "ΧΙΟΥ",
+      "fuel": "diesel",
+      "ours": "2.046",
+      "imedd": "1.289"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.072",
+      "imedd": "1.383"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.124",
+      "imedd": "1.072"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "autogas",
+      "ours": "1.020",
+      "imedd": "1.362"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "2.087",
+      "imedd": "1.020"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΑΡΚΑΔΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.029",
+      "imedd": "1.360"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΑΡΚΑΔΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.103",
+      "imedd": "1.029"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΑΡΤΗΣ",
+      "fuel": "autogas",
+      "ours": "1.038",
+      "imedd": "1.366"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΑΡΤΗΣ",
+      "fuel": "diesel",
+      "ours": "2.073",
+      "imedd": "1.038"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΑΤΤΙΚΗΣ",
+      "fuel": "autogas",
+      "ours": "0.948",
+      "imedd": "1.318"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΑΤΤΙΚΗΣ",
+      "fuel": "diesel",
+      "ours": "2.063",
+      "imedd": "0.948"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΑΧΑΪΑΣ",
+      "fuel": "autogas",
+      "ours": "1.039",
+      "imedd": "1.347"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΑΧΑΪΑΣ",
+      "fuel": "diesel",
+      "ours": "2.103",
+      "imedd": "1.039"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΒΟΙΩΤΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.028",
+      "imedd": "1.356"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΒΟΙΩΤΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.092",
+      "imedd": "1.028"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΓΡΕΒΕΝΩΝ",
+      "fuel": "autogas",
+      "ours": "1.033",
+      "imedd": "1.373"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΓΡΕΒΕΝΩΝ",
+      "fuel": "diesel",
+      "ours": "2.125",
+      "imedd": "1.033"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΔΡΑΜΑΣ",
+      "fuel": "autogas",
+      "ours": "0.980",
+      "imedd": "1.326"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΔΡΑΜΑΣ",
+      "fuel": "diesel",
+      "ours": "2.066",
+      "imedd": "0.980"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΔΩΔΕΚΑΝΗΣΟΥ",
+      "fuel": "autogas",
+      "ours": "1.202",
+      "imedd": "1.445"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΔΩΔΕΚΑΝΗΣΟΥ",
+      "fuel": "diesel",
+      "ours": "2.200",
+      "imedd": "1.202"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΕΒΡΟΥ",
+      "fuel": "autogas",
+      "ours": "1.059",
+      "imedd": "1.366"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΕΒΡΟΥ",
+      "fuel": "diesel",
+      "ours": "2.105",
+      "imedd": "1.059"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΕΥΒΟΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.019",
+      "imedd": "1.371"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΕΥΒΟΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.108",
+      "imedd": "1.019"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΕΥΡΥΤΑΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.042",
+      "imedd": "1.385"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΕΥΡΥΤΑΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.174",
+      "imedd": "1.042"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΖΑΚΥΝΘΟΥ",
+      "fuel": "autogas",
+      "ours": "1.132",
+      "imedd": "1.374"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΖΑΚΥΝΘΟΥ",
+      "fuel": "diesel",
+      "ours": "2.119",
+      "imedd": "1.132"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΗΛΕΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.006",
+      "imedd": "1.347"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΗΛΕΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.087",
+      "imedd": "1.006"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΗΜΑΘΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.965",
+      "imedd": "1.342"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΗΜΑΘΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.072",
+      "imedd": "0.965"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΗΡΑΚΛΕΙΟΥ",
+      "fuel": "autogas",
+      "ours": "1.080",
+      "imedd": "1.393"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΗΡΑΚΛΕΙΟΥ",
+      "fuel": "diesel",
+      "ours": "2.136",
+      "imedd": "1.080"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΘΕΣΠΡΩΤΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.059",
+      "imedd": "1.373"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΘΕΣΠΡΩΤΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.105",
+      "imedd": "1.059"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΘΕΣΣΑΛΟΝΙΚΗΣ",
+      "fuel": "autogas",
+      "ours": "0.978",
+      "imedd": "1.323"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΘΕΣΣΑΛΟΝΙΚΗΣ",
+      "fuel": "diesel",
+      "ours": "2.060",
+      "imedd": "0.978"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΙΩΑΝΝΙΝΩΝ",
+      "fuel": "autogas",
+      "ours": "1.000",
+      "imedd": "1.353"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΙΩΑΝΝΙΝΩΝ",
+      "fuel": "diesel",
+      "ours": "2.099",
+      "imedd": "1.000"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΚΑΒΑΛΑΣ",
+      "fuel": "autogas",
+      "ours": "1.028",
+      "imedd": "1.358"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΚΑΒΑΛΑΣ",
+      "fuel": "diesel",
+      "ours": "2.092",
+      "imedd": "1.028"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΚΑΡΔΙΤΣΗΣ",
+      "fuel": "autogas",
+      "ours": "1.016",
+      "imedd": "1.348"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΚΑΡΔΙΤΣΗΣ",
+      "fuel": "diesel",
+      "ours": "2.088",
+      "imedd": "1.016"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΚΑΣΤΟΡΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.004",
+      "imedd": "1.354"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΚΑΣΤΟΡΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.112",
+      "imedd": "1.004"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΚΕΡΚΥΡΑΣ",
+      "fuel": "autogas",
+      "ours": "1.162",
+      "imedd": "1.420"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΚΕΡΚΥΡΑΣ",
+      "fuel": "diesel",
+      "ours": "2.138",
+      "imedd": "1.162"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΚΕΦΑΛΛΗΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.159",
+      "imedd": "1.418"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΚΕΦΑΛΛΗΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.176",
+      "imedd": "1.159"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΚΙΛΚΙΣ",
+      "fuel": "autogas",
+      "ours": "1.006",
+      "imedd": "1.339"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΚΙΛΚΙΣ",
+      "fuel": "diesel",
+      "ours": "2.087",
+      "imedd": "1.006"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΚΟΖΑΝΗΣ",
+      "fuel": "autogas",
+      "ours": "0.999",
+      "imedd": "1.349"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΚΟΖΑΝΗΣ",
+      "fuel": "diesel",
+      "ours": "2.095",
+      "imedd": "0.999"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΚΟΡΙΝΘΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.012",
+      "imedd": "1.336"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΚΟΡΙΝΘΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.090",
+      "imedd": "1.012"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΚΥΚΛΑΔΩΝ",
+      "fuel": "autogas",
+      "ours": "1.278",
+      "imedd": "1.512"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΚΥΚΛΑΔΩΝ",
+      "fuel": "diesel",
+      "ours": "2.308",
+      "imedd": "1.278"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΛΑΚΩΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.038",
+      "imedd": "1.372"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΛΑΚΩΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.109",
+      "imedd": "1.038"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΛΑΡΙΣΗΣ",
+      "fuel": "autogas",
+      "ours": "1.015",
+      "imedd": "1.356"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΛΑΡΙΣΗΣ",
+      "fuel": "diesel",
+      "ours": "2.083",
+      "imedd": "1.015"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΛΑΣΙΘΙΟΥ",
+      "fuel": "autogas",
+      "ours": "1.164",
+      "imedd": "1.387"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΛΑΣΙΘΙΟΥ",
+      "fuel": "diesel",
+      "ours": "2.135",
+      "imedd": "1.164"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΛΕΣΒΟΥ",
+      "fuel": "autogas",
+      "ours": "1.138",
+      "imedd": "1.452"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΛΕΣΒΟΥ",
+      "fuel": "diesel",
+      "ours": "2.140",
+      "imedd": "1.138"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΛΕΥΚΑΔΟΣ",
+      "fuel": "autogas",
+      "ours": "1.000",
+      "imedd": "1.368"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΛΕΥΚΑΔΟΣ",
+      "fuel": "diesel",
+      "ours": "2.126",
+      "imedd": "1.000"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΜΑΓΝΗΣΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.025",
+      "imedd": "1.404"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΜΑΓΝΗΣΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.110",
+      "imedd": "1.025"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΜΕΣΣΗΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.042",
+      "imedd": "1.375"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΜΕΣΣΗΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.105",
+      "imedd": "1.042"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΞΑΝΘΗΣ",
+      "fuel": "autogas",
+      "ours": "0.956",
+      "imedd": "1.350"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΞΑΝΘΗΣ",
+      "fuel": "diesel",
+      "ours": "2.107",
+      "imedd": "0.956"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΠΕΛΛΗΣ",
+      "fuel": "autogas",
+      "ours": "0.983",
+      "imedd": "1.323"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΠΕΛΛΗΣ",
+      "fuel": "diesel",
+      "ours": "2.080",
+      "imedd": "0.983"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΠΙΕΡΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.016",
+      "imedd": "1.314"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΠΙΕΡΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.070",
+      "imedd": "1.016"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΠΡΕΒΕΖΗΣ",
+      "fuel": "autogas",
+      "ours": "0.999",
+      "imedd": "1.366"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΠΡΕΒΕΖΗΣ",
+      "fuel": "diesel",
+      "ours": "2.087",
+      "imedd": "0.999"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΡΕΘΥΜΝΗΣ",
+      "fuel": "autogas",
+      "ours": "1.160",
+      "imedd": "1.414"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΡΕΘΥΜΝΗΣ",
+      "fuel": "diesel",
+      "ours": "2.145",
+      "imedd": "1.160"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΡΟΔΟΠΗΣ",
+      "fuel": "autogas",
+      "ours": "1.032",
+      "imedd": "1.360"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΡΟΔΟΠΗΣ",
+      "fuel": "diesel",
+      "ours": "2.096",
+      "imedd": "1.032"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΣΑΜΟΥ",
+      "fuel": "autogas",
+      "ours": "1.168",
+      "imedd": "1.449"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΣΑΜΟΥ",
+      "fuel": "diesel",
+      "ours": "2.168",
+      "imedd": "1.168"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΣΕΡΡΩΝ",
+      "fuel": "autogas",
+      "ours": "1.023",
+      "imedd": "1.332"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΣΕΡΡΩΝ",
+      "fuel": "diesel",
+      "ours": "2.074",
+      "imedd": "1.023"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΤΡΙΚΑΛΩΝ",
+      "fuel": "autogas",
+      "ours": "1.005",
+      "imedd": "1.334"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΤΡΙΚΑΛΩΝ",
+      "fuel": "diesel",
+      "ours": "2.089",
+      "imedd": "1.005"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΦΘΙΩΤΙΔΟΣ",
+      "fuel": "autogas",
+      "ours": "1.048",
+      "imedd": "1.376"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΦΘΙΩΤΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "2.114",
+      "imedd": "1.048"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΦΛΩΡΙΝΗΣ",
+      "fuel": "autogas",
+      "ours": "1.042",
+      "imedd": "1.362"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΦΛΩΡΙΝΗΣ",
+      "fuel": "diesel",
+      "ours": "2.108",
+      "imedd": "1.042"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΦΩΚΙΔΟΣ",
+      "fuel": "autogas",
+      "ours": "1.072",
+      "imedd": "1.414"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΦΩΚΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "2.160",
+      "imedd": "1.072"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΧΑΛΚΙΔΙΚΗΣ",
+      "fuel": "autogas",
+      "ours": "1.022",
+      "imedd": "1.359"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΧΑΛΚΙΔΙΚΗΣ",
+      "fuel": "diesel",
+      "ours": "2.111",
+      "imedd": "1.022"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΧΑΝΙΩΝ",
+      "fuel": "autogas",
+      "ours": "1.145",
+      "imedd": "1.377"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΧΑΝΙΩΝ",
+      "fuel": "diesel",
+      "ours": "2.133",
+      "imedd": "1.145"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΧΙΟΥ",
+      "fuel": "autogas",
+      "ours": "1.299",
+      "imedd": "1.338"
+    },
+    {
+      "day": "2022-11-08",
+      "prefecture": "ΧΙΟΥ",
+      "fuel": "diesel",
+      "ours": "2.049",
+      "imedd": "1.299"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.069",
+      "imedd": "1.220"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.975",
+      "imedd": "1.069"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "autogas",
+      "ours": "1.004",
+      "imedd": "1.195"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "1.952",
+      "imedd": "1.004"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΑΡΚΑΔΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.017",
+      "imedd": "1.204"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΑΡΚΑΔΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.954",
+      "imedd": "1.017"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΑΡΤΗΣ",
+      "fuel": "autogas",
+      "ours": "1.025",
+      "imedd": "1.191"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΑΡΤΗΣ",
+      "fuel": "diesel",
+      "ours": "1.932",
+      "imedd": "1.025"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΑΤΤΙΚΗΣ",
+      "fuel": "autogas",
+      "ours": "0.934",
+      "imedd": "1.156"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΑΤΤΙΚΗΣ",
+      "fuel": "diesel",
+      "ours": "1.891",
+      "imedd": "0.934"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΑΧΑΪΑΣ",
+      "fuel": "autogas",
+      "ours": "1.030",
+      "imedd": "1.183"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΑΧΑΪΑΣ",
+      "fuel": "diesel",
+      "ours": "1.929",
+      "imedd": "1.030"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΒΟΙΩΤΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.033",
+      "imedd": "1.217"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΒΟΙΩΤΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.935",
+      "imedd": "1.033"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΓΡΕΒΕΝΩΝ",
+      "fuel": "autogas",
+      "ours": "1.038",
+      "imedd": "1.212"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΓΡΕΒΕΝΩΝ",
+      "fuel": "diesel",
+      "ours": "1.995",
+      "imedd": "1.038"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΔΡΑΜΑΣ",
+      "fuel": "autogas",
+      "ours": "0.993",
+      "imedd": "1.155"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΔΡΑΜΑΣ",
+      "fuel": "diesel",
+      "ours": "1.908",
+      "imedd": "0.993"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΔΩΔΕΚΑΝΗΣΟΥ",
+      "fuel": "autogas",
+      "ours": "1.181",
+      "imedd": "1.299"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΔΩΔΕΚΑΝΗΣΟΥ",
+      "fuel": "diesel",
+      "ours": "2.074",
+      "imedd": "1.181"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΕΒΡΟΥ",
+      "fuel": "autogas",
+      "ours": "1.043",
+      "imedd": "1.208"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΕΒΡΟΥ",
+      "fuel": "diesel",
+      "ours": "1.959",
+      "imedd": "1.043"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΕΥΒΟΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.002",
+      "imedd": "1.211"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΕΥΒΟΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.949",
+      "imedd": "1.002"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΕΥΡΥΤΑΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.020",
+      "imedd": "1.213"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΕΥΡΥΤΑΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.024",
+      "imedd": "1.020"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΖΑΚΥΝΘΟΥ",
+      "fuel": "autogas",
+      "ours": "1.136",
+      "imedd": "1.229"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΖΑΚΥΝΘΟΥ",
+      "fuel": "diesel",
+      "ours": "1.977",
+      "imedd": "1.136"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΗΛΕΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.993",
+      "imedd": "1.190"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΗΛΕΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.940",
+      "imedd": "0.993"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΗΜΑΘΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.951",
+      "imedd": "1.173"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΗΜΑΘΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.908",
+      "imedd": "0.951"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΗΡΑΚΛΕΙΟΥ",
+      "fuel": "autogas",
+      "ours": "1.064",
+      "imedd": "1.219"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΗΡΑΚΛΕΙΟΥ",
+      "fuel": "diesel",
+      "ours": "1.976",
+      "imedd": "1.064"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΘΕΣΠΡΩΤΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.035",
+      "imedd": "1.267"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΘΕΣΠΡΩΤΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.958",
+      "imedd": "1.035"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΘΕΣΣΑΛΟΝΙΚΗΣ",
+      "fuel": "autogas",
+      "ours": "0.962",
+      "imedd": "1.169"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΘΕΣΣΑΛΟΝΙΚΗΣ",
+      "fuel": "diesel",
+      "ours": "1.883",
+      "imedd": "0.962"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΙΩΑΝΝΙΝΩΝ",
+      "fuel": "autogas",
+      "ours": "0.988",
+      "imedd": "1.190"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΙΩΑΝΝΙΝΩΝ",
+      "fuel": "diesel",
+      "ours": "1.925",
+      "imedd": "0.988"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΚΑΒΑΛΑΣ",
+      "fuel": "autogas",
+      "ours": "1.003",
+      "imedd": "1.188"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΚΑΒΑΛΑΣ",
+      "fuel": "diesel",
+      "ours": "1.941",
+      "imedd": "1.003"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΚΑΡΔΙΤΣΗΣ",
+      "fuel": "autogas",
+      "ours": "1.002",
+      "imedd": "1.192"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΚΑΡΔΙΤΣΗΣ",
+      "fuel": "diesel",
+      "ours": "1.948",
+      "imedd": "1.002"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΚΑΣΤΟΡΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.988",
+      "imedd": "1.185"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΚΑΣΤΟΡΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.947",
+      "imedd": "0.988"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΚΕΡΚΥΡΑΣ",
+      "fuel": "autogas",
+      "ours": "1.144",
+      "imedd": "1.263"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΚΕΡΚΥΡΑΣ",
+      "fuel": "diesel",
+      "ours": "2.010",
+      "imedd": "1.144"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΚΕΦΑΛΛΗΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.159",
+      "imedd": "1.291"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΚΕΦΑΛΛΗΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.061",
+      "imedd": "1.159"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΚΙΛΚΙΣ",
+      "fuel": "autogas",
+      "ours": "0.994",
+      "imedd": "1.160"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΚΙΛΚΙΣ",
+      "fuel": "diesel",
+      "ours": "1.918",
+      "imedd": "0.994"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΚΟΖΑΝΗΣ",
+      "fuel": "autogas",
+      "ours": "0.973",
+      "imedd": "1.179"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΚΟΖΑΝΗΣ",
+      "fuel": "diesel",
+      "ours": "1.923",
+      "imedd": "0.973"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΚΟΡΙΝΘΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.996",
+      "imedd": "1.163"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΚΟΡΙΝΘΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.925",
+      "imedd": "0.996"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΚΥΚΛΑΔΩΝ",
+      "fuel": "autogas",
+      "ours": "1.203",
+      "imedd": "1.400"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΚΥΚΛΑΔΩΝ",
+      "fuel": "diesel",
+      "ours": "2.218",
+      "imedd": "1.203"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΛΑΚΩΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.027",
+      "imedd": "1.227"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΛΑΚΩΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.970",
+      "imedd": "1.027"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΛΑΡΙΣΗΣ",
+      "fuel": "autogas",
+      "ours": "0.988",
+      "imedd": "1.204"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΛΑΡΙΣΗΣ",
+      "fuel": "diesel",
+      "ours": "1.911",
+      "imedd": "0.988"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΛΑΣΙΘΙΟΥ",
+      "fuel": "autogas",
+      "ours": "1.184",
+      "imedd": "1.277"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΛΑΣΙΘΙΟΥ",
+      "fuel": "diesel",
+      "ours": "1.985",
+      "imedd": "1.184"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΛΕΣΒΟΥ",
+      "fuel": "autogas",
+      "ours": "1.125",
+      "imedd": "1.278"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΛΕΣΒΟΥ",
+      "fuel": "diesel",
+      "ours": "2.021",
+      "imedd": "1.125"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΛΕΥΚΑΔΟΣ",
+      "fuel": "autogas",
+      "ours": "1.003",
+      "imedd": "1.238"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΛΕΥΚΑΔΟΣ",
+      "fuel": "diesel",
+      "ours": "1.996",
+      "imedd": "1.003"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΜΑΓΝΗΣΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.018",
+      "imedd": "1.260"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΜΑΓΝΗΣΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.964",
+      "imedd": "1.018"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΜΕΣΣΗΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.033",
+      "imedd": "1.208"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΜΕΣΣΗΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.944",
+      "imedd": "1.033"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΞΑΝΘΗΣ",
+      "fuel": "autogas",
+      "ours": "0.926",
+      "imedd": "1.211"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΞΑΝΘΗΣ",
+      "fuel": "diesel",
+      "ours": "1.940",
+      "imedd": "0.926"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΠΕΛΛΗΣ",
+      "fuel": "autogas",
+      "ours": "0.967",
+      "imedd": "1.161"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΠΕΛΛΗΣ",
+      "fuel": "diesel",
+      "ours": "1.931",
+      "imedd": "0.967"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΠΙΕΡΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.014",
+      "imedd": "1.146"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΠΙΕΡΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.908",
+      "imedd": "1.014"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΠΡΕΒΕΖΗΣ",
+      "fuel": "autogas",
+      "ours": "0.972",
+      "imedd": "1.196"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΠΡΕΒΕΖΗΣ",
+      "fuel": "diesel",
+      "ours": "1.936",
+      "imedd": "0.972"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΡΕΘΥΜΝΗΣ",
+      "fuel": "autogas",
+      "ours": "1.120",
+      "imedd": "1.246"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΡΕΘΥΜΝΗΣ",
+      "fuel": "diesel",
+      "ours": "1.994",
+      "imedd": "1.120"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΡΟΔΟΠΗΣ",
+      "fuel": "autogas",
+      "ours": "1.038",
+      "imedd": "1.192"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΡΟΔΟΠΗΣ",
+      "fuel": "diesel",
+      "ours": "1.951",
+      "imedd": "1.038"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΣΑΜΟΥ",
+      "fuel": "autogas",
+      "ours": "1.162",
+      "imedd": "1.308"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΣΑΜΟΥ",
+      "fuel": "diesel",
+      "ours": "2.035",
+      "imedd": "1.162"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΣΕΡΡΩΝ",
+      "fuel": "autogas",
+      "ours": "1.003",
+      "imedd": "1.178"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΣΕΡΡΩΝ",
+      "fuel": "diesel",
+      "ours": "1.926",
+      "imedd": "1.003"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΤΡΙΚΑΛΩΝ",
+      "fuel": "autogas",
+      "ours": "0.976",
+      "imedd": "1.182"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΤΡΙΚΑΛΩΝ",
+      "fuel": "diesel",
+      "ours": "1.917",
+      "imedd": "0.976"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΦΘΙΩΤΙΔΟΣ",
+      "fuel": "autogas",
+      "ours": "1.031",
+      "imedd": "1.211"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΦΘΙΩΤΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "1.955",
+      "imedd": "1.031"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΦΛΩΡΙΝΗΣ",
+      "fuel": "autogas",
+      "ours": "1.035",
+      "imedd": "1.194"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΦΛΩΡΙΝΗΣ",
+      "fuel": "diesel",
+      "ours": "1.960",
+      "imedd": "1.035"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΦΩΚΙΔΟΣ",
+      "fuel": "autogas",
+      "ours": "1.048",
+      "imedd": "1.267"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΦΩΚΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "2.013",
+      "imedd": "1.048"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΧΑΛΚΙΔΙΚΗΣ",
+      "fuel": "autogas",
+      "ours": "1.013",
+      "imedd": "1.210"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΧΑΛΚΙΔΙΚΗΣ",
+      "fuel": "diesel",
+      "ours": "1.970",
+      "imedd": "1.013"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΧΑΝΙΩΝ",
+      "fuel": "autogas",
+      "ours": "1.138",
+      "imedd": "1.210"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΧΑΝΙΩΝ",
+      "fuel": "diesel",
+      "ours": "1.982",
+      "imedd": "1.138"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΧΙΟΥ",
+      "fuel": "autogas",
+      "ours": "1.299",
+      "imedd": "1.176"
+    },
+    {
+      "day": "2022-11-28",
+      "prefecture": "ΧΙΟΥ",
+      "fuel": "diesel",
+      "ours": "1.923",
+      "imedd": "1.299"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.039",
+      "imedd": "1.145"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.831",
+      "imedd": "1.039"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "autogas",
+      "ours": "0.983",
+      "imedd": "1.121"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "1.794",
+      "imedd": "0.983"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΑΡΚΑΔΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.987",
+      "imedd": "1.121"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΑΡΚΑΔΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.811",
+      "imedd": "0.987"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΑΡΤΗΣ",
+      "fuel": "autogas",
+      "ours": "0.982",
+      "imedd": "1.128"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΑΡΤΗΣ",
+      "fuel": "diesel",
+      "ours": "1.788",
+      "imedd": "0.982"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΑΤΤΙΚΗΣ",
+      "fuel": "autogas",
+      "ours": "0.901",
+      "imedd": "1.101"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΑΤΤΙΚΗΣ",
+      "fuel": "diesel",
+      "ours": "1.754",
+      "imedd": "0.901"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΑΧΑΪΑΣ",
+      "fuel": "autogas",
+      "ours": "0.995",
+      "imedd": "1.120"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΑΧΑΪΑΣ",
+      "fuel": "diesel",
+      "ours": "1.792",
+      "imedd": "0.995"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΒΟΙΩΤΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.996",
+      "imedd": "1.134"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΒΟΙΩΤΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.794",
+      "imedd": "0.996"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΓΡΕΒΕΝΩΝ",
+      "fuel": "autogas",
+      "ours": "1.012",
+      "imedd": "1.137"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΓΡΕΒΕΝΩΝ",
+      "fuel": "diesel",
+      "ours": "1.836",
+      "imedd": "1.012"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΔΡΑΜΑΣ",
+      "fuel": "autogas",
+      "ours": "0.964",
+      "imedd": "1.093"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΔΡΑΜΑΣ",
+      "fuel": "diesel",
+      "ours": "1.759",
+      "imedd": "0.964"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΔΩΔΕΚΑΝΗΣΟΥ",
+      "fuel": "autogas",
+      "ours": "1.153",
+      "imedd": "1.215"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΔΩΔΕΚΑΝΗΣΟΥ",
+      "fuel": "diesel",
+      "ours": "1.919",
+      "imedd": "1.153"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΕΒΡΟΥ",
+      "fuel": "autogas",
+      "ours": "1.011",
+      "imedd": "1.133"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΕΒΡΟΥ",
+      "fuel": "diesel",
+      "ours": "1.809",
+      "imedd": "1.011"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΕΥΒΟΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.971",
+      "imedd": "1.142"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΕΥΒΟΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.805",
+      "imedd": "0.971"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΕΥΡΥΤΑΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.987",
+      "imedd": "1.159"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΕΥΡΥΤΑΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.868",
+      "imedd": "0.987"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΖΑΚΥΝΘΟΥ",
+      "fuel": "autogas",
+      "ours": "1.088",
+      "imedd": "1.165"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΖΑΚΥΝΘΟΥ",
+      "fuel": "diesel",
+      "ours": "1.837",
+      "imedd": "1.088"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΗΛΕΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.963",
+      "imedd": "1.110"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΗΛΕΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.802",
+      "imedd": "0.963"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΗΜΑΘΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.913",
+      "imedd": "1.101"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΗΜΑΘΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.755",
+      "imedd": "0.913"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΗΡΑΚΛΕΙΟΥ",
+      "fuel": "autogas",
+      "ours": "1.038",
+      "imedd": "1.131"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΗΡΑΚΛΕΙΟΥ",
+      "fuel": "diesel",
+      "ours": "1.829",
+      "imedd": "1.038"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΘΕΣΠΡΩΤΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.998",
+      "imedd": "1.157"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΘΕΣΠΡΩΤΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.786",
+      "imedd": "0.998"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΘΕΣΣΑΛΟΝΙΚΗΣ",
+      "fuel": "autogas",
+      "ours": "0.934",
+      "imedd": "1.101"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΘΕΣΣΑΛΟΝΙΚΗΣ",
+      "fuel": "diesel",
+      "ours": "1.747",
+      "imedd": "0.934"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΙΩΑΝΝΙΝΩΝ",
+      "fuel": "autogas",
+      "ours": "0.943",
+      "imedd": "1.150"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΙΩΑΝΝΙΝΩΝ",
+      "fuel": "diesel",
+      "ours": "1.781",
+      "imedd": "0.943"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΚΑΒΑΛΑΣ",
+      "fuel": "autogas",
+      "ours": "0.982",
+      "imedd": "1.116"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΚΑΒΑΛΑΣ",
+      "fuel": "diesel",
+      "ours": "1.793",
+      "imedd": "0.982"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΚΑΡΔΙΤΣΗΣ",
+      "fuel": "autogas",
+      "ours": "0.979",
+      "imedd": "1.116"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΚΑΡΔΙΤΣΗΣ",
+      "fuel": "diesel",
+      "ours": "1.790",
+      "imedd": "0.979"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΚΑΣΤΟΡΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.956",
+      "imedd": "1.114"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΚΑΣΤΟΡΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.789",
+      "imedd": "0.956"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΚΕΡΚΥΡΑΣ",
+      "fuel": "autogas",
+      "ours": "1.125",
+      "imedd": "1.180"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΚΕΡΚΥΡΑΣ",
+      "fuel": "diesel",
+      "ours": "1.860",
+      "imedd": "1.125"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΚΕΦΑΛΛΗΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.139",
+      "imedd": "1.182"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΚΕΦΑΛΛΗΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.903",
+      "imedd": "1.139"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΚΙΛΚΙΣ",
+      "fuel": "autogas",
+      "ours": "0.974",
+      "imedd": "1.092"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΚΙΛΚΙΣ",
+      "fuel": "diesel",
+      "ours": "1.783",
+      "imedd": "0.974"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΚΟΖΑΝΗΣ",
+      "fuel": "autogas",
+      "ours": "0.936",
+      "imedd": "1.105"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΚΟΖΑΝΗΣ",
+      "fuel": "diesel",
+      "ours": "1.789",
+      "imedd": "0.936"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΚΟΡΙΝΘΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.946",
+      "imedd": "1.104"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΚΟΡΙΝΘΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.778",
+      "imedd": "0.946"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΚΥΚΛΑΔΩΝ",
+      "fuel": "autogas",
+      "ours": "1.188",
+      "imedd": "1.285"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΚΥΚΛΑΔΩΝ",
+      "fuel": "diesel",
+      "ours": "2.047",
+      "imedd": "1.188"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΛΑΚΩΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.997",
+      "imedd": "1.147"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΛΑΚΩΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.818",
+      "imedd": "0.997"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΛΑΡΙΣΗΣ",
+      "fuel": "autogas",
+      "ours": "0.950",
+      "imedd": "1.125"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΛΑΡΙΣΗΣ",
+      "fuel": "diesel",
+      "ours": "1.777",
+      "imedd": "0.950"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΛΑΣΙΘΙΟΥ",
+      "fuel": "autogas",
+      "ours": "1.116",
+      "imedd": "1.190"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΛΑΣΙΘΙΟΥ",
+      "fuel": "diesel",
+      "ours": "1.829",
+      "imedd": "1.116"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΛΕΣΒΟΥ",
+      "fuel": "autogas",
+      "ours": "1.104",
+      "imedd": "1.176"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΛΕΣΒΟΥ",
+      "fuel": "diesel",
+      "ours": "1.851",
+      "imedd": "1.104"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΛΕΥΚΑΔΟΣ",
+      "fuel": "autogas",
+      "ours": "0.984",
+      "imedd": "1.169"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΛΕΥΚΑΔΟΣ",
+      "fuel": "diesel",
+      "ours": "1.860",
+      "imedd": "0.984"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΜΑΓΝΗΣΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.010",
+      "imedd": "1.178"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΜΑΓΝΗΣΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.813",
+      "imedd": "1.010"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΜΕΣΣΗΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.995",
+      "imedd": "1.127"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΜΕΣΣΗΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.793",
+      "imedd": "0.995"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΞΑΝΘΗΣ",
+      "fuel": "autogas",
+      "ours": "0.910",
+      "imedd": "1.113"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΞΑΝΘΗΣ",
+      "fuel": "diesel",
+      "ours": "1.797",
+      "imedd": "0.910"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΠΕΛΛΗΣ",
+      "fuel": "autogas",
+      "ours": "0.923",
+      "imedd": "1.087"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΠΕΛΛΗΣ",
+      "fuel": "diesel",
+      "ours": "1.778",
+      "imedd": "0.923"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΠΙΕΡΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.972",
+      "imedd": "1.086"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΠΙΕΡΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.776",
+      "imedd": "0.972"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΠΡΕΒΕΖΗΣ",
+      "fuel": "autogas",
+      "ours": "0.947",
+      "imedd": "1.115"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΠΡΕΒΕΖΗΣ",
+      "fuel": "diesel",
+      "ours": "1.783",
+      "imedd": "0.947"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΡΕΘΥΜΝΗΣ",
+      "fuel": "autogas",
+      "ours": "1.106",
+      "imedd": "1.182"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΡΕΘΥΜΝΗΣ",
+      "fuel": "diesel",
+      "ours": "1.841",
+      "imedd": "1.106"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΡΟΔΟΠΗΣ",
+      "fuel": "autogas",
+      "ours": "0.998",
+      "imedd": "1.125"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΡΟΔΟΠΗΣ",
+      "fuel": "diesel",
+      "ours": "1.788",
+      "imedd": "0.998"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΣΑΜΟΥ",
+      "fuel": "autogas",
+      "ours": "1.127",
+      "imedd": "1.178"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΣΑΜΟΥ",
+      "fuel": "diesel",
+      "ours": "1.901",
+      "imedd": "1.127"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΣΕΡΡΩΝ",
+      "fuel": "autogas",
+      "ours": "0.979",
+      "imedd": "1.094"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΣΕΡΡΩΝ",
+      "fuel": "diesel",
+      "ours": "1.779",
+      "imedd": "0.979"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΤΡΙΚΑΛΩΝ",
+      "fuel": "autogas",
+      "ours": "0.946",
+      "imedd": "1.100"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΤΡΙΚΑΛΩΝ",
+      "fuel": "diesel",
+      "ours": "1.770",
+      "imedd": "0.946"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΦΘΙΩΤΙΔΟΣ",
+      "fuel": "autogas",
+      "ours": "0.998",
+      "imedd": "1.134"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΦΘΙΩΤΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "1.813",
+      "imedd": "0.998"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΦΛΩΡΙΝΗΣ",
+      "fuel": "autogas",
+      "ours": "0.990",
+      "imedd": "1.101"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΦΛΩΡΙΝΗΣ",
+      "fuel": "diesel",
+      "ours": "1.809",
+      "imedd": "0.990"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΦΩΚΙΔΟΣ",
+      "fuel": "autogas",
+      "ours": "0.997",
+      "imedd": "1.180"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΦΩΚΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "1.852",
+      "imedd": "0.997"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΧΑΛΚΙΔΙΚΗΣ",
+      "fuel": "autogas",
+      "ours": "0.992",
+      "imedd": "1.129"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΧΑΛΚΙΔΙΚΗΣ",
+      "fuel": "diesel",
+      "ours": "1.823",
+      "imedd": "0.992"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΧΑΝΙΩΝ",
+      "fuel": "autogas",
+      "ours": "1.119",
+      "imedd": "1.136"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΧΑΝΙΩΝ",
+      "fuel": "diesel",
+      "ours": "1.839",
+      "imedd": "1.119"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΧΙΟΥ",
+      "fuel": "autogas",
+      "ours": "1.258",
+      "imedd": "1.100"
+    },
+    {
+      "day": "2022-12-18",
+      "prefecture": "ΧΙΟΥ",
+      "fuel": "diesel",
+      "ours": "1.767",
+      "imedd": "1.258"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.017",
+      "imedd": "1.220"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.574",
+      "imedd": "1.017"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "autogas",
+      "ours": "0.982",
+      "imedd": "1.201"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "1.554",
+      "imedd": "0.982"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΑΡΚΑΔΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.986",
+      "imedd": "1.221"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΑΡΚΑΔΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.569",
+      "imedd": "0.986"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΑΡΤΗΣ",
+      "fuel": "autogas",
+      "ours": "0.975",
+      "imedd": "1.221"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΑΡΤΗΣ",
+      "fuel": "diesel",
+      "ours": "1.548",
+      "imedd": "0.975"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΑΤΤΙΚΗΣ",
+      "fuel": "autogas",
+      "ours": "0.932",
+      "imedd": "1.181"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΑΤΤΙΚΗΣ",
+      "fuel": "diesel",
+      "ours": "1.525",
+      "imedd": "0.932"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΑΧΑΪΑΣ",
+      "fuel": "autogas",
+      "ours": "0.989",
+      "imedd": "1.201"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΑΧΑΪΑΣ",
+      "fuel": "diesel",
+      "ours": "1.567",
+      "imedd": "0.989"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΒΟΙΩΤΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.007",
+      "imedd": "1.206"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΒΟΙΩΤΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.558",
+      "imedd": "1.007"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΓΡΕΒΕΝΩΝ",
+      "fuel": "autogas",
+      "ours": "1.014",
+      "imedd": "1.217"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΓΡΕΒΕΝΩΝ",
+      "fuel": "diesel",
+      "ours": "1.580",
+      "imedd": "1.014"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΔΡΑΜΑΣ",
+      "fuel": "autogas",
+      "ours": "0.944",
+      "imedd": "1.170"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΔΡΑΜΑΣ",
+      "fuel": "diesel",
+      "ours": "1.524",
+      "imedd": "0.944"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΔΩΔΕΚΑΝΗΣΟΥ",
+      "fuel": "autogas",
+      "ours": "1.177",
+      "imedd": "1.341"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΔΩΔΕΚΑΝΗΣΟΥ",
+      "fuel": "diesel",
+      "ours": "1.686",
+      "imedd": "1.177"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΕΒΡΟΥ",
+      "fuel": "autogas",
+      "ours": "1.001",
+      "imedd": "1.203"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΕΒΡΟΥ",
+      "fuel": "diesel",
+      "ours": "1.555",
+      "imedd": "1.001"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΕΥΒΟΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.000",
+      "imedd": "1.211"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΕΥΒΟΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.578",
+      "imedd": "1.000"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΕΥΡΥΤΑΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.044",
+      "imedd": "1.222"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΕΥΡΥΤΑΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.616",
+      "imedd": "1.044"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΖΑΚΥΝΘΟΥ",
+      "fuel": "autogas",
+      "ours": "1.086",
+      "imedd": "1.213"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΖΑΚΥΝΘΟΥ",
+      "fuel": "diesel",
+      "ours": "1.579",
+      "imedd": "1.086"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΗΛΕΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.972",
+      "imedd": "1.204"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΗΛΕΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.547",
+      "imedd": "0.972"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΗΜΑΘΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.937",
+      "imedd": "1.196"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΗΜΑΘΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.530",
+      "imedd": "0.937"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΗΡΑΚΛΕΙΟΥ",
+      "fuel": "autogas",
+      "ours": "1.057",
+      "imedd": "1.228"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΗΡΑΚΛΕΙΟΥ",
+      "fuel": "diesel",
+      "ours": "1.594",
+      "imedd": "1.057"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΘΕΣΠΡΩΤΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.003",
+      "imedd": "1.212"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΘΕΣΠΡΩΤΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.574",
+      "imedd": "1.003"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΘΕΣΣΑΛΟΝΙΚΗΣ",
+      "fuel": "autogas",
+      "ours": "0.952",
+      "imedd": "1.177"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΘΕΣΣΑΛΟΝΙΚΗΣ",
+      "fuel": "diesel",
+      "ours": "1.522",
+      "imedd": "0.952"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΙΩΑΝΝΙΝΩΝ",
+      "fuel": "autogas",
+      "ours": "0.956",
+      "imedd": "1.198"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΙΩΑΝΝΙΝΩΝ",
+      "fuel": "diesel",
+      "ours": "1.551",
+      "imedd": "0.956"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΚΑΒΑΛΑΣ",
+      "fuel": "autogas",
+      "ours": "0.979",
+      "imedd": "1.195"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΚΑΒΑΛΑΣ",
+      "fuel": "diesel",
+      "ours": "1.552",
+      "imedd": "0.979"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΚΑΡΔΙΤΣΗΣ",
+      "fuel": "autogas",
+      "ours": "0.988",
+      "imedd": "1.201"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΚΑΡΔΙΤΣΗΣ",
+      "fuel": "diesel",
+      "ours": "1.566",
+      "imedd": "0.988"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΚΑΣΤΟΡΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.954",
+      "imedd": "1.196"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΚΑΣΤΟΡΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.561",
+      "imedd": "0.954"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΚΕΡΚΥΡΑΣ",
+      "fuel": "autogas",
+      "ours": "1.143",
+      "imedd": "1.253"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΚΕΡΚΥΡΑΣ",
+      "fuel": "diesel",
+      "ours": "1.597",
+      "imedd": "1.143"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΚΕΦΑΛΛΗΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.097",
+      "imedd": "1.237"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΚΕΦΑΛΛΗΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.622",
+      "imedd": "1.097"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΚΙΛΚΙΣ",
+      "fuel": "autogas",
+      "ours": "0.965",
+      "imedd": "1.190"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΚΙΛΚΙΣ",
+      "fuel": "diesel",
+      "ours": "1.554",
+      "imedd": "0.965"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΚΟΖΑΝΗΣ",
+      "fuel": "autogas",
+      "ours": "0.957",
+      "imedd": "1.190"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΚΟΖΑΝΗΣ",
+      "fuel": "diesel",
+      "ours": "1.545",
+      "imedd": "0.957"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΚΟΡΙΝΘΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.975",
+      "imedd": "1.185"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΚΟΡΙΝΘΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.543",
+      "imedd": "0.975"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΚΥΚΛΑΔΩΝ",
+      "fuel": "autogas",
+      "ours": "1.156",
+      "imedd": "1.355"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΚΥΚΛΑΔΩΝ",
+      "fuel": "diesel",
+      "ours": "1.782",
+      "imedd": "1.156"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΛΑΚΩΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.011",
+      "imedd": "1.225"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΛΑΚΩΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.565",
+      "imedd": "1.011"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΛΑΡΙΣΗΣ",
+      "fuel": "autogas",
+      "ours": "0.973",
+      "imedd": "1.199"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΛΑΡΙΣΗΣ",
+      "fuel": "diesel",
+      "ours": "1.548",
+      "imedd": "0.973"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΛΑΣΙΘΙΟΥ",
+      "fuel": "autogas",
+      "ours": "1.040",
+      "imedd": "1.256"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΛΑΣΙΘΙΟΥ",
+      "fuel": "diesel",
+      "ours": "1.595",
+      "imedd": "1.040"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΛΕΣΒΟΥ",
+      "fuel": "autogas",
+      "ours": "1.100",
+      "imedd": "1.245"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΛΕΣΒΟΥ",
+      "fuel": "diesel",
+      "ours": "1.612",
+      "imedd": "1.100"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΛΕΥΚΑΔΟΣ",
+      "fuel": "autogas",
+      "ours": "0.988",
+      "imedd": "1.233"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΛΕΥΚΑΔΟΣ",
+      "fuel": "diesel",
+      "ours": "1.600",
+      "imedd": "0.988"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΜΑΓΝΗΣΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.966",
+      "imedd": "1.240"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΜΑΓΝΗΣΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.557",
+      "imedd": "0.966"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΜΕΣΣΗΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.994",
+      "imedd": "1.240"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΜΕΣΣΗΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.572",
+      "imedd": "0.994"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΞΑΝΘΗΣ",
+      "fuel": "autogas",
+      "ours": "0.959",
+      "imedd": "1.193"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΞΑΝΘΗΣ",
+      "fuel": "diesel",
+      "ours": "1.559",
+      "imedd": "0.959"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΠΕΛΛΗΣ",
+      "fuel": "autogas",
+      "ours": "0.962",
+      "imedd": "1.183"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΠΕΛΛΗΣ",
+      "fuel": "diesel",
+      "ours": "1.538",
+      "imedd": "0.962"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΠΙΕΡΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.983",
+      "imedd": "1.156"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΠΙΕΡΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.523",
+      "imedd": "0.983"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΠΡΕΒΕΖΗΣ",
+      "fuel": "autogas",
+      "ours": "0.964",
+      "imedd": "1.206"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΠΡΕΒΕΖΗΣ",
+      "fuel": "diesel",
+      "ours": "1.544",
+      "imedd": "0.964"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΡΕΘΥΜΝΗΣ",
+      "fuel": "autogas",
+      "ours": "1.074",
+      "imedd": "1.267"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΡΕΘΥΜΝΗΣ",
+      "fuel": "diesel",
+      "ours": "1.599",
+      "imedd": "1.074"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΡΟΔΟΠΗΣ",
+      "fuel": "autogas",
+      "ours": "0.988",
+      "imedd": "1.198"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΡΟΔΟΠΗΣ",
+      "fuel": "diesel",
+      "ours": "1.539",
+      "imedd": "0.988"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΣΑΜΟΥ",
+      "fuel": "autogas",
+      "ours": "1.127",
+      "imedd": "1.249"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΣΑΜΟΥ",
+      "fuel": "diesel",
+      "ours": "1.614",
+      "imedd": "1.127"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΣΕΡΡΩΝ",
+      "fuel": "autogas",
+      "ours": "0.970",
+      "imedd": "1.177"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΣΕΡΡΩΝ",
+      "fuel": "diesel",
+      "ours": "1.521",
+      "imedd": "0.970"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΤΡΙΚΑΛΩΝ",
+      "fuel": "autogas",
+      "ours": "0.964",
+      "imedd": "1.180"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΤΡΙΚΑΛΩΝ",
+      "fuel": "diesel",
+      "ours": "1.550",
+      "imedd": "0.964"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΦΘΙΩΤΙΔΟΣ",
+      "fuel": "autogas",
+      "ours": "1.009",
+      "imedd": "1.224"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΦΘΙΩΤΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "1.578",
+      "imedd": "1.009"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΦΛΩΡΙΝΗΣ",
+      "fuel": "autogas",
+      "ours": "0.990",
+      "imedd": "1.192"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΦΛΩΡΙΝΗΣ",
+      "fuel": "diesel",
+      "ours": "1.551",
+      "imedd": "0.990"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΦΩΚΙΔΟΣ",
+      "fuel": "autogas",
+      "ours": "1.028",
+      "imedd": "1.265"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΦΩΚΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "1.623",
+      "imedd": "1.028"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΧΑΛΚΙΔΙΚΗΣ",
+      "fuel": "autogas",
+      "ours": "0.993",
+      "imedd": "1.195"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΧΑΛΚΙΔΙΚΗΣ",
+      "fuel": "diesel",
+      "ours": "1.581",
+      "imedd": "0.993"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΧΑΝΙΩΝ",
+      "fuel": "autogas",
+      "ours": "1.047",
+      "imedd": "1.221"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΧΑΝΙΩΝ",
+      "fuel": "diesel",
+      "ours": "1.571",
+      "imedd": "1.047"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΧΙΟΥ",
+      "fuel": "autogas",
+      "ours": "1.229",
+      "imedd": "1.198"
+    },
+    {
+      "day": "2025-04-06",
+      "prefecture": "ΧΙΟΥ",
+      "fuel": "diesel",
+      "ours": "1.541",
+      "imedd": "1.229"
+    }
+  ]
+}
