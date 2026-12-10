@@ -1,0 +1,63 @@
+name: backfill
+
+# Load a range of past bulletins. Run it one year at a time: each run downloads
+# about 365 PDFs with a one second pause between them.
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: First day, YYYY-MM-DD
+        required: true
+        default: "2017-03-14"
+      end:
+        description: Last day, YYYY-MM-DD
+        required: true
+        default: "2017-12-31"
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ingest
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Backfill
+        shell: bash
+        env:
+          PYTHONPATH: src
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+          DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+        run: python -m fuelmon.ingest backfill --start "$START" --end "$END"
+      - name: Job summary
+        if: always()
+        shell: bash
+        run: '[ -f ingest_summary.md ] && cat ingest_summary.md >> "$GITHUB_STEP_SUMMARY" || true'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backfill-${{ inputs.start }}-${{ inputs.end }}
+          path: ingest_result.json
+          if-no-files-found: ignore
+      - name: Open or update an issue
+        if: failure()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+        run: bash .github/scripts/report-failure.sh "Backfill $START to $END had failures" ingest_summary.md
