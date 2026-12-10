@@ -48,3 +48,15 @@ What this does not show: agreement before 2022-07-11, where iMEdD has no prefect
 - Backfills log a failed day and go on, because stopping a nine year load at its first odd day would hide every later problem. They still write no row of a failed day, and the run still fails and opens an issue when any day failed.
 - The day over day check of the first day in a run uses the latest day already stored in `prices_silver`.
 - Brent and EUR/USD from 2017 are reloaded each day and merged on the day. Days with no value are dropped and never filled at this stage.
+
+## 5. Backfill of 2017, first run, and parser corrections (2026-12-10)
+
+The first backfill of 2017-03-14 to 2017-12-31 (`results/backfill/2017_run1.md`, copied from the run summary) wrote 232 days and **failed on 18**. No row of a failed day was written. The failures had five causes:
+
+- **Partly garbled names, 14 days in November and December.** A second form of the old font fault moves only three letters, so ΑΤΤΙΚΗΣ is printed ΑΣΣΙΚΗ΢. The parser now knows this form too, and a check at import stops it if any printed form would match two prefectures.
+- **Names printed over the price columns, 2017-03-27.** A word reads ΑΤΤΙΚΗ1Σ,485. Names never hold digits, so digits in a word of capital letters are taken out and cut into prices. If they do not form prices, the parse stops.
+- **A second national list below the table, 2017-09-03.** The parser now stops at the national row.
+- **No autogas column at all, 2017-11-08.** Autogas is no longer a required column. A bulletin without it passes with a warning.
+- **A real outlier, 2017-08-08.** Thesprotia autogas is 0.765 the day before, 1.105 that day and 0.771 the day after. The parser reads the PDF correctly. The day stays rejected, as the rule in entry 4 says, and no rule was changed to let it in.
+
+Each of the first four has a test on the real bulletin. The days will be loaded again with the corrected parser, and the second run is reported here in a later entry, failures first.
