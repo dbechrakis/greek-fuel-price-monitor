@@ -137,3 +137,12 @@ Run once with the rule of entry 9 (`results/imedd_agreement_full.json`, iMEdD fi
 - 23 differences on 6 days outside the entry 3 sample, from 2022 to 2025, were checked by hand against the PDF (`results/imedd_agreement_full_handcheck.json`). Our value equals the PDF in all 23. The iMEdD value equals the PDF in none.
 
 What this does not show: agreement before 2022-07-11, where iMEdD has no prefecture data. The 2017 to 2021 history rests on the parser tests and the validation rules alone. Cells that only one source reports (8,328 only here, mostly heating diesel, and 3,498 only in iMEdD, mostly Super) are not compared.
+
+## 11. Ex refinery prices, rules fixed before the first load (2026-12-11)
+
+- Products used: unleaded 95, unleaded 100, diesel, heating diesel (both its winter and summer names) and autogas (LPG AUTO), for ELPE and Motor Oil. Every other product is ignored.
+- Values are kept in the published unit: EUR per cubic metre, and EUR per metric ton for autogas. Any conversion to litres, and the density it needs for autogas, is fixed in the margin entry before that analysis runs.
+- A value is dropped if its day is after the day it was fetched, or if it is outside 300 to 3,000 in its unit. Dropped values are counted in the run summary.
+- History from 2018-12-15 comes from the mirror's `fuels.csv` at commit `a48c091`, loaded once. When the mirror has a day twice, the last value in file order is kept for each day, fuel and refinery.
+- From then on, the daily job merges the last 10 posts of the Ministry backend. A backend value replaces a mirror value for the same key.
+- On 2026-12-11 the backend and the mirror were compared before any load, on the 75 values both had. They agreed on all 75. This checks the last 10 posts only. The older history rests on the mirror alone.
