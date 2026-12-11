@@ -288,3 +288,7 @@ Run once on the branch of this change (run 48788147013), with data to 2026-12-10
 - Two earlier runs on 2026-12-11 wrote nothing. One got a 403 because Groq refuses Python's default User-Agent. The other hit the free tier's limit of 8000 tokens per minute. Both are fixed in this change.
 
 What closes the rest: a fix to the fuel names in the checker can only be made in a later entry and applies from the next brief, and the Greek quality needs either a model that writes Greek better or a review step, neither of which is decided here.
+
+## 21. Weekly brief, a fuel name added to the checker (2026-12-11)
+
+A correction to the checker of entry 18, made after the first run of entry 20. "βενζίνη 95", in any case form, is now taken out with the other names of the fuel, so its 95 is not counted as a number. It applies from the next brief. The Greek brief of entry 20 stays withheld and stays in the history with its 3 flags. Nothing else in the check or the rule changes.
