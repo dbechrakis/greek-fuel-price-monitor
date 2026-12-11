@@ -71,3 +71,17 @@ Each of the first four has a test on the real bulletin. The days will be loaded 
 - **Decision rule.** The model is said to beat naive only if the whole interval of MAE(model) minus MAE(naive) is below zero. If it is not, the README says so plainly.
 - **One choice made before any real data was seen.** The 3 day change in Brent was added as a feature after the synthetic test in `tests/test_forecast.py` showed the model could not follow a fast change without it. No setting was tuned on real data.
 - **Leakage tests.** Changing every price and market value after an origin changes no feature, no training row and no forecast made at that origin.
+
+## 7. Full backfill of 2017 to 2026, failures and corrections (2026-12-11)
+
+The backfill of 2020 to 2026 and the reload of 2017 to 2019 with the corrected parser of entry 5 wrote 3,323 days and **failed on 129** (`results/backfill/2017_2026_run2_failures.json`). No row of a failed day was written. The causes, by number of days:
+
+- **A jump in super or autogas, 55 days.** Most are May to July 2022, when super in Attica, Thessaloniki, Larissa and Chalkidiki moved by 0.3 to 0.8 EUR from one day to the next. Few stations sell these fuels in a prefecture. Because the reference was the last accepted day, one jump kept every later day out. The rule of entry 4 now applies in full only to unleaded 95, unleaded 100 and diesel. A jump above 0.30 in super, autogas or heating drops that one cell, with a warning, and keeps the day. Each cell is compared with its own last accepted price if that is at most 7 days old, so a dropped value never becomes the reference. This also lets in 2017-08-08 of entry 5, without its Thesprotia autogas cell.
+- **Header variants, 35 days in 2018 to 2020.** The heating label is split ("Θέρμα" and "νσης") or garbled ("Θζρμανςη"), the autogas label is cut ("(Autoga"), or the diesel label is garbled ("Κίνηςησ"). On 2018-08-07, 2018-08-08 and 2019-08-03 there is no header at all. Labels are now matched on their first letters. With no header, columns are read from where the prices sit, only if exactly five or six columns are found, in the order of the bulletins around those days. Such a day carries a warning.
+- **A price printed as two words, 15 days.** For example "1,4" and "10" touching each other, "0.950" with a dot, or "000.,000" for an empty cell. Touching pieces are joined only when the result is one price.
+- **No visible text, 15 days.** 2020-07-29 to 2020-08-10 are scanned images. 2024-01-26 and 2024-08-31 are notices that no bulletin was issued. These stay out. Reading images would need OCR, which is not used.
+- **The bulletin names another day, 5 days.** 2021-08-20 and four days in 2023 hold the bulletin of a nearby day. These stay out, as the rule says.
+- **No price date, 3 days.** 2018-03-15 prints it in capitals with dashes, which is now read. 2020-05-05 prints none, so the day before the issue date is used, with a warning. 2020-02-02 is in fact the bulletin of 2 August 2020, filed under February, and stays out.
+- **A national row with a third garble, 1 day.** On 2019-10-19 the national row starts "ΠΑΝΔΛΛΗΝΙΟΣ". A row whose first word starts with ΠΑΝ and has at least 10 letters is now the national row.
+
+Each correction has a test on the real bulletin. On a random sample of 40 days that had loaded before, the old and the corrected parser give the same prices. The 129 days will be loaded again with the backfill's new list of days, and the result is reported here, failures first.

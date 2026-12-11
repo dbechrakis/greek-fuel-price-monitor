@@ -38,7 +38,11 @@ _GREEK_MONTHS = {
     "Ιανουαρίου": 1, "Φεβρουαρίου": 2, "Μαρτίου": 3, "Απριλίου": 4, "Μαΐου": 5, "Ιουνίου": 6,
     "Ιουλίου": 7, "Αυγούστου": 8, "Σεπτεμβρίου": 9, "Οκτωβρίου": 10, "Νοεμβρίου": 11, "Δεκεμβρίου": 12,
 }
-_NUMERIC_DATE = re.compile(r"για\s+την\s+(\d{1,2})/(\d{1,2})/(\d{4})")
+_NUMERIC_DATE = re.compile(r"(?:για\s+την|ΓΙΑ\s+ΤΗΝ)\s+(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})")  # 15-03-2018 is in capitals
+_ISSUE_DATE = re.compile(r"Αθήνα,\s+(\d{1,2})/(\d{1,2})/(\d{4})")
+_FRAGMENT_GAP = 1.0  # points. Pieces of one price printed as two words touch each other.
+_NUMBERISH = re.compile(r"^[\d.,]+$")
+_ONE_PRICE = re.compile(r"^\d[.,]\d{3}$")
 _WORD_DATE = re.compile(r"(\d{1,2})\s+(" + "|".join(_GREEK_MONTHS) + r")\s+(\d{4})")
 
 
@@ -54,6 +58,10 @@ class Bulletin:
     # prefecture -> fuel -> price in EUR per litre (None when not reported)
     prices: dict[str, dict[str, Decimal | None]] = field(default_factory=dict)
     national: dict[str, Decimal | None] = field(default_factory=dict)
+    # "text" when the price date is printed, "issue" when it was taken as the day before the issue date
+    day_source: str = "text"
+    # "header" when columns come from the header labels, "positions" when the header is missing
+    columns_source: str = "header"
     unknown_names: list[str] = field(default_factory=list)
     orphan_values: list[str] = field(default_factory=list)  # price lines with no name
 
@@ -94,22 +102,80 @@ def _columns(words: list[dict], first_row_top: float) -> dict[str, float]:
         (U95, lambda t: t == "95"),
         (U100, lambda t: t == "100"),
         (SUPER, lambda t: t == "Super"),
-        (DIESEL, lambda t: t == "Κίνησης"),
-        (AUTOGAS, lambda t: "Autogas" in t),  # printed as "(Autogas" and ")" on 2026-03-22
+        (DIESEL, lambda t: t.startswith("Κίνη")),  # "Κίνηςησ" in the garbled font (2019-09-23)
+        (AUTOGAS, lambda t: "Autoga" in t),  # "(Autogas" and ")" on 2026-03-22, "(Autoga" and "ς)" on 2018-03-27
         (HEATING, lambda t: t.startswith("Κατ") and "οίκον" in t),
     ):
         w = last(pred)
         if w is not None:
             found[fuel] = _centre(w)
     if HEATING not in found:
-        heat = last(lambda t: t.startswith("Θέρμαν"))
+        heat = last(lambda t: t.startswith(("Θέρμα", "Θζρμα")) or (t.startswith("Κατ") and "οί" in t))  # split or garbled (2018, 2019)
         if heat is not None:
             found[HEATING] = _centre(heat)
     # Autogas is not required: the bulletin of 2017-11-08 has no autogas column at all.
     missing = {U95, U100, DIESEL} - found.keys()
+    if missing == {U95, U100, DIESEL}:
+        positions = _columns_from_positions(words)
+        if positions is not None:
+            return positions
     if missing:
         raise ParseError(f"header has no column for {sorted(missing)}")
     return found
+
+
+# Column order when a bulletin has no header, read from the bulletins around them. Six columns on
+# 2018-08-07. Five on 2019-08-03, a summer day whose bulletins have no heating column.
+_ORDERS_WITHOUT_HEADER = {6: (U95, U100, SUPER, DIESEL, HEATING, AUTOGAS), 5: (U95, U100, SUPER, DIESEL, AUTOGAS)}
+_POSITION_CLUSTER = 15.0  # points between the centres of two columns at least
+
+
+def _columns_from_positions(words: list[dict]) -> dict[str, float] | None:
+    """Column centres from where the prices of the prefecture rows sit, for a bulletin with no header.
+
+    Used only when five or six columns are found, the numbers the bulletins of these years have.
+    """
+    centres = sorted(
+        _centre(w) for line in _lines(words) if _is_prefecture(_row_label(line))
+        for w in line if _is_value(w)
+    )
+    if not centres:
+        return None
+    clusters: list[list[float]] = [[centres[0]]]
+    for c in centres[1:]:
+        if c - clusters[-1][-1] > _POSITION_CLUSTER:
+            clusters.append([c])
+        else:
+            clusters[-1].append(c)
+    order = _ORDERS_WITHOUT_HEADER.get(len(clusters))
+    if order is None:
+        return None
+    return {fuel: sum(c) / len(c) for fuel, c in zip(order, clusters)}
+
+
+def _join_fragments(line: list[dict]) -> list[dict]:
+    """Join pieces of one price printed as touching words ('1,4' and '10'), and fix its punctuation.
+
+    A price printed with a dot ('0.950') gets a comma. A heating cell printed as '000.,000' holds
+    only zeros, so it is the empty value '0,000'.
+    """
+    out: list[dict] = []
+    for w in line:
+        prev = out[-1] if out else None
+        # Joined only when the result is one price: a header '95' touching '1,825' (2023-01-07) stays apart.
+        if prev is not None and _NUMBERISH.match(prev["text"]) and _NUMBERISH.match(w["text"]) \
+                and _ONE_PRICE.match(prev["text"] + w["text"]) and w["x0"] - prev["x1"] <= _FRAGMENT_GAP:
+            out[-1] = {**prev, "text": prev["text"] + w["text"], "x1": w["x1"]}
+        else:
+            out.append(dict(w))
+    for w in out:
+        t = w["text"]
+        if _NUMBERISH.match(t) and any(c in t for c in ",."):
+            if re.fullmatch(r"\d[.,]\d{3}", t):
+                w["text"] = t.replace(".", ",")
+            elif set(t) <= set("0.,"):
+                w["text"] = "0,000"
+    return out
 
 
 def _stated_day(text: str) -> dt.date | None:
@@ -130,9 +196,9 @@ _HEADER_WORDS = {"95", "100", "οκτ.", "Super", "Κίνησης", "κίνησ�
 def _is_header_word(text: str) -> bool:
     return (
         text in _HEADER_WORDS
-        or "Autogas" in text
-        or text.startswith("Θέρμαν")
-        or (text.startswith("Κατ") and "οίκον" in text)
+        or "Autoga" in text
+        or text.startswith(("Θέρμα", "Θζρμα", "Κίνη"))
+        or (text.startswith("Κατ") and "οί" in text)
     )
 
 
@@ -145,7 +211,9 @@ def _row_label(line: list[dict]) -> str:
 
 
 def _is_national(label: str) -> bool:
-    return any(label.startswith(f("ΠΑΝΕΛΛΗΝΙΟΣ")) for f in (str, prefectures.garble, prefectures.garble_partial))
+    # Garbled three ways: fully, partly, and with only Ε printed as Δ (2019-10-19, "ΠΑΝΔΛΛΗΝΙΟΣ").
+    first = label.split(" ", 1)[0]
+    return first.startswith("ΠΑΝ") and len(first) >= 10
 
 
 def _is_prefecture(label: str) -> bool:
@@ -207,12 +275,18 @@ def parse(source: str | Path | BinaryIO, day: dt.date) -> Bulletin:
         raise ParseError("empty PDF")
 
     bulletin = Bulletin(day=day, stated_day=_stated_day(pages[0][1]), fuels=[])
+    if bulletin.stated_day is None:
+        # 2018-03-15 and 2020-05-05 print no price date. They are issued the next morning.
+        m = _ISSUE_DATE.search(pages[0][1])
+        if m:
+            d, mth, y = (int(g) for g in m.groups())
+            bulletin.stated_day, bulletin.day_source = dt.date(y, mth, d) - dt.timedelta(days=1), "issue"
     columns: dict[str, float] | None = None
 
     for words, _text in pages:
         if bulletin.national:
             break
-        for line in _merge_split_rows(_lines(words)):
+        for line in _merge_split_rows([_join_fragments(line) for line in _lines(words)]):
             label = _row_label(line)
             values = [w for w in line if _PRICE.match(w["text"]) or w["text"] in _EMPTY]
             if not values:
@@ -223,6 +297,8 @@ def parse(source: str | Path | BinaryIO, day: dt.date) -> Bulletin:
                 continue
             if columns is None:
                 columns = _columns(words, line[0]["top"] + _HEADER_OVERLAP)
+                if not any(w["text"] in ("95", "100") for w in words if w["top"] <= line[0]["top"] + _HEADER_OVERLAP):
+                    bulletin.columns_source = "positions"
                 bulletin.fuels = [f for f in FUELS if f in columns]
             row = _assign(values, columns, label)
             if _is_national(label):

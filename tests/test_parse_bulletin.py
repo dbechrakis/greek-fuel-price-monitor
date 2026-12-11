@@ -182,3 +182,62 @@ def test_digits_mixed_into_a_name_must_form_prices():
             "chars": [ch("Α", 0), ch("Β", 1), ch("1", 2), ch(",", 3), ch("2", 4)]}
     with pytest.raises(pb.ParseError, match="do not form prices"):
         pb._split_names_from_prices([word])
+
+
+# Layouts found by the full backfill of 2017 to 2026. VALIDATION.md entry 7.
+
+def test_no_header_columns_come_from_price_positions_2018_08_07():
+    b = parse("07_08_2018", dt.date(2018, 8, 7))
+    assert b.columns_source == "positions"
+    assert b.fuels == ["u95", "u100", "super", "diesel", "autogas", "heating"]
+    assert [b.prices["ΑΤΤΙΚΗΣ"][f] for f in b.fuels] == [D("1.618"), D("1.828"), D("1.719"), D("1.390"), D("0.784"), None]
+
+
+def test_no_header_and_five_columns_2019_08_03():
+    b = parse("03_08_2019", dt.date(2019, 8, 3))
+    assert b.columns_source == "positions" and b.fuels == ["u95", "u100", "super", "diesel", "autogas"]
+    assert b.prices["ΑΤΤΙΚΗΣ"]["autogas"] == D("0.740") and len(b.prices) == 51
+
+
+def test_a_price_printed_as_two_touching_words_2019_10_01():
+    b = parse("01_10_2019", dt.date(2019, 10, 1))
+    assert b.unknown_names == [] and b.prices["ΙΩΑΝΝΙΝΩΝ"]["super"] == D("1.410")
+
+
+def test_a_price_printed_with_a_dot_2020_02_12():
+    b = parse("12_02_2020", dt.date(2020, 2, 12))
+    assert b.unknown_names == [] and b.prices["ΚΕΦΑΛΛΗΝΙΑΣ"]["autogas"] == D("0.950")
+
+
+def test_price_date_in_capitals_with_dashes_2018_03_15():
+    b = parse("15_03_2018", dt.date(2018, 3, 15))
+    assert b.stated_day == dt.date(2018, 3, 15) and b.day_source == "text"
+
+
+def test_no_price_date_is_taken_from_the_issue_date_2020_05_05():
+    b = parse("05_05_2020", dt.date(2020, 5, 5))
+    assert b.stated_day == dt.date(2020, 5, 5) and b.day_source == "issue"
+
+
+def test_national_row_with_another_garble_ends_the_table_2019_10_19():
+    b = parse("19_10_2019", dt.date(2019, 10, 19))
+    assert b.orphan_values == [] and b.national["u95"] == D("1.589") and len(b.prices) == 51
+
+
+def test_garbled_diesel_header_2019_09_23():
+    b = parse("23_09_2019", dt.date(2019, 9, 23))
+    assert "diesel" in b.fuels and len(b.prices) == 51
+
+
+def test_split_heating_header_2019_05_16():
+    b = parse("16_05_2019", dt.date(2019, 5, 16))
+    assert b.prices["ΑΤΤΙΚΗΣ"]["heating"] == D("1.058") and b.prices["ΑΤΤΙΚΗΣ"]["autogas"] == D("0.770")
+
+
+def test_join_fragments_only_joins_touching_numbers():
+    w = lambda t, x0, x1: {"text": t, "x0": x0, "x1": x1, "top": 0, "bottom": 8}
+    joined = pb._join_fragments([w("1,4", 375, 388), w("10", 388, 398), w("1,394", 425, 447)])
+    assert [x["text"] for x in joined] == ["1,410", "1,394"]
+    apart = pb._join_fragments([w("1,4", 375, 388), w("10", 395, 405)])
+    assert [x["text"] for x in apart] == ["1,4", "10"]
+    assert [x["text"] for x in pb._join_fragments([w("000.,000", 496, 535)])] == ["0,000"]
