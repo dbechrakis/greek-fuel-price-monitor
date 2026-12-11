@@ -175,3 +175,33 @@ No product code. A one page data inventory ([PHASE0_DATA_INVENTORY.md](PHASE0_DA
 3. **What if the backend changes its format?** The parser checks the shape of the answer, and the daily job fails and opens an issue if no usable price comes back.
 4. **Why both refineries and not an average?** Keeping both is cheaper than undoing an average later. The analysis can use the mean, and a gap between the two is itself worth seeing.
 5. **What is not covered?** Prices before 2018-12-15, so the pass-through model can start there and not in 2017. Autogas needs a density to compare with pump prices per litre.
+
+## Phase 2, step 2: pass-through and asymmetry
+
+### What was built
+
+- `fuelmon.passthrough`: a two stage asymmetric error correction model, Brent to refinery and refinery to pump, fitted per fuel and per group of prefectures, with a block bootstrap.
+- A `passthrough` workflow that reads the tables in Databricks and keeps the result as an artifact.
+- The rules, regimes and primary tests in VALIDATION entry 12, written before the first run.
+
+### Why each choice was made
+
+- **Two stages.** Brent to pump in one step mixes the refiners and the retailers. With the refinery price in between, a delay can be placed where it happens.
+- **Error correction in levels and changes.** Prices and costs wander but move together over time. The model keeps that long run link and measures how fast the price returns to it from above and from below.
+- **Simulated response, not single coefficients.** With 15 lags of rises and falls, no one coefficient answers "how fast". Simulating a permanent step of +1 and -1 gives a share reached after 7 days that anyone can read.
+- **Two primary tests.** Twelve fits at 5% would find something by chance. National unleaded 95 and diesel decide the headline. The rest describe.
+- **Regimes left out, with dates from sources.** 2022 and 2026 had subsidies at the pump and extreme moves. Leaving them out keeps the normal pattern clean, and the full sample with dummies shows how much that choice matters.
+
+### Alternatives rejected
+
+- **statsmodels.** Rejected to keep the dependencies small. The model is ordinary least squares, written with numpy and tested on built data with known answers.
+- **Weekly averages.** Rejected: Greek pump prices react within days, so weekly data would hide the asymmetry it is meant to find.
+- **Choosing the regime dates from the data.** Rejected: the dates come from news and agency sources, written down before the run.
+
+### Questions an interviewer would ask
+
+1. **What is rockets and feathers?** Prices that rise fast when costs go up and fall slowly when costs go down. Here it means the share passed through after 7 days is larger for a rise than for a fall, with the whole 95% interval above zero.
+2. **How do you know the code finds asymmetry when it is there?** Tests build data with a known fast up and slow down adjustment and check that the model finds it, and build symmetric data and check that it does not.
+3. **Why a block bootstrap?** Daily errors are correlated. Resampling blocks of 28 days keeps that, where resampling single days would make the intervals too narrow.
+4. **What does the model not see?** Station level prices, sales volumes and tax changes inside the period. A tax change moves the long run level and can look like slow pass-through.
+5. **What would you do if the long run test fails?** Report that the series has no stable link to its cost in this period, and not read its asymmetry.
