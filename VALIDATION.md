@@ -239,3 +239,21 @@ The ratio of 1.5 leaves room for the backtest's own uncertainty (its 95% interva
 **What the page shows.** The status, live and backtest errors per horizon with the naive forecast beside them, the margin flags of entry 15 and the pass-through verdicts of entry 13. It is rebuilt after each snapshot.
 
 **Limits known in advance.** The first scores arrive one day after the first recorded snapshot, and the error rule cannot fire before 14 days are scored at a horizon, so for about two weeks only the stale data rule is active. A forecast is scored against the price published later, so a correction to a bulletin changes the score.
+
+## 17. Weekly retraining and promotion, rule fixed before the first run (2026-12-11)
+
+Nothing has been retrained or compared before this entry. The code is `src/fuelmon/retrain.py`, tested on built data.
+
+**Window.** The last 4 weekly origins whose 7 forecast days all have a price, so the last origin is 7 days before the last data day. Every prefecture, fuel and horizon of those origins is scored.
+
+**Candidates.** A challenger, the same boosted model trained only on rows whose target day is on or before the first origin of the window. And damped trend ETS, which needs no training. Both are compared with the champion as it is in the registry.
+
+**Rule.** A candidate replaces the champion only if both hold:
+- its mean absolute error over the window is lower than the champion's, and
+- its error is lower in at least 3 of the 4 weeks.
+
+If both candidates pass, the one with the lower error wins. If the champion was trained on a day after the first origin, it has seen part of the window, the comparison is not fair, and nothing is promoted that week.
+
+**Promotion.** The model that was compared is the one registered and given the alias `@champion`, with its kind and training day as tags. It is not refitted on the newest weeks, so next week's window is new to it and the next comparison is fair. The snapshot serves the new champion from its next run, ETS included.
+
+**Limits known in advance.** The current champion, version 1, was trained on data to 2026-12-09, so the first fair comparison needs data to 2027-01-06 and nothing can be promoted before then. Four weeks is a short window, and the rule of 3 better weeks is there so that one unusual week does not decide it. The champion and challenger are refitted from fixed settings, so retraining does not search for new settings.
