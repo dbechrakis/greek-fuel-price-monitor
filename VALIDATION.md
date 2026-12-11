@@ -115,3 +115,13 @@ Run once, with the rules of entry 6 unchanged, on the full history (`results/bac
 - Nothing was retuned after this run. The model was registered as version 1 of `workspace.fuel.price_forecast` and set as `@champion`, because no champion existed. The API shows the naive forecast beside each model forecast.
 
 What would close this: a rule, fixed before the next run, that compares ETS and the model with naive on the same intervals, scored on the months after 2026-12-09 that no run has seen.
+
+## 9. Full agreement with iMEdD, fixed before the run (2026-12-11)
+
+Entry 2 promised the agreement rate on every day both sources cover. This entry fixes how it is run, before it is run.
+
+- Our side is what is stored in `workspace.fuel.prices_silver` after the backfill and the rerun of entry 7, not a fresh parse. This is the data the forecast and the API use. Cells dropped by validation are missing on our side.
+- Their side is `prefectures/update_master/master_pref_upd.csv` at iMEdD commit `445f57c`, the latest on 2026-12-11. Its hash goes in the results file.
+- Every day from 2022-07-11 to 2026-12-09 that both sources have. Days that only one source has are listed, not compared. The cell rule is the one in entry 2: equal to the third decimal.
+- The 152 days of the entry 3 sample are part of this run. A rate far below the 98.17% of entry 3 would mean the backfill and the sample disagree, and that is checked before anything else.
+- At least 10 differences on days outside the entry 3 sample are checked by hand against the PDF before either side is called wrong. The result is reported whether it is good or bad, and nothing in the parser is changed because of it in the same pull request.

@@ -1,0 +1,46 @@
+name: agreement
+
+# Compare the prices stored in Databricks with the iMEdD prefecture file on every day both cover.
+# The rule and the pinned iMEdD commit are in VALIDATION.md entry 9. Run by hand. The result is an artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      imedd_commit:
+        description: Commit of iMEdD-Lab/fuel_prices_data to read
+        default: 445f57c825b5dc97bb5c5b529ea65e2fad578333
+      last:
+        description: Last day compared
+        default: "2026-12-09"
+
+permissions:
+  contents: read
+
+jobs:
+  agreement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Compare with iMEdD
+        shell: bash
+        env:
+          PYTHONPATH: src
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+          DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
+          IMEDD_COMMIT: ${{ inputs.imedd_commit }}
+          LAST: ${{ inputs.last }}
+        run: |
+          curl -sfL -o imedd.csv "https://raw.githubusercontent.com/iMEdD-Lab/fuel_prices_data/$IMEDD_COMMIT/prefectures/update_master/master_pref_upd.csv"
+          python -m fuelmon.agreement --imedd imedd.csv --stored --last "$LAST" --out results/imedd_agreement_full.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: imedd-agreement-full
+          path: results/imedd_agreement_full.json
+          if-no-files-found: ignore
