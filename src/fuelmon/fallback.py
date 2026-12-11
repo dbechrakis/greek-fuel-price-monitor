@@ -20,6 +20,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 from decimal import Decimal
 from pathlib import Path
 
@@ -32,7 +33,8 @@ PROMPT = """Below is the text of a Greek daily fuel price bulletin. It is a tabl
 when present: Αμόλυβδη 95 (u95), Αμόλυβδη 100 (u100), Super (super), Diesel Κίνησης (diesel), Υγραέριο Κίνησης
 (autogas), Diesel Θέρμανσης (heating).
 
-Return only JSON, with no other text: {"fuels": [the fuel keys present as columns, in order], "rows": [[the row
+Return only JSON, with no other text: {"fuels": [one key per price column, in order, using only the keys u95,
+u100, super, diesel, autogas, heating], "rows": [[the row
 label exactly as printed, then one price per fuel in the same order, exactly as printed like "1,857", or null when
 the cell is "-" or empty], ...]}. Include every prefecture row and the national row. Copy prices character for
 character. Do not compute anything.
@@ -81,13 +83,32 @@ def grounded(label: str, prices: dict, lines: list[str]) -> bool:
     return False
 
 
+def column_key(name: str) -> str | None:
+    """The fuel key for a declared column name, under VALIDATION.md entry 24. None when it is not clear."""
+    n = "".join(c for c in unicodedata.normalize("NFD", name.lower()) if not unicodedata.combining(c))
+    n = re.sub(r"[\s_\-.()]", "", n)
+    if n in FUELS:
+        return n
+    rules = [("heating", ("θερμ", "heat")), ("u100", ("100",)), ("u95", ("95",)), ("super", ("super",)),
+             ("autogas", ("autogas", "lpg", "υγρα")), ("diesel", ("diesel", "κινησ"))]
+    for key, marks in rules:
+        if any(m in n for m in marks):
+            return key
+    return None
+
+
 def to_bulletin(answer: dict, text: str, day: dt.date) -> tuple[Bulletin, list[str]]:
     """Build a bulletin from the model's answer. Returns it with the reasons any row was refused."""
     lines = text.splitlines()
     stated, source = stated_day(text)
-    fuels = [f for f in answer.get("fuels", []) if f in FUELS]
-    b = Bulletin(day=day, stated_day=stated, fuels=fuels, day_source=source, columns_source="llm")
-    refused = []
+    declared = [str(f) for f in answer.get("fuels", [])]
+    fuels = [column_key(f) for f in declared]
+    refused = [f"unknown fuel column: {f}" for f, k in zip(declared, fuels) if k is None]
+    if len(set(fuels)) != len(fuels):
+        refused.append(f"fuel columns declared twice: {declared}")
+    b = Bulletin(day=day, stated_day=stated, fuels=[f for f in fuels if f], day_source=source, columns_source="llm")
+    if refused:  # a column dropped or doubled would shift every price after it, so the whole answer is refused
+        return b, refused
     for row in answer.get("rows", []):
         if not isinstance(row, list) or len(row) != len(fuels) + 1:
             refused.append(f"row with the wrong number of cells: {row}"[:120])
@@ -127,14 +148,16 @@ def extract(path: Path, day: dt.date, previous: Bulletin | None, token: str, pos
     report: Report = validate(b, previous)
     reasons = refused + report.errors
     return {"accepted": not reasons, "bulletin": b if not reasons else None, "reasons": reasons,
-            "warnings": report.warnings}
+            "warnings": report.warnings, "columns": parsed.get("fuels") if isinstance(parsed, dict) else None}
 
 
 # ---------- the measurement of entry 22 ----------
 
-def sample_days() -> list[dt.date]:
-    """Fixed in advance: the 15th of April and October, 2017 to 2026. 20 days."""
-    return [dt.date(y, m, 15) for y in range(2017, 2027) for m in (4, 10)]
+def sample_days(round_: int = 1) -> list[dt.date]:
+    """Fixed in advance, 20 days each. Round 1 (entry 22): the 15th of April and October, 2017 to 2026.
+    Round 2 (entry 24): the 15th of January and July, 2017 to 2026."""
+    months = {1: (4, 10), 2: (1, 7)}[round_]
+    return [dt.date(y, m, 15) for y in range(2017, 2027) for m in months]
 
 
 def compare(parser_b: Bulletin, llm_b: Bulletin) -> tuple[int, int]:
@@ -146,13 +169,13 @@ def compare(parser_b: Bulletin, llm_b: Bulletin) -> tuple[int, int]:
     return cells, equal
 
 
-def evaluate(failed_days: list[dt.date], token: str, cache: Path) -> dict:
+def evaluate(failed_days: list[dt.date], token: str, cache: Path, round_: int = 1) -> dict:
     from fuelmon import download
     from fuelmon.parse_bulletin import ParseError, parse
 
     available = download.bulletins_by_day()
     out: dict = {"sample": [], "failed_history": []}
-    for day in sample_days():
+    for day in sample_days(round_):
         # The nearest published day on or after the fixed date, so a day with no bulletin does not shrink the sample.
         d = min((x for x in available if x >= day), default=None)
         if d is None:
@@ -166,7 +189,7 @@ def evaluate(failed_days: list[dt.date], token: str, cache: Path) -> dict:
             pb, rec["parser_ok"] = None, False
             rec["parser_error"] = str(exc)
         r = extract(path, d, None, token)
-        rec.update({"accepted": r["accepted"], "reasons": r["reasons"][:5]})
+        rec.update({"accepted": r["accepted"], "reasons": r["reasons"][:5], "columns": r.get("columns")})
         if r["accepted"] and pb is not None:
             rec["cells"], rec["equal"] = compare(pb, r["bulletin"])
         out["sample"].append(rec)
@@ -174,7 +197,8 @@ def evaluate(failed_days: list[dt.date], token: str, cache: Path) -> dict:
         if d not in available:
             continue
         r = extract(download.cached(available[d], cache), d, None, token)
-        out["failed_history"].append({"day": str(d), "accepted": r["accepted"], "reasons": r["reasons"][:5]})
+        out["failed_history"].append({"day": str(d), "accepted": r["accepted"], "reasons": r["reasons"][:5],
+                                      "columns": r.get("columns")})
     s = out["sample"]
     cells = sum(x.get("cells", 0) for x in s)
     out["summary"] = {
@@ -206,13 +230,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("command", choices=["evaluate"])
     ap.add_argument("--out", type=Path, default=Path("results/fallback_eval.json"))
     ap.add_argument("--cache", type=Path, default=Path("bulletin-cache"))
+    ap.add_argument("--round", type=int, choices=[1, 2], default=2)
     args = ap.parse_args(argv)
     from fuelmon.databricks import Client
 
     days = failed_days(Client.from_env())
     result = {"generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
               "code_commit": os.environ.get("GITHUB_SHA", "local"), "model": brief.MODEL,
-              "rule": "VALIDATION.md entry 22", **evaluate(days, os.environ["GROQ_API_KEY"], args.cache)}
+              "rule": {1: "VALIDATION.md entry 22", 2: "VALIDATION.md entry 24"}[args.round],
+              **evaluate(days, os.environ["GROQ_API_KEY"], args.cache, args.round)}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(result["summary"], indent=2))

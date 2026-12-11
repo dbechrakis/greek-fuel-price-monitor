@@ -26,10 +26,10 @@ jobs:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
           DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
-        run: python -m fuelmon.fallback evaluate --out results/fallback_eval.json
+        run: python -m fuelmon.fallback evaluate --round 2 --out results/fallback_eval_2.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: fallback-eval
-          path: results/fallback_eval.json
+          path: results/fallback_eval_2.json
           if-no-files-found: ignore
