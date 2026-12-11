@@ -1,0 +1,37 @@
+name: refinery-history
+
+# One time: load the refinery prices from 2018-12-15 from the akosiaris mirror, at the commit pinned in
+# src/fuelmon/refinery.py. After this the daily job keeps the table current from the Ministry backend.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ingest
+  cancel-in-progress: false
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Load the history
+        shell: bash
+        env:
+          PYTHONPATH: src
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+          DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
+        run: python -m fuelmon.ingest refinery-history
+      - name: Job summary
+        if: always()
+        shell: bash
+        run: '[ -f ingest_summary.md ] && cat ingest_summary.md >> "$GITHUB_STEP_SUMMARY" || true'

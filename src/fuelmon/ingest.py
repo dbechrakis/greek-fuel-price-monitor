@@ -1,6 +1,7 @@
 """Load bulletins and market data into Databricks.
 
     python -m fuelmon.ingest daily              # new bulletins since the last good day, plus market data
+    python -m fuelmon.ingest refinery-history   # one time: refinery prices from 2018-12-15, from the mirror
     python -m fuelmon.ingest backfill --start 2017-03-14 --end 2017-12-31
 
 Daily: the first bulletin that fails to parse or validate stops the run. Nothing
@@ -25,7 +26,7 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from fuelmon import download, listing, market
+from fuelmon import download, listing, market, refinery
 from fuelmon.databricks import Client, DatabricksError
 from fuelmon.parse_bulletin import Bulletin, ParseError, parse
 from fuelmon.store import Store
@@ -134,6 +135,16 @@ def load_market(store: Store) -> str:
     return f"Brent {len(brent)} days to {brent[-1][0]}, EUR/USD {len(eurusd)} days to {eurusd[-1][0]}"
 
 
+def load_refinery(store: Store, source: str) -> str:
+    points, dropped = refinery.backend() if source == "backend" else refinery.mirror()
+    store.write_refinery(points, source)
+    days = sorted({p.day for p in points})
+    line = f"Refinery prices from the {source}: {len(points)} values on {len(days)} days, {days[0]} to {days[-1]}"
+    if dropped:
+        line += ". Dropped: " + ", ".join(f"{n} {why}" for why, n in sorted(dropped.items()))
+    return line
+
+
 def summary_markdown(mode: str, out: Outcome, market_line: str | None, run_id: str) -> str:
     lines = [f"## Ingest {mode}, run `{run_id}`", ""]
     if market_line:
@@ -156,6 +167,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="mode", required=True)
     sub.add_parser("daily")
+    sub.add_parser("refinery-history")
     bf = sub.add_parser("backfill")
     bf.add_argument("--start", type=dt.date.fromisoformat)
     bf.add_argument("--end", type=dt.date.fromisoformat)
@@ -176,12 +188,17 @@ def main(argv: list[str] | None = None) -> int:
         args.summary.write_text(f"## Ingest {args.mode}\n\n- **Could not reach Databricks:** {exc}{detail}\n",
                                 encoding="utf-8")
         raise
+    if args.mode == "refinery-history":
+        text = f"## Ingest {args.mode}, run `{store.run_id}`\n\n- {load_refinery(store, 'mirror')}\n"
+        args.summary.write_text(text, encoding="utf-8")
+        print(text)
+        return 0
     available = download.bulletins_by_day()
     cache = args.cache or Path(tempfile.mkdtemp(prefix="bulletins-"))
 
     market_line = None
     if args.mode == "daily":
-        market_line = load_market(store)
+        market_line = load_market(store) + "\n- " + load_refinery(store, "backend")
         last_ok = store.last_ok_day()
         newer = sorted(d for d in available if last_ok is None or d > last_ok)
         days = newer[-MAX_DAILY_DAYS:] if last_ok is not None else newer[-1:]
