@@ -292,3 +292,21 @@ What closes the rest: a fix to the fuel names in the checker can only be made in
 ## 21. Weekly brief, a fuel name added to the checker (2026-12-11)
 
 A correction to the checker of entry 18, made after the first run of entry 20. "βενζίνη 95", in any case form, is now taken out with the other names of the fuel, so its 95 is not counted as a number. It applies from the next brief. The Greek brief of entry 20 stays withheld and stays in the history with its 3 flags. Nothing else in the check or the rule changes.
+
+## 22. LLM fallback for the parser, rule fixed before the first run (2026-12-11)
+
+Nothing has been extracted by a model before this entry. The code is `src/fuelmon/fallback.py`, tested with a fake model on a real bulletin.
+
+**When it runs.** Only in the daily load, only when a Groq key is set, and only for a bulletin the parser cannot read or that fails validation. Backfills never use it.
+
+**Rule.** The model, `openai/gpt-oss-120b` on Groq, gets the bulletin's text and returns each printed row with its label and its prices by fuel. The result is accepted only if both hold:
+- every price is printed, character for character, on the text line of its row label or on the line after it, so the model can place printed numbers in columns but cannot invent one or take one from another row, and
+- the bulletin built from them passes the same validation as the parser's, with the price date read by the parser's own code.
+
+An accepted bulletin is written with the status `ok_llm` in `bulletin_runs`, with the parser's errors kept as a warning, so how often the fallback is used is a count of that status. A refused one is treated as today: nothing is written and the run opens an issue.
+
+**Measurement.** One run, writing nothing to the tables:
+- **Sample, fixed now:** the bulletin of the 15th of April and October of each year from 2017 to 2026, or the next published day when that day has none, 20 bulletins. For each, whether the fallback is accepted, and on accepted ones the share of cells equal to the parser's.
+- **Failed history:** every day whose latest run did not pass and that has no stored prices, and how many the fallback would have accepted.
+
+**Limits known in advance.** A price placed in the wrong fuel column of its own row passes the first check, and only the validation's order and ratio checks can catch it. The free tier's limit of tokens per minute is close to the size of one bulletin, so a long bulletin can fail on the limit. A bulletin that is wrong in itself, such as one that states another day, is refused, as it should be.

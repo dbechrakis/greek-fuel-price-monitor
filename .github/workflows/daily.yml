@@ -33,6 +33,7 @@ jobs:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
           DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: python -m fuelmon.ingest daily
       - name: Job summary
         if: always()
