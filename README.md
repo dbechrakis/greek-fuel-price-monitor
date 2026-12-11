@@ -8,7 +8,7 @@ Greece publishes average pump prices for every prefecture each day, but only as 
 
 ## Status
 
-Phase 0, the feasibility spike, is done. See [docs/PHASE0_DATA_INVENTORY.md](docs/PHASE0_DATA_INVENTORY.md) for the sources, their history and the risks. Phase 1 is in progress: the bulletin parser, its validation and the load into Databricks run daily. The full history from 2017-03-14 is loaded, with 21 days missing for reasons in the source. The forecast backtest has run once.
+Phase 0, the feasibility spike, is done. See [docs/PHASE0_DATA_INVENTORY.md](docs/PHASE0_DATA_INVENTORY.md) for the sources, their history and the risks. Phase 1 is done: the bulletin parser, its validation and the load into Databricks run daily, the history from 2017-03-14 is loaded with 21 days missing for reasons in the source, the forecast backtest has run once, and the API is live. Phase 2 is in progress, starting with the ex refinery prices.
 
 | Item | Value |
 | --- | --- |
@@ -19,14 +19,14 @@ Phase 0, the feasibility spike, is done. See [docs/PHASE0_DATA_INVENTORY.md](doc
 ## Data sources
 
 - Daily bulletins of the Fuel Price Observatory, Ministry of Development ([fuelprices.gr](https://www.fuelprices.gr)).
-- Ex refinery prices published by the Ministry ([oil.mindev.gov.gr](https://oil.mindev.gov.gr)).
+- Ex refinery prices published by the Ministry ([oil.mindev.gov.gr](https://oil.mindev.gov.gr)), read each day from its backend. The history from 2018-12-15 comes from the data file of [akosiaris/greek-oil-refinery-prices](https://github.com/akosiaris/greek-oil-refinery-prices), which has collected the same backend since 2018. Only its data was used, none of its code.
 - Brent: FRED series DCOILBRENTEU. EUR/USD: ECB reference rates.
 - [iMEdD Lab](https://lab.imedd.org) open datasets (CC BY-NC 4.0), used only to check the parser.
 - [mavroprovato/fuelpricesgr](https://github.com/mavroprovato/fuelpricesgr) (MIT) was read as a reference for the bulletin layouts. No code was copied.
 
 ## How data gets in
 
-A GitHub Actions job runs each afternoon. It reads the listing page of fuelprices.gr, downloads new bulletins, parses and validates them, and loads them into Delta tables in a Databricks Free Edition workspace (`workspace.fuel`). It also reloads Brent and EUR/USD. A bulletin that fails a check stops the run and opens an issue. History is loaded with the `backfill` workflow, one year at a time.
+A GitHub Actions job runs each afternoon. It reads the listing page of fuelprices.gr, downloads new bulletins, parses and validates them, and loads them into Delta tables in a Databricks Free Edition workspace (`workspace.fuel`). It also reloads Brent and EUR/USD and merges the last 10 posts of ex refinery prices. A bulletin that fails a check stops the run and opens an issue. History is loaded with the `backfill` workflow, one year at a time.
 
 ## The API
 
