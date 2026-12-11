@@ -30,7 +30,14 @@ ALIAS = "champion"
 
 
 def load(client: Client) -> tuple[pd.DataFrame, pd.DataFrame]:
-    rows = client.sql(f"SELECT day, prefecture, fuel, price FROM {SCHEMA}.prices_silver")
+    # One year per statement: a whole table is over the 25 MB a statement may return inline.
+    years = client.sql(f"SELECT DISTINCT year(day) FROM {SCHEMA}.prices_silver ORDER BY 1")
+    rows: list[list] = []
+    for (year,) in years:
+        rows += client.sql(
+            f"SELECT day, prefecture, fuel, price FROM {SCHEMA}.prices_silver WHERE year(day) = :y AND price IS NOT NULL",
+            [{"name": "y", "value": str(year), "type": "INT"}],
+        )
     records = pd.DataFrame(rows, columns=["day", "prefecture", "fuel", "price"])
     records["price"] = records["price"].astype(float)
     prices = daily_panel(records)
