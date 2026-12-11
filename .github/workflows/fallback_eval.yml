@@ -1,0 +1,35 @@
+name: fallback-eval
+
+# The measurement of VALIDATION.md entry 22: the LLM fallback on 20 bulletins fixed in advance, compared cell by
+# cell with the parser, and on every day whose bulletin never loaded. Nothing is written to the tables. Run by hand.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-model.txt
+      - name: Evaluate
+        env:
+          PYTHONPATH: src
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+          DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
+        run: python -m fuelmon.fallback evaluate --out results/fallback_eval.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fallback-eval
+          path: results/fallback_eval.json
+          if-no-files-found: ignore

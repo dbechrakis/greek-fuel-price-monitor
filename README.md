@@ -20,6 +20,7 @@ All phases are done and running. Phase 0, the feasibility spike, is in [docs/PHA
 | Prefectures with a persistently high margin | 6 pairs flagged in the 90 days to 2026-12-10, by the rule fixed in advance: the Cyclades for unleaded 95, and the Dodecanese, Corfu, Evrytania, Fokida and Evia for autogas. No diesel flag. A flag means the margin moved apart from its peers and its own past, not why. See [VALIDATION.md](VALIDATION.md) entry 15 |
 | Weekly retraining | A challenger and ETS are compared with the champion each Monday on the last 4 weeks. The first run, on 2026-12-11, promoted nothing because the champion had been trained on part of the window. The first fair comparison needs data to 2027-01-06. See [VALIDATION.md](VALIDATION.md) entry 17 |
 | Weekly brief with a number checker | First run on 2026-12-11: the English brief used 25 numbers with none flagged and was published. The Greek brief had 3 of 24 flagged, all the 95 in a fuel name the checker missed, and was withheld. The Greek text also reversed a reason, which the checker cannot see. See [VALIDATION.md](VALIDATION.md) entries 18 to 21 |
+| LLM fallback for the parser | [TBD] produced by the `fallback-eval` workflow under the rule in [VALIDATION.md](VALIDATION.md) entry 22 |
 
 ## Data sources
 

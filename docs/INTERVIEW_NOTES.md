@@ -317,3 +317,31 @@ No product code. A one page data inventory ([PHASE0_DATA_INVENTORY.md](PHASE0_DA
 3. **Why two languages?** The data and readers are Greek, and the portfolio is read in English.
 4. **What happens if the API is down or over its limit?** The run fails, nothing is published that week, and the page keeps the last published brief.
 5. **What would you add next?** A check on direction words against the sign of the change, so "rose" for a fall is caught too.
+
+## Phase 3, step 2: the LLM fallback for the parser
+
+### What was built
+
+- `fuelmon.fallback`: when the daily bulletin cannot be parsed or fails validation, a model reads its text and returns rows and prices, which are accepted only if every price is printed on its row's line and the result passes the same validation.
+- The daily load writes an accepted bulletin with the status `ok_llm`, so its use can be counted.
+- A `fallback-eval` workflow that measures it on 20 bulletins fixed in advance and on every day that never loaded, and the rule in VALIDATION entry 22.
+
+### Why each choice was made
+
+- **Ground every number in the PDF.** A model that reads a table can invent a plausible price. Requiring each price to be printed on the row's own line turns the model into a column mapper, which is the part a fixed parser finds hard after a layout change.
+- **The same validation, not a looser one.** The fallback is for layouts the parser does not know, not for data that looks wrong.
+- **The date from the parser.** A wrong date would file a whole bulletin under another day, so it is never left to the model.
+- **Daily only.** Backfills are rerun by hand after a parser fix, which is the better repair for history.
+
+### Alternatives rejected
+
+- **Send the PDF image to a vision model.** Rejected: the free API takes text, and the text layer of these PDFs is good, the hard part is the layout.
+- **Let the fallback write with a warning only.** Rejected: an unchecked model output in the price table would undo the validation the rest of the pipeline relies on.
+
+### Questions an interviewer would ask
+
+1. **Can the model invent a price?** Not one that gets written. Every price must be printed on its row's line in the PDF, and the bulletin must pass the validation.
+2. **What can still go wrong?** A real price put in the wrong fuel column of its own row. The validation's order and ratio checks catch most of those, and the evaluation measures the rest.
+3. **How often is it used?** It is counted as the `ok_llm` status in `bulletin_runs`. [TBD] until it has run for a while.
+4. **Why not replace the parser with the model?** The parser is deterministic, free and checked to 98.23% agreement. The model is the fallback, not the source.
+5. **How did you measure it?** On 20 bulletins fixed in advance across every layout era, cell by cell against the parser, and on every day that never loaded.

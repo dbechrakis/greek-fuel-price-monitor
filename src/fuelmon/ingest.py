@@ -21,6 +21,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 import sys
 import tempfile
 from dataclasses import dataclass, field
@@ -70,7 +71,9 @@ def _previous(reference: dict, day: dt.date) -> Bulletin | None:
 
 
 def process(days: list[dt.date], available: dict[dt.date, listing.Bulletin], store: Store, cache: Path,
-            stop_on_failure: bool, fetcher=download.fetch) -> Outcome:
+            stop_on_failure: bool, fetcher=download.fetch, fallback=None) -> Outcome:
+    """`fallback(path, day, previous)` is tried on a bulletin the parser cannot read or that fails validation.
+    Its rows are written only when it returns accepted, under VALIDATION.md entry 22."""
     out = Outcome()
     reference: dict[tuple[str, str], tuple[dt.date, object]] = {}  # (prefecture, fuel) -> last accepted
     last_processed: dt.date | None = None
@@ -93,6 +96,7 @@ def process(days: list[dt.date], available: dict[dt.date, listing.Bulletin], sto
                 _remember(reference, last_day, last_prices)
         last_processed = day
         run = {"day": day, "pdf_sha256": None, "source_url": b.url, "status": "ok", "errors": [], "warnings": []}
+        path = None
         try:
             path = download.cached(b, cache, fetcher)
             run["pdf_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -105,11 +109,23 @@ def process(days: list[dt.date], available: dict[dt.date, listing.Bulletin], sto
             run["status"], run["errors"] = "parse_failed", [str(exc)]
         except (OSError, ValueError) as exc:
             run["status"], run["errors"] = "download_failed", [f"{type(exc).__name__}: {exc}"]
+        if fallback is not None and path is not None and run["status"] in ("parse_failed", "invalid"):
+            try:
+                r = fallback(path, day, _previous(reference, day))
+            except Exception as exc:  # the fallback must never break the run, only fail to help
+                r = {"accepted": False, "reasons": [f"{type(exc).__name__}: {exc}"]}
+            if r["accepted"]:
+                bulletin = r["bulletin"]
+                run["warnings"] = ([f"read by the LLM fallback, the parser said: {'; '.join(run['errors'])[:300]}"]
+                                   + r.get("warnings", []))
+                run["status"], run["errors"] = "ok_llm", []
+            else:
+                run["errors"] = run["errors"] + [f"LLM fallback refused: {'; '.join(r['reasons'])[:300]}"]
 
         runs.append(run)
         if run["warnings"]:
             out.warned[day.isoformat()] = run["warnings"]
-        if run["status"] != "ok":
+        if run["status"] not in ("ok", "ok_llm"):
             out.failed[day.isoformat()] = run["errors"]
             if stop_on_failure:
                 # Good days before the failure are written. The failed day only gets its run row.
@@ -162,6 +178,15 @@ def summary_markdown(mode: str, out: Outcome, market_line: str | None, run_id: s
     return "\n".join(lines) + "\n"
 
 
+def llm_fallback():
+    """The fallback for the daily run, when a Groq key is set. Backfills never use it."""
+    key = os.environ.get("GROQ_API_KEY")
+    if not key:
+        return None
+    from fuelmon import fallback
+    return lambda path, day, previous: fallback.extract(path, day, previous, key)
+
+
 def main(argv: list[str] | None = None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
@@ -202,7 +227,7 @@ def main(argv: list[str] | None = None) -> int:
         last_ok = store.last_ok_day()
         newer = sorted(d for d in available if last_ok is None or d > last_ok)
         days = newer[-MAX_DAILY_DAYS:] if last_ok is not None else newer[-1:]
-        out = process(days, available, store, cache, stop_on_failure=True)
+        out = process(days, available, store, cache, stop_on_failure=True, fallback=llm_fallback())
     else:
         if args.days.strip():
             wanted = {dt.date.fromisoformat(x.strip()) for x in args.days.split(",") if x.strip()}
