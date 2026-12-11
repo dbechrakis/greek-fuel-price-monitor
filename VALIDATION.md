@@ -319,8 +319,8 @@ An accepted bulletin is written with the status `ok_llm` in `bulletin_runs`, wit
 
 **Passed, on what was accepted.** On the 3 accepted bulletins, all 867 cells equal the parser's. No accepted value was wrong.
 
-**Why the rest were refused.** On 17 of the 20 and on 7 of the 21, every row was refused because its number of prices differed from the number of fuel columns the answer declared. The code dropped any declared column whose key is not one of its six fuel keys, so a column given another name shortens the list. The answer's declared columns were not saved, so how many refusals come from this and how many from the model is not known. Some rows also put an empty cell at the end where the bulletin has it in the middle, which is the wrong-column error named in entry 22, and these were refused too.
+**Why the rest were refused.** On 17 of the 20 and on 6 of the 21, rows were refused because its number of prices differed from the number of fuel columns the answer declared. The code dropped any declared column whose key is not one of its six fuel keys, so a column given another name shortens the list. The answer's declared columns were not saved, so how many refusals come from this and how many from the model is not known. Some rows also put an empty cell at the end where the bulletin has it in the middle, which is the wrong-column error named in entry 22, and these were refused too.
 
-**The other 14 failed days.** Each has no price date and none of the core fuel columns in its text, the same as the parser found. They are refused as they should be, and the fallback cannot rescue them.
+**The other 15 failed days.** Each has no price date and none of the core fuel columns in its text, the same as the parser found. They are refused as they should be, and the fallback cannot rescue them.
 
 **What closes the rest.** A change to how columns are declared, written as a new rule before a new run on a new fixed sample. This entry is not changed by it.
