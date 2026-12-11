@@ -203,3 +203,25 @@ Nothing about question 2 has been computed on real data before this entry. The c
 The thresholds were set before any real data was looked at, from what a driver would notice: a few cents per litre. They are not tuned after the run.
 
 **Limits known in advance.** Some islands had reduced VAT for part of the history, which this rule cannot see. A VAT change inside the history would show as a change against the prefecture's own past. Costs such as transport to an island are not observed, so a flag says the margin moved apart from the peers, not why. The prefecture price is a mean over its stations, so a few stations can move it.
+
+## 15. Persistently high retail margin, result (2026-12-11)
+
+Run once with the rule of entry 14 (`results/margin.json`, code commit 0f9e257). Window 2026-09-12 to 2026-12-10. Every prefecture had enough days.
+
+**6 prefecture and fuel pairs are flagged.** Relative margin in EUR per litre before VAT, in the window and in the 3 years before:
+
+| Prefecture | Fuel | Window | History |
+| --- | --- | --- | --- |
+| Cyclades | Unleaded 95 | 0.179 | 0.149 |
+| Dodecanese | Autogas | 0.112 | 0.068 |
+| Corfu | Autogas | 0.104 | 0.050 |
+| Evrytania | Autogas | 0.088 | 0.061 |
+| Fokida | Autogas | 0.078 | 0.046 |
+| Evia | Autogas | 0.042 | 0.019 |
+
+- Diesel has no flag. 5 prefectures are high against their peers, but none rose against its own history by 2 cents.
+- For unleaded 95, 5 prefectures are high against their peers and only the Cyclades also rose against its own past.
+- Autogas has the most movement: 8 prefectures high against peers and 12 above their own history. Chios has the highest autogas relative margin (0.124) but is not flagged, because it was even higher in its history (0.142).
+- Context, not part of the rule: the national median margin over the refinery price, before VAT, for full years 2019 to 2025 ranged from 0.121 to 0.154 for unleaded 95 and from 0.142 to 0.186 for diesel. For 2026 to date it is 0.162 and 0.192, the highest of the period, in a year with pump subsidies for diesel.
+
+What this does not show: why. Transport, rent and station mix are not observed, and reduced island VAT for part of the history is not modelled. A flag is a place to look, not a finding of excess profit.
