@@ -19,7 +19,7 @@ def honest_answer(text):
     for line in text.splitlines():
         m = re.match(r"^(.*?)\s+((?:\d,\d{3}\s*){4})$", line.strip())
         if m:
-            rows.append({"label": m.group(1), "prices": dict(zip(FUELS, m.group(2).split()))})
+            rows.append([m.group(1), *m.group(2).split()])
     return {"fuels": FUELS, "rows": rows}
 
 
@@ -28,7 +28,7 @@ def model(change=None):
         answer = honest_answer(payload["messages"][0]["content"].split("BULLETIN TEXT:\n", 1)[1])
         if change:
             change(answer)
-        return {"choices": [{"message": {"content": json.dumps(answer, ensure_ascii=False)}}]}
+        return {"choices": [{"message": {"content": "```json\n" + json.dumps(answer, ensure_ascii=False) + "\n```"}}]}
     return post
 
 
@@ -42,7 +42,7 @@ def test_an_honest_extraction_is_accepted_and_matches_the_parser():
 
 def test_an_invented_price_is_refused():
     def invent(a):
-        a["rows"][0]["prices"]["u95"] = "1,799"
+        a["rows"][0][1] = "1,799"
     r = fb.extract(PDF, DAY, None, "t", model(invent))
     assert not r["accepted"] and r["bulletin"] is None
     assert any("not printed on its line" in x for x in r["reasons"])
@@ -50,7 +50,7 @@ def test_an_invented_price_is_refused():
 
 def test_a_price_from_another_row_is_refused():
     def borrow(a):
-        a["rows"][0]["prices"]["u95"] = a["rows"][5]["prices"]["u95"]
+        a["rows"][0][1] = a["rows"][5][1]
     assert not fb.extract(PDF, DAY, None, "t", model(borrow))["accepted"]
 
 
@@ -82,7 +82,7 @@ def test_ingest_writes_nothing_when_the_fallback_refuses(tmp_path, monkeypatch):
     monkeypatch.setattr(ingest, "parse", lambda path, day: (_ for _ in ()).throw(ingest.ParseError("broken layout")))
 
     def invent(a):
-        a["rows"][0]["prices"]["u95"] = "1,799"
+        a["rows"][0][1] = "1,799"
     store = FakeStore()
     out = ingest.process([DAY], available, store, tmp_path, stop_on_failure=True, fetcher=no_fetch,
                          fallback=lambda path, day, prev: fb.extract(path, day, prev, "t", model(invent)))
@@ -93,3 +93,17 @@ def test_ingest_writes_nothing_when_the_fallback_refuses(tmp_path, monkeypatch):
 def test_the_sample_is_fixed():
     s = fb.sample_days()
     assert len(s) == 20 and s[0] == dt.date(2017, 4, 15) and s[-1] == dt.date(2026, 10, 15)
+
+
+def test_an_api_error_refuses_the_bulletin_without_stopping():
+    def fail(url, payload, token):
+        raise RuntimeError("the model API answered 400: json_validate_failed")
+    r = fb.extract(PDF, DAY, None, "t", fail)
+    assert not r["accepted"] and "400" in r["reasons"][0]
+
+
+def test_a_row_with_the_wrong_number_of_cells_is_refused():
+    def short(a):
+        a["rows"][0] = a["rows"][0][:3]
+    r = fb.extract(PDF, DAY, None, "t", model(short))
+    assert not r["accepted"] and any("wrong number of cells" in x for x in r["reasons"])

@@ -32,14 +32,22 @@ PROMPT = """Below is the text of a Greek daily fuel price bulletin. It is a tabl
 when present: Αμόλυβδη 95 (u95), Αμόλυβδη 100 (u100), Super (super), Diesel Κίνησης (diesel), Υγραέριο Κίνησης
 (autogas), Diesel Θέρμανσης (heating).
 
-Return only JSON: {"fuels": [the fuel keys present as columns, in order], "rows": [{"label": the row label exactly
-as printed, "prices": {fuel key: the price exactly as printed, like "1,857", or null when the cell is "-" or empty}}]}.
-Include every prefecture row and the national row. Copy prices character for character. Do not compute anything.
+Return only JSON, with no other text: {"fuels": [the fuel keys present as columns, in order], "rows": [[the row
+label exactly as printed, then one price per fuel in the same order, exactly as printed like "1,857", or null when
+the cell is "-" or empty], ...]}. Include every prefecture row and the national row. Copy prices character for
+character. Do not compute anything.
 
 BULLETIN TEXT:
 """
 
 PRICE = re.compile(r"^\d,\d{3}$")
+MAX_OUTPUT_TOKENS = 3500
+
+
+def _json_part(content: str) -> str:
+    """The JSON object in the answer, without a code fence around it."""
+    start, end = content.find("{"), content.rfind("}")
+    return content[start:end + 1] if start >= 0 and end > start else content
 
 
 def pdf_text(path: Path) -> str:
@@ -81,8 +89,10 @@ def to_bulletin(answer: dict, text: str, day: dt.date) -> tuple[Bulletin, list[s
     b = Bulletin(day=day, stated_day=stated, fuels=fuels, day_source=source, columns_source="llm")
     refused = []
     for row in answer.get("rows", []):
-        label, prices = str(row.get("label", "")).strip(), row.get("prices") or {}
-        prices = {f: prices.get(f) for f in fuels}
+        if not isinstance(row, list) or len(row) != len(fuels) + 1:
+            refused.append(f"row with the wrong number of cells: {row}"[:120])
+            continue
+        label, prices = str(row[0]).strip(), dict(zip(fuels, row[1:]))
         if not grounded(label, prices, lines):
             refused.append(f"not printed on its line: {label}")
             continue
@@ -103,10 +113,14 @@ def to_bulletin(answer: dict, text: str, day: dt.date) -> tuple[Bulletin, list[s
 def extract(path: Path, day: dt.date, previous: Bulletin | None, token: str, post=brief.http_post) -> dict:
     """Try the fallback on one bulletin. Returns the bulletin when accepted, and why when not."""
     text = pdf_text(path)
-    answer = post(brief.ENDPOINT, {"model": brief.MODEL, "temperature": 0, "response_format": {"type": "json_object"},
-                                   "messages": [{"role": "user", "content": PROMPT + text}]}, token)
     try:
-        parsed = json.loads(answer["choices"][0]["message"]["content"])
+        answer = post(brief.ENDPOINT, {"model": brief.MODEL, "temperature": 0, "reasoning_effort": "low",
+                                       "max_completion_tokens": MAX_OUTPUT_TOKENS,
+                                       "messages": [{"role": "user", "content": PROMPT + text}]}, token)
+    except RuntimeError as exc:  # an API error refuses this bulletin, it does not stop the caller
+        return {"accepted": False, "bulletin": None, "reasons": [str(exc)[:300]]}
+    try:
+        parsed = json.loads(_json_part(answer["choices"][0]["message"]["content"]))
     except (KeyError, IndexError, TypeError, ValueError):
         return {"accepted": False, "bulletin": None, "reasons": ["the model did not return JSON"]}
     b, refused = to_bulletin(parsed, text, day)
