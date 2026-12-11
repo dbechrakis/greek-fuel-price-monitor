@@ -11,7 +11,7 @@ permissions:
 jobs:
   evaluate:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,6 +20,8 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt -r requirements-model.txt
       - name: Evaluate
+        # Stops before the job limit, so the results saved so far are still uploaded.
+        timeout-minutes: 100
         env:
           PYTHONPATH: src
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}

@@ -169,7 +169,15 @@ def compare(parser_b: Bulletin, llm_b: Bulletin) -> tuple[int, int]:
     return cells, equal
 
 
-def evaluate(failed_days: list[dt.date], token: str, cache: Path, round_: int = 1) -> dict:
+def _progress(out: dict, save) -> None:
+    """Print one line per bulletin and save what is done so far, so a run cut short still leaves its results."""
+    last = (out["sample"] + out["failed_history"])[-1]
+    print(f"{last['day']} accepted={last['accepted']} {'; '.join(last['reasons'])[:150]}", flush=True)
+    if save is not None:
+        save(out)
+
+
+def evaluate(failed_days: list[dt.date], token: str, cache: Path, round_: int = 1, save=None) -> dict:
     from fuelmon import download
     from fuelmon.parse_bulletin import ParseError, parse
 
@@ -193,12 +201,14 @@ def evaluate(failed_days: list[dt.date], token: str, cache: Path, round_: int = 
         if r["accepted"] and pb is not None:
             rec["cells"], rec["equal"] = compare(pb, r["bulletin"])
         out["sample"].append(rec)
+        _progress(out, save)
     for d in failed_days:
         if d not in available:
             continue
         r = extract(download.cached(available[d], cache), d, None, token)
         out["failed_history"].append({"day": str(d), "accepted": r["accepted"], "reasons": r["reasons"][:5],
                                       "columns": r.get("columns")})
+        _progress(out, save)
     s = out["sample"]
     cells = sum(x.get("cells", 0) for x in s)
     out["summary"] = {
@@ -235,12 +245,17 @@ def main(argv: list[str] | None = None) -> int:
     from fuelmon.databricks import Client
 
     days = failed_days(Client.from_env())
-    result = {"generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-              "code_commit": os.environ.get("GITHUB_SHA", "local"), "model": brief.MODEL,
-              "rule": {1: "VALIDATION.md entry 22", 2: "VALIDATION.md entry 24"}[args.round],
-              **evaluate(days, os.environ["GROQ_API_KEY"], args.cache, args.round)}
+    head = {"generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+            "code_commit": os.environ.get("GITHUB_SHA", "local"), "model": brief.MODEL,
+            "rule": {1: "VALIDATION.md entry 22", 2: "VALIDATION.md entry 24"}[args.round]}
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    def save(part: dict, complete: bool = False) -> None:
+        args.out.write_text(json.dumps({**head, "complete": complete, **part}, indent=2, ensure_ascii=False) + "\n",
+                            encoding="utf-8")
+
+    result = {**head, **evaluate(days, os.environ["GROQ_API_KEY"], args.cache, args.round, save)}
+    save({k: v for k, v in result.items() if k not in head}, complete=True)
     print(json.dumps(result["summary"], indent=2))
     return 0
 
