@@ -85,3 +85,33 @@ The backfill of 2020 to 2026 and the reload of 2017 to 2019 with the corrected p
 - **A national row with a third garble, 1 day.** On 2019-10-19 the national row starts "ΠΑΝΔΛΛΗΝΙΟΣ". A row whose first word starts with ΠΑΝ and has at least 10 letters is now the national row.
 
 Each correction has a test on the real bulletin. On a random sample of 40 days that had loaded before, the old and the corrected parser give the same prices. The 129 days will be loaded again with the backfill's new list of days, and the result is reported here, failures first.
+
+### 7, result. Rerun of the 129 failed days (2026-12-11)
+
+The rerun with the corrected parser (`results/backfill/2017_2026_run3_rerun.json`) wrote 108 of the 129 days and **failed on 21**, the 21 that entry 7 said would stay out: 15 with no text, 5 holding the bulletin of another day, and 2020-02-02. Nothing else failed.
+
+- 39 cells of super, autogas or heating were dropped for a jump, on 33 days.
+- Columns were read from price positions on 3 days with no header.
+- The price date was taken from the issue date on 3 days: 2020-05-05, and 2020-09-01 and 2020-09-02, whose header variant had hidden the same missing date.
+
+The history from 2017-03-14 to 2026-12-09 now misses 21 days of bulletins, all for reasons in the source.
+
+## 8. Forecast backtest on real data, result (2026-12-11)
+
+Run once, with the rules of entry 6 unchanged, on the full history (`results/backtest.json`, code commit 97a72dc). 52 weekly origins from 2025-12-04 to 2026-11-26, 305 series, 84,221 scored cells.
+
+**The model does not beat naive by the rule of entry 6.** MAE(model) minus MAE(naive) is -0.10 cents per litre, but its 95% interval runs from -0.24 to +0.05 cents and so includes zero.
+
+| Method | MAE, cents per litre | 95% interval |
+| --- | --- | --- |
+| Naive | 1.85 | 1.47 to 2.28 |
+| Seasonal naive | 3.14 | 2.53 to 3.81 |
+| Damped trend ETS | 1.59 | 1.29 to 1.88 |
+| Global model | 1.75 | 1.37 to 2.16 |
+
+- The model is closer than naive on 50.0% of cells, further on 40.2%, and within 0.05 cents on 9.8%.
+- By horizon, the model has the lowest MAE at 1 day (0.68 cents, naive 0.71, ETS 0.71). From 2 to 7 days ETS has the lowest MAE, and at 7 days it is 2.59 cents against 2.98 for the model and 3.09 for naive.
+- ETS was a baseline, and the rule of entry 6 tests only the model against naive. No interval was planned for ETS against naive, so this entry does not claim that ETS beats it.
+- Nothing was retuned after this run. The model was registered as version 1 of `workspace.fuel.price_forecast` and set as `@champion`, because no champion existed. The API shows the naive forecast beside each model forecast.
+
+What would close this: a rule, fixed before the next run, that compares ETS and the model with naive on the same intervals, scored on the months after 2026-12-09 that no run has seen.
