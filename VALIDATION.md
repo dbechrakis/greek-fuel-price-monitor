@@ -310,3 +310,17 @@ An accepted bulletin is written with the status `ok_llm` in `bulletin_runs`, wit
 - **Failed history:** every day whose latest run did not pass and that has no stored prices, and how many the fallback would have accepted.
 
 **Limits known in advance.** A price placed in the wrong fuel column of its own row passes the first check, and only the validation's order and ratio checks can catch it. The free tier's limit of tokens per minute is close to the size of one bulletin, so a long bulletin can fail on the limit. A bulletin that is wrong in itself, such as one that states another day, is refused, as it should be.
+
+## 23. LLM fallback, first result under entry 22: it fails (2026-12-11)
+
+`results/fallback_eval.json`, run at commit `188034c` of the branch `fix/fallback-eval`. A first run on `main` stopped at its first bulletin, because Groq's JSON mode refused the answer and the error ended the whole run. That run produced no result. The fix is in the same pull request as this entry.
+
+**Failed.** The fallback was accepted on 3 of the 20 fixed bulletins (2021-04-15, 2022-10-15 and 2023-10-15). On none of the 21 days that never loaded would it have been accepted.
+
+**Passed, on what was accepted.** On the 3 accepted bulletins, all 867 cells equal the parser's. No accepted value was wrong.
+
+**Why the rest were refused.** On 17 of the 20 and on 7 of the 21, every row was refused because its number of prices differed from the number of fuel columns the answer declared. The code dropped any declared column whose key is not one of its six fuel keys, so a column given another name shortens the list. The answer's declared columns were not saved, so how many refusals come from this and how many from the model is not known. Some rows also put an empty cell at the end where the bulletin has it in the middle, which is the wrong-column error named in entry 22, and these were refused too.
+
+**The other 14 failed days.** Each has no price date and none of the core fuel columns in its text, the same as the parser found. They are refused as they should be, and the fallback cannot rescue them.
+
+**What closes the rest.** A change to how columns are declared, written as a new rule before a new run on a new fixed sample. This entry is not changed by it.
