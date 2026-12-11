@@ -273,3 +273,18 @@ No brief has been written before this entry. The code is `src/fuelmon/brief.py`,
 ## 19. Weekly brief, change of model provider (2026-12-11)
 
 A correction to entry 18. The first run on 2026-12-11 failed before any brief was written: GitHub Models was retired on 2026-07-30, and its endpoint now answers every request with the text "OK". The brief now uses `openai/gpt-oss-120b` through the Groq API, with a key stored as the repository secret `GROQ_API_KEY`. Groq's free tier needs no card and has per model limits of requests and tokens per minute and per day, far above one run a week. Nothing else in entry 18 changes: the tools, the check and the publication rule are the same, and no brief had been seen when this change was made.
+
+## 20. Weekly brief, first run (2026-12-11)
+
+Run once on the branch of this change (run 48788147013), with data to 2026-12-10. Both briefs called all five tools.
+
+| Language | Numbers | Flagged | Flag rate | Published |
+| --- | --- | --- | --- | --- |
+| English | 25 | 0 | 0% | Yes |
+| Greek | 24 | 3 | 12.5% | **No** |
+
+- **The Greek brief was withheld by the rule.** All three flags are the 95 in "βενζίνη 95", a name of the fuel that the checker of entry 18 does not take out. It only takes out "unleaded 95", "αμόλυβδη 95" and "u95". So the flags are a gap in the checker, not invented numbers, but the rule was applied as written.
+- **The Greek text also has errors the checker cannot see.** It says the small fall in the pump price "is linked to" the rise in Brent, which reverses the reasoning, and it has grammar errors. The English text has no such error that I found. This is the limit stated in entry 18: words and reasons are not checked.
+- Two earlier runs on 2026-12-11 wrote nothing. One got a 403 because Groq refuses Python's default User-Agent. The other hit the free tier's limit of 8000 tokens per minute. Both are fixed in this change.
+
+What closes the rest: a fix to the fuel names in the checker can only be made in a later entry and applies from the next brief, and the Greek quality needs either a model that writes Greek better or a review step, neither of which is decided here.
