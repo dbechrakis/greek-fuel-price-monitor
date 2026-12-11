@@ -102,3 +102,44 @@ def test_an_answer_that_is_not_json_names_the_problem(monkeypatch):
         assert "did not answer with JSON" in str(e) and "OK" in str(e)
     else:
         raise AssertionError("no error")
+
+
+def test_the_request_names_its_client_and_errors_show_the_answer(monkeypatch):
+    import io
+    seen = {}
+
+    def refuse(req, timeout):
+        seen["ua"] = req.get_header("User-agent")
+        raise br.urllib.error.HTTPError(req.full_url, 401, "Unauthorized", {}, io.BytesIO(b'{"error": "Invalid API Key"}'))
+    monkeypatch.setattr(br.urllib.request, "urlopen", refuse)
+    try:
+        br.http_post(br.ENDPOINT, {}, "t")
+    except RuntimeError as e:
+        assert "401" in str(e) and "Invalid API Key" in str(e)
+    else:
+        raise AssertionError("no error")
+    assert seen["ua"] == br.USER_AGENT
+
+
+def test_a_rate_limit_is_waited_out_then_retried(monkeypatch):
+    import io
+    tries, waits = [], []
+
+    class Ok:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return b'{"choices": []}'
+
+    def limited(req, timeout):
+        tries.append(1)
+        if len(tries) < 3:
+            raise br.urllib.error.HTTPError(req.full_url, 429, "Too Many", {"retry-after": "5"}, io.BytesIO(b"slow down"))
+        return Ok()
+    monkeypatch.setattr(br.urllib.request, "urlopen", limited)
+    assert br.http_post(br.ENDPOINT, {}, "t", sleep=waits.append) == {"choices": []}
+    assert len(tries) == 3 and waits == [6.0, 6.0]
