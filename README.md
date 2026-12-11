@@ -16,6 +16,7 @@ Phase 0, the feasibility spike, is done. See [docs/PHASE0_DATA_INVENTORY.md](doc
 | Parser agreement with iMEdD | 98.23% of 348,618 cells on every day both sources cover, 2022-07-11 to 2026-12-09. Every difference checked by hand, 23 cells on 6 days, was an iMEdD column shift. See [VALIDATION.md](VALIDATION.md) entry 10 |
 | Forecast MAE, last 52 weeks | Model 1.75 cents per litre, naive 1.85, damped trend ETS 1.59. **The model does not beat naive by the rule fixed in advance**: the 95% interval of the difference, -0.24 to +0.05 cents, includes zero. See [VALIDATION.md](VALIDATION.md) entry 8 and `results/backtest.json` |
 | Pass-through, rises against falls | **No asymmetry found** in the two tests fixed in advance. From refinery to pump, nationally, unleaded 95 passes 48% of a rise and 47% of a fall within 7 days, diesel 48% and 44%, and both intervals include zero. Including the 2022 and 2026 crisis windows, diesel and autogas show faster rises, so the pattern is tied to those periods. See [VALIDATION.md](VALIDATION.md) entry 13 |
+| Prefectures with a persistently high margin | [TBD] produced by the `margin` workflow under the rule in [VALIDATION.md](VALIDATION.md) entry 14 |
 
 ## Data sources
 

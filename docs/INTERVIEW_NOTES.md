@@ -205,3 +205,30 @@ No product code. A one page data inventory ([PHASE0_DATA_INVENTORY.md](PHASE0_DA
 3. **Why a block bootstrap?** Daily errors are correlated. Resampling blocks of 28 days keeps that, where resampling single days would make the intervals too narrow.
 4. **What does the model not see?** Station level prices, sales volumes and tax changes inside the period. A tax change moves the long run level and can look like slow pass-through.
 5. **What would you do if the long run test fails?** Report that the series has no stable link to its cost in this period, and not read its asymmetry.
+
+## Phase 2, step 3: the retail margin
+
+### What was built
+
+- `fuelmon.margin`: the margin over the refinery price per prefecture, and a flag for a prefecture and fuel whose margin is high against its peers and also higher than its own usual position.
+- A `margin` workflow that keeps the result as an artifact, and the rule in VALIDATION entry 14, written before the first run.
+
+### Why each choice was made
+
+- **Compare within the same day.** The refinery price is national, so on any one day it is the same for every prefecture. A prefecture's margin minus its peers' median is then just its pump price minus theirs, before VAT. National subsidies and the unit of autogas drop out, which removes the three biggest sources of error.
+- **Two conditions, not one.** High against peers alone would flag islands that are always dearer because of transport. Higher than its own past alone would flag every prefecture in a national price rise. Both together point at a margin that moved apart.
+- **Mainland and islands as peer groups.** Island costs differ, so islands are compared with islands.
+- **Thresholds in cents, set in advance.** A few cents per litre is what a driver notices. Setting them before the run stops the rule from being bent to produce a list.
+
+### Alternatives rejected
+
+- **A statistical model of expected margin per prefecture.** Rejected: transport and rent costs per prefecture are not observed, so the model would explain the margin with the prefecture itself and could not find anything.
+- **Converting autogas to litres with an assumed density.** Rejected: no official density was found, and the relative margin does not need one.
+
+### Questions an interviewer would ask
+
+1. **Does a flag mean profiteering?** No. It means the margin moved apart from similar prefectures and from its own past. Costs that are not observed, a new station or a VAT change could do the same.
+2. **Why is the refinery price in the project if it cancels in the flag?** It sets the margin level, which shows how much of the pump price is margin over the years, and it is the input of the pass-through model.
+3. **What happens in a subsidy period?** A subsidy at every pump moves all prefectures together, so the relative margin and the flags do not change. A test checks this.
+4. **How sensitive is it to the thresholds?** The run reports each prefecture's numbers, not only the flags, so anyone can see how close the next ones are.
+5. **What would make the rule better?** Station level prices and volumes, so a prefecture mean is not moved by a few stations.
