@@ -121,3 +121,27 @@ def test_backtest_runs_and_the_model_learns_the_lag():
     s = backtest.summarise(f)
     # Prices here follow Brent ten days late, which the model can see and naive cannot.
     assert s["mae_model"] < s["mae_naive"]
+
+
+def test_load_reads_prices_one_year_per_statement():
+    from fuelmon import train
+
+    class Client:
+        def __init__(self):
+            self.statements = []
+
+        def sql(self, statement, parameters=None):
+            self.statements.append((statement, parameters))
+            if "DISTINCT year" in statement:
+                return [["2025"], ["2026"]]
+            if "prices_silver" in statement:
+                y = parameters[0]["value"]
+                return [[f"{y}-01-0{d}", "ΑΤΤΙΚΗΣ", "u95", "1.700"] for d in (1, 2)]
+            if "brent" in statement:
+                return [["2024-12-01", "80.0"]]
+            return [["2024-12-01", "1.10"]]
+
+    c = Client()
+    prices, market = train.load(c)
+    years = [p[0]["value"] for s, p in c.statements if p]
+    assert years == ["2025", "2026"] and len(prices.index) >= 2
