@@ -269,3 +269,7 @@ No brief has been written before this entry. The code is `src/fuelmon/brief.py`,
 **Rule.** A brief with at least one flag is not published. The flag rate is the share of numbers flagged, and it is kept for every brief, published or not, in the release asset `briefs.json`. The monitoring page shows the latest published brief and the checks of the last 8.
 
 **Limits known in advance.** The check is about numbers only. A wrong word, such as "rose" for a fall, or a wrong reason, passes. A small whole number written in text can match many returned values, so the check is weaker for whole numbers than for decimals. The free tier of GitHub Models has a daily limit of requests per model, so a run can fail on a busy day, and then no brief is published that week.
+
+## 19. Weekly brief, change of model provider (2026-12-11)
+
+A correction to entry 18. The first run on 2026-12-11 failed before any brief was written: GitHub Models was retired on 2026-07-30, and its endpoint now answers every request with the text "OK". The brief now uses `openai/gpt-oss-120b` through the Groq API, with a key stored as the repository secret `GROQ_API_KEY`. Groq's free tier needs no card and has per model limits of requests and tokens per minute and per day, far above one run a week. Nothing else in entry 18 changes: the tools, the check and the publication rule are the same, and no brief had been seen when this change was made.
