@@ -261,3 +261,31 @@ No product code. A one page data inventory ([PHASE0_DATA_INVENTORY.md](PHASE0_DA
 3. **What if the data stops?** The stale data rule fires after 3 days, and the daily load already opens an issue when it fails.
 4. **What does the page cost?** Nothing. GitHub Pages and Actions are free for a public repository.
 5. **What would you add next?** Retraining on a schedule, with a new model promoted only if it beats the current one on recent weeks.
+
+## Phase 2, step 5: weekly retraining
+
+### What was built
+
+- `fuelmon.retrain`: each Monday it trains a challenger, scores it, ETS and the champion on the last 4 weeks, and promotes a winner in the MLflow registry.
+- The snapshot can now serve an ETS champion as well as the boosted model.
+- A `retrain` workflow and the rule in VALIDATION entry 17, written before the first run.
+
+### Why each choice was made
+
+- **The challenger never sees the window.** It is trained up to the first day of the window, so its score is out of sample like the champion's.
+- **Promote the model that was compared.** Refitting the winner on the newest weeks would make it see next week's window and break the next comparison.
+- **Lower error and 3 of 4 weeks.** A lower average alone can come from one week, and fuel prices have shocks. Both together ask for a steady improvement.
+- **ETS as a candidate.** It beat the boosted model in the backtest. If it keeps doing so, the system should serve it rather than defend the more complex model.
+
+### Alternatives rejected
+
+- **Retrain and replace every week.** Rejected: a new model is not a better model, and swapping without a test hides regressions.
+- **Search settings each week.** Rejected: tuning on 4 weeks overfits them, and it would make each comparison depend on a search.
+
+### Questions an interviewer would ask
+
+1. **How do you avoid promoting a lucky model?** It has to win overall and in 3 of the 4 weeks, on weeks it never saw.
+2. **Why could nothing be promoted for the first few weeks?** The current champion was trained to the end of the backtest, so it has seen those weeks. The code checks this and skips the week rather than compare unfairly.
+3. **What if ETS wins?** It is registered as the champion and the snapshot serves it. The API needs no change, since it only reads the snapshot.
+4. **How do you roll back?** Set the `@champion` alias back to the previous version in the registry. Every version is kept.
+5. **What would you add next?** A longer comparison as weeks accumulate, and live scores from `forecasts_served` in the rule once there are enough.

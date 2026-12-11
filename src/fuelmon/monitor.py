@@ -75,7 +75,10 @@ def _cents(v) -> str:
 def render(report: dict) -> str:
     e = html.escape
     status = ("<p class=bad><b>Alert.</b> " + " ".join(e(a) for a in report["alerts"]) + "</p>") if report["alerts"] \
-        else "<p class=ok><b>No alert.</b> Data is fresh and live errors are within the rule.</p>"
+        else "<p class=ok><b>No alert.</b> Data is fresh and live errors are within the rule.</p>" \
+        if any(s["scored_days"] >= MIN_SCORED_DAYS for s in report["live"].values()) \
+        else (f"<p class=ok><b>No alert.</b> Data is fresh. Fewer than {MIN_SCORED_DAYS} days are scored at every "
+              "horizon, so the error rule cannot fire yet.</p>")
     rows = "".join(
         f"<tr><td>{h}</td><td>{s['scored_days']}</td><td>{_cents(s['mae_model'])}</td><td>{_cents(s['mae_naive'])}</td>"
         f"<td>{_cents(report['backtest_mae_model'][h])}</td></tr>" for h, s in report["live"].items())
