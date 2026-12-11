@@ -232,3 +232,32 @@ No product code. A one page data inventory ([PHASE0_DATA_INVENTORY.md](PHASE0_DA
 3. **What happens in a subsidy period?** A subsidy at every pump moves all prefectures together, so the relative margin and the flags do not change. A test checks this.
 4. **How sensitive is it to the thresholds?** The run reports each prefecture's numbers, not only the flags, so anyone can see how close the next ones are.
 5. **What would make the rule better?** Station level prices and volumes, so a prefecture mean is not moved by a few stations.
+
+## Phase 2, step 4: daily monitoring
+
+### What was built
+
+- A `forecasts_served` table that keeps every forecast the API served, with its origin day and model version.
+- `fuelmon.monitor`: scores the served forecasts once the real price is published, checks an alert rule, and builds a static page.
+- A `monitor` workflow after each snapshot. It opens an issue on an alert and publishes the page on GitHub Pages.
+- The alert rule in VALIDATION entry 16, written before anything was scored.
+
+### Why each choice was made
+
+- **Keep what was served, not recompute it.** A forecast rebuilt later could use data that did not exist on the day. Storing the served number is the only honest live score.
+- **Compare with the backtest per horizon.** Errors grow with the horizon, so one threshold for all would either miss day 1 problems or flag every day 7.
+- **A ratio of 1.5 and 14 days.** The backtest error is itself uncertain by about a fifth, and a single bad week should not page anyone. Both are fixed in advance.
+- **A static page on GitHub Pages.** It costs nothing, needs no server, and is rebuilt by the same workflow that checks the rule.
+
+### Alternatives rejected
+
+- **A monitoring service such as Grafana.** Rejected: a running server costs money and adds a login, for a page that changes once a day.
+- **Statistical drift tests on the inputs.** Rejected for now: the inputs are a handful of prices, and the error on the published price is what matters to a user.
+
+### Questions an interviewer would ask
+
+1. **How do you know the model still works?** Every served forecast is scored against the price published later, and an issue opens if the error passes 1.5 times the backtest at any horizon.
+2. **Why not alert on the first bad day?** Daily errors are noisy. With 14 days scored, one shock does not trip the rule, a lasting shift does.
+3. **What if the data stops?** The stale data rule fires after 3 days, and the daily load already opens an issue when it fails.
+4. **What does the page cost?** Nothing. GitHub Pages and Actions are free for a public repository.
+5. **What would you add next?** Retraining on a schedule, with a new model promoted only if it beats the current one on recent weeks.
