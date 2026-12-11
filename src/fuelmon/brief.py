@@ -153,7 +153,7 @@ def call_tool(name: str, args: dict, data: dict) -> dict:
 
 _DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 # The 95 in the fuel's name is not a number.
-_NAMES = re.compile(r"(?i)\b(unleaded|αμόλυβδ\w*|u)\s*95\b")
+_NAMES = re.compile(r"(?i)\b(unleaded|αμόλυβδ\w*|βενζίν\w*|u)\s*95\b")
 _NUMBER = re.compile(r"(?<![\w])[-+−]?\d+(?:[.,]\d+)?")
 
 

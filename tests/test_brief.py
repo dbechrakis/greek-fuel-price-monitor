@@ -27,6 +27,7 @@ def test_checker_accepts_rounded_and_scaled_numbers_and_flags_others():
 def test_dates_written_in_iso_are_not_counted_as_numbers():
     assert br.numbers_in("Data to 2026-12-10, up 1.2") == ["1.2"]
     assert br.numbers_in("Unleaded 95 and αμόλυβδη 95 rose 0,5, u95 too") == ["0,5"]
+    assert br.numbers_in("Η βενζίνη 95 και της βενζίνης 95 έπεσαν 0,4") == ["0,4"]
 
 
 def test_tools_return_national_and_prefecture_moves():
