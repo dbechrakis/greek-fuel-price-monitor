@@ -173,8 +173,12 @@ def main(argv: list[str] | None = None) -> int:
         "imedd_rows_with_unknown_name": sum(bad_names.values()),
         **compare(ours, theirs, set(parsed)),
     }
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return _write(result, args.out)
+
+
+def _write(result: dict, out: Path) -> int:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in result.items() if k != "disagreements"}, indent=2, ensure_ascii=False))
     return 0
 

@@ -1,4 +1,5 @@
 import datetime as dt
+import json
 from decimal import Decimal
 
 from fuelmon import agreement, download, listing
@@ -82,3 +83,20 @@ def test_full_run_compares_only_days_both_sources_have():
     assert r["days_in_both"] == 1 and r["cells_compared"] == 1 and r["agreement_rate"] == 1.0
     assert r["days_only_stored"] == ["2025-06-12"] and r["days_only_imedd"] == []
     assert r["only_ours"] == 0  # D2 is not a shared day, so its cell is listed by day, not by cell
+
+
+def test_main_stored_writes_the_result(tmp_path, monkeypatch):
+    f = tmp_path / "imedd.csv"
+    f.write_text(
+        "date,prefecture,Αμόλυβδη 95,Αμόλυβδη 100,Diesel Κίνησης,Autogas,Diesel Θέρμανσης,Super\n"
+        "2025-06-11,ΝΟΜΟΣ ΑΤΤΙΚΗΣ,1.708,1.932,1.454,0.844,,\n",
+        encoding="utf-8",
+    )
+    stored = {(D1, "ΑΤΤΙΚΗΣ", "u95"): Decimal("1.708"), (D1, "ΑΤΤΙΚΗΣ", "diesel"): Decimal("1.455")}
+    monkeypatch.setattr(agreement.Client, "from_env", classmethod(lambda cls: None))
+    monkeypatch.setattr(agreement, "stored_prices", lambda client, first, last: stored)
+    out = tmp_path / "full.json"
+    assert agreement.main(["--imedd", str(f), "--stored", "--last", "2025-06-12", "--out", str(out)]) == 0
+    r = json.loads(out.read_text(encoding="utf-8"))
+    assert r["days_in_both"] == 1 and r["cells_compared"] == 2 and r["cells_equal"] == 1
+    assert len(r["imedd_sha256"]) == 64
