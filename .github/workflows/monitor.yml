@@ -1,0 +1,71 @@
+name: monitor
+
+# After each snapshot: record the forecasts that were served, score the ones whose day has a price,
+# check the alert rule of VALIDATION.md entry 16, and publish the page on GitHub Pages.
+on:
+  workflow_run:
+    workflows: [snapshot]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: src
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+      DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-model.txt
+      - name: Get the snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download snapshot -p snapshot.json
+      - name: Record the served forecasts
+        run: python -m fuelmon.monitor record --snapshot snapshot.json
+      - name: Score and build the page
+        run: python -m fuelmon.monitor report --snapshot snapshot.json --out site
+      - name: Open or update an issue on an alert
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -s alerts.md ] || exit 0
+          gh label create monitor-alert --color D93F0B --description "The daily monitor rule fired" --force >/dev/null
+          body="$(cat alerts.md)
+
+          Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          open_issue="$(gh issue list --label monitor-alert --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$open_issue" ]; then gh issue comment "$open_issue" --body "$body"
+          else gh issue create --title "Monitor alert" --label monitor-alert --body "$body"; fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  pages:
+    needs: monitor
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

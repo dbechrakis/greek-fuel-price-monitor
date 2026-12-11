@@ -16,6 +16,9 @@ Tables (catalog `workspace`, schema `fuel`):
 * brent_daily, eurusd_daily: market series, merged on the day.
 * refinery_daily: ex refinery price per day, fuel and refinery, in the published
   unit, merged on the key. The source column says backend or mirror.
+* forecasts_served: every forecast the API served, one row per origin day, target
+  day, prefecture and fuel, with the naive forecast and the model version. Merged
+  on the key, so recording a snapshot twice keeps one row.
 """
 
 from __future__ import annotations
@@ -53,6 +56,9 @@ DDL = [
     f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.refinery_daily (
         day DATE, fuel STRING, vendor STRING, value DECIMAL(9,3), unit STRING,
         source STRING, run_id STRING, ingested_at TIMESTAMP)""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.forecasts_served (
+        origin DATE, horizon INT, target_day DATE, prefecture STRING, fuel STRING,
+        price DECIMAL(6,3), naive DECIMAL(6,3), model_version STRING, run_id STRING, recorded_at TIMESTAMP)""",
 ]
 
 _CSV_OPTIONS = "format => 'csv', header => true, escape => '\"', multiLine => true"
@@ -160,6 +166,23 @@ class Store:
             WHEN MATCHED THEN UPDATE SET *
             WHEN NOT MATCHED THEN INSERT *""")
         return len(points)
+
+    def write_forecasts(self, rows: list[list]) -> int:
+        """rows: [origin, horizon, target_day, prefecture, fuel, price, naive, model_version]. Returns rows written."""
+        if not rows:
+            return 0
+        now = dt.datetime.now(dt.timezone.utc)
+        header = ["origin", "horizon", "target_day", "prefecture", "fuel", "price", "naive", "model_version",
+                  "run_id", "recorded_at"]
+        path = self._upload("forecasts", header, [[*r, self.run_id, now] for r in rows])
+        schema = ("origin DATE, horizon INT, target_day DATE, prefecture STRING, fuel STRING, price DECIMAL(6,3), "
+                  "naive DECIMAL(6,3), model_version STRING, run_id STRING, recorded_at TIMESTAMP")
+        self.client.sql(f"""
+            MERGE INTO {SCHEMA}.forecasts_served t USING (SELECT * FROM {_read(path, schema)}) s
+            ON t.origin = s.origin AND t.target_day = s.target_day AND t.prefecture = s.prefecture AND t.fuel = s.fuel
+            WHEN MATCHED THEN UPDATE SET *
+            WHEN NOT MATCHED THEN INSERT *""")
+        return len(rows)
 
     def last_ok_day(self) -> dt.date | None:
         rows = self.client.sql(f"SELECT max(day) FROM {SCHEMA}.bulletin_runs WHERE status = 'ok'")
