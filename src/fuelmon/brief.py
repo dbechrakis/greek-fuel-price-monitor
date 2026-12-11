@@ -3,7 +3,7 @@
     python -m fuelmon.brief --snapshot snapshot.json --out brief.json
 
 The tools compute every number from the validated data: the daily snapshot (prices and forecasts), Brent and EUR/USD,
-the ex refinery price, and the margin result. The model is called through GitHub Models with the workflow's token.
+the ex refinery price, and the margin result. The model is called through the Groq API with the key in GROQ_API_KEY.
 After writing, a checker finds every number in the text and flags any that no tool returned. A brief is published
 only with no flags, under the rule of VALIDATION.md entry 18.
 """
@@ -22,8 +22,8 @@ from statistics import median
 
 import pandas as pd
 
-ENDPOINT = "https://models.github.ai/inference/chat/completions"
-MODEL = "openai/gpt-4.1-mini"
+ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
+MODEL = "openai/gpt-oss-120b"
 MAX_ROUNDS = 6
 FUELS = ("u95", "diesel", "autogas")
 FUEL_NAMES = {"u95": "unleaded 95", "diesel": "diesel", "autogas": "autogas"}
@@ -216,7 +216,11 @@ def http_post(url: str, payload: dict, token: str) -> dict:
     req = urllib.request.Request(url, data=json.dumps(payload).encode(), method="POST", headers={
         "Authorization": f"Bearer {token}", "Content-Type": "application/json", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=120) as r:
-        return json.loads(r.read())
+        body = r.read()
+    try:
+        return json.loads(body)
+    except ValueError:
+        raise RuntimeError(f"the model API did not answer with JSON: {body[:200]!r}") from None
 
 
 def write(lang: str, data: dict, token: str, post=http_post) -> dict:
@@ -310,7 +314,7 @@ def main(argv: list[str] | None = None) -> int:
     data = {"snapshot": snap, "market": load_market(Client.from_env(), snap["data_last_day"]),
             "margin": json.loads(Path("results/margin.json").read_text(encoding="utf-8")),
             "backtest": json.loads(Path("results/backtest.json").read_text(encoding="utf-8"))}
-    result = make(data, os.environ["GITHUB_TOKEN"])
+    result = make(data, os.environ["GROQ_API_KEY"])
     args.out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     append_history(args.history, result)
     for lang, w in result["languages"].items():

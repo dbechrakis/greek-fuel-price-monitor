@@ -303,7 +303,7 @@ No product code. A one page data inventory ([PHASE0_DATA_INVENTORY.md](PHASE0_DA
 - **The model does not compute.** LLMs get arithmetic and data wrong in fluent text. Tools return the numbers and the model only writes words around them.
 - **A checker after writing.** Telling a model not to invent numbers does not stop it. Checking every number does, and the flag rate shows how often it tries.
 - **Do not publish a flagged brief.** A wrong number in a public text is worse than no text that week.
-- **GitHub Models.** The workflow's own token is enough, so there is no API key to store, and the free tier is far above one call a week.
+- **Groq.** Its free tier needs no card and is far above one call a week. GitHub Models was the first choice, but it was retired in July 2026, which the first run found (VALIDATION entry 19).
 
 ### Alternatives rejected
 

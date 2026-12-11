@@ -83,3 +83,22 @@ def test_the_page_shows_only_published_briefs():
     empty = pd.DataFrame(columns=["horizon", "target_day", "model", "naive", "actual"])
     page = mo.render(mo.build_report(SNAP, empty, dt.date(2022, 10, 29), briefs=hist))
     assert "Unleaded 95 is at" in page and "Brent is at 99.9" not in page
+
+
+def test_an_answer_that_is_not_json_names_the_problem(monkeypatch):
+    class R:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return b"OK"
+    monkeypatch.setattr(br.urllib.request, "urlopen", lambda req, timeout: R())
+    try:
+        br.http_post(br.ENDPOINT, {}, "t")
+    except RuntimeError as e:
+        assert "did not answer with JSON" in str(e) and "OK" in str(e)
+    else:
+        raise AssertionError("no error")
