@@ -84,6 +84,17 @@ def render(report: dict) -> str:
         f"<td>{_cents(report['backtest_mae_model'][h])}</td></tr>" for h, s in report["live"].items())
     flags = "".join(f"<li>{e(f['prefecture'])}, {e(f['fuel'])}: {f['relative_margin_window'] * 100:.1f} c/l above "
                     f"peers, against {f['relative_margin_history'] * 100:.1f} before</li>" for f in report["margin_flags"])
+    briefs = report.get("briefs") or []
+    latest = {}
+    for b in briefs:
+        for lang, w in b["languages"].items():
+            if w["published"]:
+                latest[lang] = (b["data_last_day"], w["text"])
+    brief_html = "".join(f"<h3>{'Ελληνικά' if lang == 'el' else 'English'}, data to {e(day)}</h3><p>{e(text)}</p>"
+                         for lang, (day, text) in sorted(latest.items())) or "<p>No brief published yet.</p>"
+    checks = "".join(f"<tr><td>{e(b['data_last_day'])}</td><td>{e(lang)}</td><td>{w['numbers']}</td>"
+                     f"<td>{len(w['flagged'])}</td><td>{'yes' if w['published'] else 'no'}</td></tr>"
+                     for b in briefs[-8:] for lang, w in b["languages"].items())
     verdicts = "".join(f"<li>{e(k)}: {e(v)}</li>" for k, v in report["passthrough_primary"].items())
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -101,6 +112,11 @@ table{{border-collapse:collapse}}td,th{{border-bottom:1px solid #ddd;padding:.3r
 <h2>Prefectures with a persistently high margin</h2>
 <ul>{flags or '<li>None flagged.</li>'}</ul>
 <small>A flag means the margin moved apart from its peers and its own past, not why.</small>
+<h2>Weekly brief</h2>
+{brief_html}
+<small>Written by an LLM that may only use numbers returned by tools. A checker flags any other number, and a brief
+with a flag is not published (VALIDATION.md entry 18).</small>
+<table><tr><th>Data to</th><th>Language</th><th>Numbers</th><th>Flagged</th><th>Published</th></tr>{checks}</table>
 <h2>Pass-through, rises against falls</h2>
 <ul>{verdicts}</ul>
 <p><a href="{API_URL}/docs">API</a> · <a href="{REPO_URL}">Code and method</a> · <a href="monitor.json">This page as JSON</a></p>
@@ -123,7 +139,8 @@ def load_scored(client) -> pd.DataFrame:
     return df
 
 
-def build_report(snap: dict, scored: pd.DataFrame, today: dt.date, results: Path | None = None) -> dict:
+def build_report(snap: dict, scored: pd.DataFrame, today: dt.date, results: Path | None = None,
+                 briefs: list | None = None) -> dict:
     results = results or RESULTS
     last_day = dt.date.fromisoformat(snap["data_last_day"])
     backtest = json.loads((results / "backtest.json").read_text(encoding="utf-8"))
@@ -142,6 +159,7 @@ def build_report(snap: dict, scored: pd.DataFrame, today: dt.date, results: Path
         "margin_flags": margin["flagged"],
         "margin_window": margin["window"],
         "passthrough_primary": passthrough["primary"],
+        "briefs": briefs or [],
     }
 
 
@@ -151,6 +169,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("command", choices=["record", "report"])
     ap.add_argument("--snapshot", type=Path, default=Path("snapshot.json"))
     ap.add_argument("--out", type=Path, default=Path("site"))
+    ap.add_argument("--briefs", type=Path, default=Path("briefs.json"))
     args = ap.parse_args(argv)
     from fuelmon.databricks import Client
 
@@ -162,7 +181,8 @@ def main(argv: list[str] | None = None) -> int:
         store.ensure_tables()
         print(f"recorded {store.write_forecasts(served_rows(snap))} forecasts made on {snap['data_last_day']}")
         return 0
-    report = build_report(snap, load_scored(client), dt.date.today())
+    briefs = json.loads(args.briefs.read_text(encoding="utf-8")) if args.briefs.exists() else []
+    report = build_report(snap, load_scored(client), dt.date.today(), briefs=briefs)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "monitor.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (args.out / "index.html").write_text(render(report), encoding="utf-8")
