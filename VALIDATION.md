@@ -125,3 +125,15 @@ Entry 2 promised the agreement rate on every day both sources cover. This entry 
 - Every day from 2022-07-11 to 2026-12-09 that both sources have. Days that only one source has are listed, not compared. The cell rule is the one in entry 2: equal to the third decimal.
 - The 152 days of the entry 3 sample are part of this run. A rate far below the 98.17% of entry 3 would mean the backfill and the sample disagree, and that is checked before anything else.
 - At least 10 differences on days outside the entry 3 sample are checked by hand against the PDF before either side is called wrong. The result is reported whether it is good or bad, and nothing in the parser is changed because of it in the same pull request.
+
+## 10. Full agreement with iMEdD, result (2026-12-11)
+
+Run once with the rule of entry 9 (`results/imedd_agreement_full.json`, iMEdD file hash in the results file).
+
+- 1,542 days in both sources. 5 days are stored here and missing in iMEdD. 4 days are in iMEdD and missing here, and all 4 are among the days entry 7 lists as bulletins of another day.
+- 348,618 cells compared, 342,435 equal: an agreement rate of 0.982264. The sample of entry 3 gave 0.981711, so the backfill and the sample agree.
+- Unleaded 95 and unleaded 100 agree on every cell. The 6,183 differences are in diesel (3,516), autogas (2,614), Super (40) and heating diesel (13). They fall on 69 days, 7 of them in the entry 3 sample, and 3,837 of them are in 2022.
+- **The differences come from one pattern in iMEdD.** In 2,614 of the 3,516 prefecture rows with a difference, the iMEdD diesel price equals our autogas price. In 890 more rows only diesel differs, by 0.57 to 1.18 EUR per litre, which is the gap between diesel and autogas. iMEdD reads the columns one place to the left on these days.
+- 23 differences on 6 days outside the entry 3 sample, from 2022 to 2025, were checked by hand against the PDF (`results/imedd_agreement_full_handcheck.json`). Our value equals the PDF in all 23. The iMEdD value equals the PDF in none.
+
+What this does not show: agreement before 2022-07-11, where iMEdD has no prefecture data. The 2017 to 2021 history rests on the parser tests and the validation rules alone. Cells that only one source reports (8,328 only here, mostly heating diesel, and 3,498 only in iMEdD, mostly Super) are not compared.
