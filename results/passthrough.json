@@ -1,0 +1,980 @@
+{
+  "generated_at": "2026-12-11T09:32:11+00:00",
+  "code_commit": "7923a3f65c639eb4375fa755598058aa06e585d5",
+  "rule": "VALIDATION.md entry 12",
+  "settings": {
+    "start": "2019-01-01",
+    "lags_x": 14,
+    "lags_y": 7,
+    "horizon_days": 7,
+    "block": 28,
+    "bootstrap": 1000,
+    "min_share": 0.8,
+    "adf_lags": 7,
+    "adf_critical_5": -3.34,
+    "regimes": {
+      "2022": [
+        "2022-02-24",
+        "2022-12-31"
+      ],
+      "2026": [
+        "2026-02-28",
+        null
+      ]
+    },
+    "islands": [
+      "ΔΩΔΕΚΑΝΗΣΟΥ",
+      "ΖΑΚΥΝΘΟΥ",
+      "ΗΡΑΚΛΕΙΟΥ",
+      "ΚΕΡΚΥΡΑΣ",
+      "ΚΕΦΑΛΛΗΝΙΑΣ",
+      "ΚΥΚΛΑΔΩΝ",
+      "ΛΑΣΙΘΙΟΥ",
+      "ΛΕΣΒΟΥ",
+      "ΛΕΥΚΑΔΟΣ",
+      "ΡΕΘΥΜΝΗΣ",
+      "ΣΑΜΟΥ",
+      "ΧΑΝΙΩΝ",
+      "ΧΙΟΥ"
+    ]
+  },
+  "data_last_day": "2026-12-10",
+  "stage1": {
+    "u95": {
+      "first_day": "2019-01-16",
+      "last_day": "2026-02-27",
+      "rows": 2274,
+      "long_run_b": 1.3962641329957297,
+      "adf_t": -4.501180048610033,
+      "cointegrated": true,
+      "l_up": -0.05995215958253122,
+      "l_down": 0.024373080085848015,
+      "share_rise_day7": 0.7034798224916653,
+      "share_fall_day7": 0.7322336448604732,
+      "asymmetry_day7": -0.028753822368807858,
+      "half_life_rise": 4,
+      "half_life_fall": 4,
+      "intervals_95": {
+        "asymmetry_day7": [
+          -0.3265465115536085,
+          0.17593809904719065
+        ],
+        "share_rise_day7": [
+          0.5094181525424064,
+          0.8330167807959985
+        ],
+        "share_fall_day7": [
+          0.6083573053590068,
+          0.869595700351772
+        ],
+        "half_life_rise": [
+          3.0,
+          7.0
+        ],
+        "half_life_fall": [
+          3.0,
+          6.0
+        ]
+      },
+      "verdict": "no asymmetry found at 7 days"
+    },
+    "diesel": {
+      "first_day": "2019-01-16",
+      "last_day": "2026-02-27",
+      "rows": 2274,
+      "long_run_b": 1.4834879690985945,
+      "adf_t": -3.9937532198426995,
+      "cointegrated": true,
+      "l_up": -0.044460911414312326,
+      "l_down": 0.0040275607022579735,
+      "share_rise_day7": 0.745925254999687,
+      "share_fall_day7": 0.7535554551635358,
+      "asymmetry_day7": -0.007630200163848855,
+      "half_life_rise": 4,
+      "half_life_fall": 4,
+      "intervals_95": {
+        "asymmetry_day7": [
+          -0.24865773260279317,
+          0.12791107124974088
+        ],
+        "share_rise_day7": [
+          0.5718350699843071,
+          0.8541745372043731
+        ],
+        "share_fall_day7": [
+          0.6748245167968718,
+          0.893797160548738
+        ],
+        "half_life_rise": [
+          4.0,
+          6.0
+        ],
+        "half_life_fall": [
+          4.0,
+          6.0
+        ]
+      },
+      "verdict": "no asymmetry found at 7 days"
+    },
+    "autogas": {
+      "first_day": "2019-01-16",
+      "last_day": "2026-02-27",
+      "rows": 2274,
+      "long_run_b": 1054.3585416388792,
+      "adf_t": -1.3721211971465344,
+      "cointegrated": false,
+      "l_up": -0.010639875136625676,
+      "l_down": 0.002193422828433711,
+      "share_rise_day7": 0.8318780752356759,
+      "share_fall_day7": 1.3267021187545154,
+      "asymmetry_day7": -0.49482404351883946,
+      "half_life_rise": 4,
+      "half_life_fall": 2,
+      "intervals_95": {
+        "asymmetry_day7": [
+          -0.889447871666585,
+          -0.12773063702603435
+        ],
+        "share_rise_day7": [
+          0.5885349729654279,
+          1.061266437688295
+        ],
+        "share_fall_day7": [
+          0.9961621320897474,
+          1.6138102888248358
+        ],
+        "half_life_rise": [
+          3.0,
+          6.0
+        ],
+        "half_life_fall": [
+          2.0,
+          3.0
+        ]
+      },
+      "verdict": "no long run relation found, asymmetry not read"
+    }
+  },
+  "stage2": {
+    "u95": {
+      "national": {
+        "first_day": "2019-01-16",
+        "last_day": "2026-02-27",
+        "rows": 1929,
+        "long_run_b": 1.216253696961001,
+        "adf_t": -5.364844233595623,
+        "cointegrated": true,
+        "l_up": -0.003969225627727974,
+        "l_down": -0.005303144586179226,
+        "share_rise_day7": 0.47510593880979,
+        "share_fall_day7": 0.46536726898692504,
+        "asymmetry_day7": 0.009738669822864976,
+        "half_life_rise": 8,
+        "half_life_fall": 8,
+        "intervals_95": {
+          "asymmetry_day7": [
+            -0.12220252234737522,
+            0.08905929315756028
+          ],
+          "share_rise_day7": [
+            0.43069658250910586,
+            0.5549374228586477
+          ],
+          "share_fall_day7": [
+            0.41296739359704016,
+            0.588563532959905
+          ],
+          "half_life_rise": [
+            7.0,
+            11.0
+          ],
+          "half_life_fall": [
+            6.0,
+            11.0
+          ]
+        },
+        "verdict": "no asymmetry found at 7 days"
+      },
+      "mainland": {
+        "first_day": "2019-01-16",
+        "last_day": "2026-02-27",
+        "rows": 1929,
+        "long_run_b": 1.2310139118244117,
+        "adf_t": -5.495437114991028,
+        "cointegrated": true,
+        "l_up": -0.00389781648978596,
+        "l_down": -0.005143259953281992,
+        "share_rise_day7": 0.49482396028454034,
+        "share_fall_day7": 0.4841592708675984,
+        "asymmetry_day7": 0.01066468941694193,
+        "half_life_rise": 8,
+        "half_life_fall": 8,
+        "intervals_95": {
+          "asymmetry_day7": [
+            -0.12798676950751434,
+            0.08680326330148413
+          ],
+          "share_rise_day7": [
+            0.44817277212124457,
+            0.5806069928790157
+          ],
+          "share_fall_day7": [
+            0.428994489054724,
+            0.611317910373064
+          ],
+          "half_life_rise": [
+            6.0,
+            10.0
+          ],
+          "half_life_fall": [
+            6.0,
+            10.0
+          ]
+        },
+        "verdict": "no asymmetry found at 7 days"
+      },
+      "islands": {
+        "first_day": "2019-01-16",
+        "last_day": "2026-02-27",
+        "rows": 1929,
+        "long_run_b": 1.1731788862959585,
+        "adf_t": -5.004543281900516,
+        "cointegrated": true,
+        "l_up": -0.007994753683844311,
+        "l_down": -0.009618647971888866,
+        "share_rise_day7": 0.42753408617302896,
+        "share_fall_day7": 0.41291403899040796,
+        "asymmetry_day7": 0.014620047182620999,
+        "half_life_rise": 11,
+        "half_life_fall": 10,
+        "intervals_95": {
+          "asymmetry_day7": [
+            -0.10514882485898858,
+            0.12281988135719972
+          ],
+          "share_rise_day7": [
+            0.37997603063742635,
+            0.5165815745592206
+          ],
+          "share_fall_day7": [
+            0.35053984466357585,
+            0.5214991212903393
+          ],
+          "half_life_rise": [
+            7.0,
+            13.0
+          ],
+          "half_life_fall": [
+            7.0,
+            13.0
+          ]
+        },
+        "verdict": "no asymmetry found at 7 days"
+      }
+    },
+    "diesel": {
+      "national": {
+        "first_day": "2019-01-16",
+        "last_day": "2026-02-27",
+        "rows": 1929,
+        "long_run_b": 1.2356520101998731,
+        "adf_t": -5.143161840283712,
+        "cointegrated": true,
+        "l_up": -0.004583041012631456,
+        "l_down": -0.003814724696306268,
+        "share_rise_day7": 0.47982516839248734,
+        "share_fall_day7": 0.44304545250688077,
+        "asymmetry_day7": 0.03677971588560658,
+        "half_life_rise": 8,
+        "half_life_fall": 10,
+        "intervals_95": {
+          "asymmetry_day7": [
+            -0.07642103482644379,
+            0.15236294867014225
+          ],
+          "share_rise_day7": [
+            0.4225942415813827,
+            0.5834702776478456
+          ],
+          "share_fall_day7": [
+            0.3834739388980857,
+            0.53398486453108
+          ],
+          "half_life_rise": [
+            6.0,
+            11.0
+          ],
+          "half_life_fall": [
+            7.0,
+            13.0
+          ]
+        },
+        "verdict": "no asymmetry found at 7 days"
+      },
+      "mainland": {
+        "first_day": "2019-01-16",
+        "last_day": "2026-02-27",
+        "rows": 1929,
+        "long_run_b": 1.2527018878331249,
+        "adf_t": -5.306885830446728,
+        "cointegrated": true,
+        "l_up": -0.005185327055327579,
+        "l_down": -0.003766754087809132,
+        "share_rise_day7": 0.5038723135994523,
+        "share_fall_day7": 0.46422766812059735,
+        "asymmetry_day7": 0.039644645478854934,
+        "half_life_rise": 7,
+        "half_life_fall": 10,
+        "intervals_95": {
+          "asymmetry_day7": [
+            -0.07996312337386953,
+            0.153406008013248
+          ],
+          "share_rise_day7": [
+            0.4452227002952758,
+            0.6084720164978429
+          ],
+          "share_fall_day7": [
+            0.40489227193343214,
+            0.5578815744010491
+          ],
+          "half_life_rise": [
+            6.0,
+            10.0
+          ],
+          "half_life_fall": [
+            7.0,
+            12.0
+          ]
+        },
+        "verdict": "no asymmetry found at 7 days"
+      },
+      "islands": {
+        "first_day": "2019-01-16",
+        "last_day": "2026-02-27",
+        "rows": 1929,
+        "long_run_b": 1.1858619464786913,
+        "adf_t": -4.725747142662452,
+        "cointegrated": true,
+        "l_up": -0.005682909769836046,
+        "l_down": -0.005596575747950867,
+        "share_rise_day7": 0.4182632353755675,
+        "share_fall_day7": 0.3779431300649439,
+        "asymmetry_day7": 0.04032010531062358,
+        "half_life_rise": 10,
+        "half_life_fall": 13,
+        "intervals_95": {
+          "asymmetry_day7": [
+            -0.04291845215630593,
+            0.18235472797818728
+          ],
+          "share_rise_day7": [
+            0.35791797957430843,
+            0.5379599425438766
+          ],
+          "share_fall_day7": [
+            0.3129146412615197,
+            0.4551963243645794
+          ],
+          "half_life_rise": [
+            7.0,
+            13.0
+          ],
+          "half_life_fall": [
+            9.0,
+            17.024999999999977
+          ]
+        },
+        "verdict": "no asymmetry found at 7 days"
+      }
+    },
+    "autogas": {
+      "national": {
+        "first_day": "2019-01-16",
+        "last_day": "2026-02-27",
+        "rows": 1929,
+        "long_run_b": 0.0005701857755617244,
+        "adf_t": -3.5614504224514167,
+        "cointegrated": true,
+        "l_up": -0.0016554331067884787,
+        "l_down": -0.006299309813881188,
+        "share_rise_day7": 0.26707050542052896,
+        "share_fall_day7": 0.273654274505364,
+        "asymmetry_day7": -0.006583769084835045,
+        "half_life_rise": 19,
+        "half_life_fall": 17,
+        "intervals_95": {
+          "asymmetry_day7": [
+            -0.1402495501987328,
+            0.10470277920198937
+          ],
+          "share_rise_day7": [
+            0.18058846709215273,
+            0.36104280674937955
+          ],
+          "share_fall_day7": [
+            0.21793879579195105,
+            0.33672340105649323
+          ],
+          "half_life_rise": [
+            13.0,
+            40.0
+          ],
+          "half_life_fall": [
+            13.0,
+            29.0
+          ]
+        },
+        "verdict": "no asymmetry found at 7 days"
+      },
+      "mainland": {
+        "first_day": "2019-01-16",
+        "last_day": "2026-02-27",
+        "rows": 1929,
+        "long_run_b": 0.0005762591178653416,
+        "adf_t": -3.959981638432909,
+        "cointegrated": true,
+        "l_up": -0.0015768757663663646,
+        "l_down": -0.00579180440924415,
+        "share_rise_day7": 0.2998101145136806,
+        "share_fall_day7": 0.31503493835878726,
+        "asymmetry_day7": -0.01522482384510665,
+        "half_life_rise": 16,
+        "half_life_fall": 14,
+        "intervals_95": {
+          "asymmetry_day7": [
+            -0.14468606340775134,
+            0.0832101744157811
+          ],
+          "share_rise_day7": [
+            0.22146168327198928,
+            0.39055791659630096
+          ],
+          "share_fall_day7": [
+            0.2525056196857474,
+            0.3940096465158576
+          ],
+          "half_life_rise": [
+            11.0,
+            27.0
+          ],
+          "half_life_fall": [
+            12.0,
+            24.0
+          ]
+        },
+        "verdict": "no asymmetry found at 7 days"
+      },
+      "islands": {
+        "first_day": "2019-01-16",
+        "last_day": "2026-02-27",
+        "rows": 1929,
+        "long_run_b": 0.0005516317670796575,
+        "adf_t": -2.6568669932537876,
+        "cointegrated": false,
+        "l_up": -0.0037638389731254954,
+        "l_down": -0.007725796588925353,
+        "share_rise_day7": 0.14684968743538335,
+        "share_fall_day7": 0.16190100790400738,
+        "asymmetry_day7": -0.015051320468624035,
+        "half_life_rise": 59,
+        "half_life_fall": 39,
+        "intervals_95": {
+          "asymmetry_day7": [
+            -0.09757049424165821,
+            0.22788557028630627
+          ],
+          "share_rise_day7": [
+            0.05690308726757811,
+            0.3188070679679303
+          ],
+          "share_fall_day7": [
+            0.07092562701152587,
+            0.20332567630621717
+          ],
+          "half_life_rise": [
+            14.0,
+            59.0
+          ],
+          "half_life_fall": [
+            25.425,
+            58.0
+          ]
+        },
+        "verdict": "no long run relation found, asymmetry not read"
+      }
+    }
+  },
+  "robustness_full_sample_with_regime_dummies": {
+    "stage1": {
+      "u95": {
+        "first_day": "2019-01-16",
+        "last_day": "2026-12-10",
+        "rows": 2886,
+        "long_run_b": 1.3299361030625485,
+        "adf_t": -5.557682892794241,
+        "cointegrated": true,
+        "l_up": -0.0524240382545597,
+        "l_down": 0.008962705921273517,
+        "share_rise_day7": 0.682007598311271,
+        "share_fall_day7": 0.6722922723312238,
+        "asymmetry_day7": 0.009715325980047207,
+        "half_life_rise": 5,
+        "half_life_fall": 4,
+        "intervals_95": {
+          "asymmetry_day7": [
+            -0.2923745143344499,
+            0.2388481851410565
+          ],
+          "share_rise_day7": [
+            0.46131244539312016,
+            0.8377200113558129
+          ],
+          "share_fall_day7": [
+            0.5258893007723376,
+            0.8289137686766108
+          ],
+          "half_life_rise": [
+            4.0,
+            8.0
+          ],
+          "half_life_fall": [
+            2.0,
+            6.0
+          ]
+        },
+        "verdict": "no asymmetry found at 7 days"
+      },
+      "diesel": {
+        "first_day": "2019-01-16",
+        "last_day": "2026-12-10",
+        "rows": 2886,
+        "long_run_b": 1.3677779253163347,
+        "adf_t": -5.864370969645206,
+        "cointegrated": true,
+        "l_up": -0.1394312335239245,
+        "l_down": 0.05095560890518876,
+        "share_rise_day7": 1.0640506504102403,
+        "share_fall_day7": 0.6841134401241852,
+        "asymmetry_day7": 0.3799372102860551,
+        "half_life_rise": 2,
+        "half_life_fall": 6,
+        "intervals_95": {
+          "asymmetry_day7": [
+            -0.1395105862835785,
+            0.8701114557127916
+          ],
+          "share_rise_day7": [
+            0.7692997538464353,
+            1.3630746727136782
+          ],
+          "share_fall_day7": [
+            0.3516151830248091,
+            1.0364069291265667
+          ],
+          "half_life_rise": [
+            1.0,
+            4.0
+          ],
+          "half_life_fall": [
+            3.0,
+            7.0
+          ]
+        },
+        "verdict": "no asymmetry found at 7 days"
+      },
+      "autogas": {
+        "first_day": "2019-01-16",
+        "last_day": "2026-12-10",
+        "rows": 2886,
+        "long_run_b": 1082.3516537061228,
+        "adf_t": -2.709043528867536,
+        "cointegrated": false,
+        "l_up": -0.008689842102945988,
+        "l_down": 0.0005765488373805638,
+        "share_rise_day7": 0.7323123202957282,
+        "share_fall_day7": 1.0487135462966,
+        "asymmetry_day7": -0.3164012260008717,
+        "half_life_rise": 3,
+        "half_life_fall": 3,
+        "intervals_95": {
+          "asymmetry_day7": [
+            -0.6397605858788356,
+            0.005277972686091652
+          ],
+          "share_rise_day7": [
+            0.5032129736577949,
+            0.955655498666669
+          ],
+          "share_fall_day7": [
+            0.7832478827587511,
+            1.3081012552514921
+          ],
+          "half_life_rise": [
+            2.0,
+            7.0
+          ],
+          "half_life_fall": [
+            3.0,
+            4.0
+          ]
+        },
+        "verdict": "no long run relation found, asymmetry not read"
+      }
+    },
+    "stage2": {
+      "u95": {
+        "national": {
+          "first_day": "2019-01-16",
+          "last_day": "2026-12-10",
+          "rows": 2541,
+          "long_run_b": 1.1924087880323413,
+          "adf_t": -6.991868743861737,
+          "cointegrated": true,
+          "l_up": -0.01145098121216187,
+          "l_down": -0.006271674205168096,
+          "share_rise_day7": 0.6662594723295202,
+          "share_fall_day7": 0.6190742769695482,
+          "asymmetry_day7": 0.04718519535997201,
+          "half_life_rise": 5,
+          "half_life_fall": 6,
+          "intervals_95": {
+            "asymmetry_day7": [
+              -0.036239309254406216,
+              0.15786230240532026
+            ],
+            "share_rise_day7": [
+              0.5943581782420686,
+              0.7598905076463774
+            ],
+            "share_fall_day7": [
+              0.5514713771477561,
+              0.684256594274486
+            ],
+            "half_life_rise": [
+              4.0,
+              6.0
+            ],
+            "half_life_fall": [
+              5.0,
+              7.0
+            ]
+          },
+          "verdict": "no asymmetry found at 7 days"
+        },
+        "mainland": {
+          "first_day": "2019-01-16",
+          "last_day": "2026-12-10",
+          "rows": 2541,
+          "long_run_b": 1.206926758896504,
+          "adf_t": -7.141168987338088,
+          "cointegrated": true,
+          "l_up": -0.012662602560372126,
+          "l_down": -0.006762775002860957,
+          "share_rise_day7": 0.6829231133135778,
+          "share_fall_day7": 0.6361475987666395,
+          "asymmetry_day7": 0.04677551454693829,
+          "half_life_rise": 5,
+          "half_life_fall": 6,
+          "intervals_95": {
+            "asymmetry_day7": [
+              -0.03524767905526284,
+              0.158250240383191
+            ],
+            "share_rise_day7": [
+              0.6099050258320511,
+              0.7771510449836702
+            ],
+            "share_fall_day7": [
+              0.5676493451373464,
+              0.7035629968379359
+            ],
+            "half_life_rise": [
+              4.0,
+              6.0
+            ],
+            "half_life_fall": [
+              5.0,
+              7.0
+            ]
+          },
+          "verdict": "no asymmetry found at 7 days"
+        },
+        "islands": {
+          "first_day": "2019-01-16",
+          "last_day": "2026-12-10",
+          "rows": 2541,
+          "long_run_b": 1.1500309270886395,
+          "adf_t": -6.583192604099316,
+          "cointegrated": true,
+          "l_up": -0.010770855511008565,
+          "l_down": -0.006228899550152302,
+          "share_rise_day7": 0.6270894900969005,
+          "share_fall_day7": 0.5702943035563331,
+          "asymmetry_day7": 0.056795186540567366,
+          "half_life_rise": 6,
+          "half_life_fall": 7,
+          "intervals_95": {
+            "asymmetry_day7": [
+              -0.02841927880837719,
+              0.1814954619169687
+            ],
+            "share_rise_day7": [
+              0.54930912519354,
+              0.7165633819261331
+            ],
+            "share_fall_day7": [
+              0.49758954499318525,
+              0.6303155637121668
+            ],
+            "half_life_rise": [
+              5.0,
+              6.0
+            ],
+            "half_life_fall": [
+              6.0,
+              8.0
+            ]
+          },
+          "verdict": "no asymmetry found at 7 days"
+        }
+      },
+      "diesel": {
+        "national": {
+          "first_day": "2019-01-16",
+          "last_day": "2026-12-10",
+          "rows": 2541,
+          "long_run_b": 1.1918975732372779,
+          "adf_t": -9.286416011886319,
+          "cointegrated": true,
+          "l_up": -0.027019072918948846,
+          "l_down": 0.0019470576380069549,
+          "share_rise_day7": 0.6660991148864859,
+          "share_fall_day7": 0.4376047033010953,
+          "asymmetry_day7": 0.22849441158539058,
+          "half_life_rise": 5,
+          "half_life_fall": 10,
+          "intervals_95": {
+            "asymmetry_day7": [
+              0.010909919339388296,
+              0.41558919623974944
+            ],
+            "share_rise_day7": [
+              0.5542298192595053,
+              0.7688064806008647
+            ],
+            "share_fall_day7": [
+              0.23683704860935978,
+              0.6466881620291964
+            ],
+            "half_life_rise": [
+              3.0,
+              6.0
+            ],
+            "half_life_fall": [
+              5.0,
+              14.0
+            ]
+          },
+          "verdict": "rises pass through faster"
+        },
+        "mainland": {
+          "first_day": "2019-01-16",
+          "last_day": "2026-12-10",
+          "rows": 2541,
+          "long_run_b": 1.209354202614926,
+          "adf_t": -9.60027685927373,
+          "cointegrated": true,
+          "l_up": -0.030185372774226827,
+          "l_down": 0.0020765403417279116,
+          "share_rise_day7": 0.6893301295710899,
+          "share_fall_day7": 0.4545234855740776,
+          "asymmetry_day7": 0.23480664399701223,
+          "half_life_rise": 5,
+          "half_life_fall": 9,
+          "intervals_95": {
+            "asymmetry_day7": [
+              -0.003130061386553855,
+              0.43609157497516504
+            ],
+            "share_rise_day7": [
+              0.573662987137208,
+              0.7941422169888742
+            ],
+            "share_fall_day7": [
+              0.2411412442564367,
+              0.6760816474601652
+            ],
+            "half_life_rise": [
+              3.0,
+              6.0
+            ],
+            "half_life_fall": [
+              5.0,
+              14.0
+            ]
+          },
+          "verdict": "no asymmetry found at 7 days"
+        },
+        "islands": {
+          "first_day": "2019-01-16",
+          "last_day": "2026-12-10",
+          "rows": 2541,
+          "long_run_b": 1.140910794349574,
+          "adf_t": -8.492280024561031,
+          "cointegrated": true,
+          "l_up": -0.022682134968809567,
+          "l_down": 0.0028286320900686142,
+          "share_rise_day7": 0.6177410548897967,
+          "share_fall_day7": 0.3848547606264589,
+          "asymmetry_day7": 0.2328862942633378,
+          "half_life_rise": 6,
+          "half_life_fall": 12,
+          "intervals_95": {
+            "asymmetry_day7": [
+              0.05803967573724675,
+              0.3804090329885432
+            ],
+            "share_rise_day7": [
+              0.5242409994595726,
+              0.7214019715898063
+            ],
+            "share_fall_day7": [
+              0.2240723783207264,
+              0.5540697652861133
+            ],
+            "half_life_rise": [
+              4.0,
+              7.0
+            ],
+            "half_life_fall": [
+              7.0,
+              16.0
+            ]
+          },
+          "verdict": "rises pass through faster"
+        }
+      },
+      "autogas": {
+        "national": {
+          "first_day": "2019-01-16",
+          "last_day": "2026-12-10",
+          "rows": 2541,
+          "long_run_b": 0.000546933880498219,
+          "adf_t": -4.902871243551966,
+          "cointegrated": true,
+          "l_up": -0.0064471922226946934,
+          "l_down": -0.003487997166954533,
+          "share_rise_day7": 0.4853543110795216,
+          "share_fall_day7": 0.35100002101679223,
+          "asymmetry_day7": 0.13435429006272936,
+          "half_life_rise": 8,
+          "half_life_fall": 13,
+          "intervals_95": {
+            "asymmetry_day7": [
+              0.011945100535415967,
+              0.4031080102413796
+            ],
+            "share_rise_day7": [
+              0.3362280596230916,
+              0.6911817724937851
+            ],
+            "share_fall_day7": [
+              0.2561368083217126,
+              0.4007256929694217
+            ],
+            "half_life_rise": [
+              6.0,
+              14.0
+            ],
+            "half_life_fall": [
+              11.0,
+              23.0
+            ]
+          },
+          "verdict": "rises pass through faster"
+        },
+        "mainland": {
+          "first_day": "2019-01-16",
+          "last_day": "2026-12-10",
+          "rows": 2541,
+          "long_run_b": 0.0005683144483379855,
+          "adf_t": -5.321035841740836,
+          "cointegrated": true,
+          "l_up": -0.007520636671676632,
+          "l_down": -0.002520354131670099,
+          "share_rise_day7": 0.5080202067328333,
+          "share_fall_day7": 0.3780361148770379,
+          "asymmetry_day7": 0.1299840918557954,
+          "half_life_rise": 7,
+          "half_life_fall": 12,
+          "intervals_95": {
+            "asymmetry_day7": [
+              0.006677300468911701,
+              0.38517317170921406
+            ],
+            "share_rise_day7": [
+              0.36637202455063256,
+              0.7075786233315763
+            ],
+            "share_fall_day7": [
+              0.29194150256051105,
+              0.4307180468855473
+            ],
+            "half_life_rise": [
+              6.0,
+              12.0
+            ],
+            "half_life_fall": [
+              10.0,
+              19.0
+            ]
+          },
+          "verdict": "rises pass through faster"
+        },
+        "islands": {
+          "first_day": "2019-01-16",
+          "last_day": "2026-12-10",
+          "rows": 2541,
+          "long_run_b": 0.0004837217796021038,
+          "adf_t": -3.7265103667607553,
+          "cointegrated": true,
+          "l_up": -0.007801394663325828,
+          "l_down": -0.007521089939563975,
+          "share_rise_day7": 0.3956997054001298,
+          "share_fall_day7": 0.25578729781737103,
+          "asymmetry_day7": 0.13991240758275875,
+          "half_life_rise": 11,
+          "half_life_fall": 27,
+          "intervals_95": {
+            "asymmetry_day7": [
+              -0.014560521460827598,
+              0.5326516302322146
+            ],
+            "share_rise_day7": [
+              0.21281994582509006,
+              0.656807462275661
+            ],
+            "share_fall_day7": [
+              0.09322848472507707,
+              0.3191193887333652
+            ],
+            "half_life_rise": [
+              6.0,
+              26.0
+            ],
+            "half_life_fall": [
+              16.0,
+              55.0
+            ]
+          },
+          "verdict": "no asymmetry found at 7 days"
+        }
+      }
+    }
+  },
+  "primary": {
+    "stage2 u95 national": "no asymmetry found at 7 days",
+    "stage2 diesel national": "no asymmetry found at 7 days"
+  }
+}
