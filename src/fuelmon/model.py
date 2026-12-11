@@ -28,3 +28,20 @@ def fit(rows: pd.DataFrame) -> HistGradientBoostingRegressor:
 
 def predict(m: HistGradientBoostingRegressor, rows: pd.DataFrame) -> np.ndarray:
     return rows["last"].to_numpy() + m.predict(rows[FEATURES].to_numpy(dtype=float))
+
+
+class EtsForecaster:
+    """Stands for the damped trend ETS baseline in the registry, so it can be promoted like a fitted model.
+
+    It holds no parameters: ETS is refitted per series at each origin from the prices up to it.
+    """
+
+    kind = "ets"
+
+
+def forecast(fitted, c, rows: pd.DataFrame, origin: pd.Timestamp) -> np.ndarray:
+    """The forecast of a registered model, whichever kind it is. `c` is the causal panel, rows come from c.at(origin)."""
+    if getattr(fitted, "kind", None) == "ets":
+        from fuelmon import baselines
+        return baselines.ets(c, rows, origin)
+    return predict(fitted, rows)
