@@ -146,3 +146,32 @@ No product code. A one page data inventory ([PHASE0_DATA_INVENTORY.md](PHASE0_DA
 2. **What if the snapshot job fails?** The API serves the last good file, and the age in `/health` grows.
 3. **How is the image checked?** The release workflow runs it read-only, as a non-root user, against the committed test snapshot, before it is pushed.
 
+
+## Phase 2, step 1: ex refinery prices
+
+### What was built
+
+- `fuelmon.refinery`: reads the ex refinery prices of ELPE and Motor Oil for unleaded 95, unleaded 100, diesel, heating diesel and autogas, from two sources, with the same checks.
+- A Delta table `refinery_daily`, one value per day, fuel and refinery, in the unit the Ministry publishes.
+- The daily job now also reads the Ministry backend. A one time workflow, `refinery-history`, loads the history from 2018-12-15.
+
+### Why each choice was made
+
+- **Two sources.** Without a login the Ministry backend returns only its last 10 posts. The history exists only in a public mirror that has read the same backend twice a day since 2018. On the 75 values both had on 2026-12-11, they agreed on all 75.
+- **Data from the mirror, not its code.** The mirror's code is AGPL. Only its data file is read, at a pinned commit, and the README credits it.
+- **Store the published unit.** Fuels are in EUR per cubic metre and autogas in EUR per metric ton. Turning tons into litres needs a density, which is a modelling choice. It is made and sourced in the margin step, not hidden in the load.
+- **The last value wins.** The mirror sometimes has a day twice, the second time with the missing refinery filled in. Reading the rows in order and keeping the last value per key gives the corrected day.
+- **No staff names.** The backend returns the user names of the people who post. They are never stored.
+
+### Alternatives rejected
+
+- **Only collect from today.** Rejected: the pass-through and margin questions need years of history.
+- **Scraping the Ministry website.** Rejected: it refused connections in Phase 0, and the backend gives the same numbers as JSON.
+
+### Questions an interviewer would ask
+
+1. **How do you know the mirror is right?** It agreed with the Ministry backend on every value both had. The checks drop days in the future, which the mirror does have (dated 2027), and values outside a plausible range.
+2. **What if the mirror disappears?** The history is already in the table. The daily job reads the Ministry directly and does not need the mirror.
+3. **What if the backend changes its format?** The parser checks the shape of the answer, and the daily job fails and opens an issue if no usable price comes back.
+4. **Why both refineries and not an average?** Keeping both is cheaper than undoing an average later. The analysis can use the mean, and a gap between the two is itself worth seeing.
+5. **What is not covered?** Prices before 2018-12-15, so the pass-through model can start there and not in 2017. Autogas needs a density to compare with pump prices per litre.

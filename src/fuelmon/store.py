@@ -14,6 +14,8 @@ Tables (catalog `workspace`, schema `fuel`):
 * prices_silver: one price per day, prefecture and fuel, empty cells dropped.
   Merged on the key, so loading a day twice keeps one row.
 * brent_daily, eurusd_daily: market series, merged on the day.
+* refinery_daily: ex refinery price per day, fuel and refinery, in the published
+  unit, merged on the key. The source column says backend or mirror.
 """
 
 from __future__ import annotations
@@ -48,6 +50,9 @@ DDL = [
         day DATE, usd_per_barrel DECIMAL(8,3), run_id STRING, ingested_at TIMESTAMP)""",
     f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.eurusd_daily (
         day DATE, usd_per_eur DECIMAL(8,5), run_id STRING, ingested_at TIMESTAMP)""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.refinery_daily (
+        day DATE, fuel STRING, vendor STRING, value DECIMAL(9,3), unit STRING,
+        source STRING, run_id STRING, ingested_at TIMESTAMP)""",
 ]
 
 _CSV_OPTIONS = "format => 'csv', header => true, escape => '\"', multiLine => true"
@@ -136,6 +141,25 @@ class Store:
             ON t.day = s.day
             WHEN MATCHED THEN UPDATE SET *
             WHEN NOT MATCHED THEN INSERT *""")
+
+    def write_refinery(self, points: list, source: str) -> int:
+        """points: refinery.Point. Merged on day, fuel and vendor. Returns rows written."""
+        if source not in ("backend", "mirror"):
+            raise ValueError(source)
+        if not points:
+            return 0
+        now = dt.datetime.now(dt.timezone.utc)
+        header = ["day", "fuel", "vendor", "value", "unit", "source", "run_id", "ingested_at"]
+        path = self._upload("refinery", header,
+                            [[p.day, p.fuel, p.vendor, str(p.value), p.unit, source, self.run_id, now] for p in points])
+        schema = ("day DATE, fuel STRING, vendor STRING, value DECIMAL(9,3), unit STRING, "
+                  "source STRING, run_id STRING, ingested_at TIMESTAMP")
+        self.client.sql(f"""
+            MERGE INTO {SCHEMA}.refinery_daily t USING (SELECT * FROM {_read(path, schema)}) s
+            ON t.day = s.day AND t.fuel = s.fuel AND t.vendor = s.vendor
+            WHEN MATCHED THEN UPDATE SET *
+            WHEN NOT MATCHED THEN INSERT *""")
+        return len(points)
 
     def last_ok_day(self) -> dt.date | None:
         rows = self.client.sql(f"SELECT max(day) FROM {SCHEMA}.bulletin_runs WHERE status = 'ok'")
