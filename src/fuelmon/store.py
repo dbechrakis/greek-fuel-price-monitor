@@ -185,7 +185,7 @@ class Store:
         return len(rows)
 
     def last_ok_day(self) -> dt.date | None:
-        rows = self.client.sql(f"SELECT max(day) FROM {SCHEMA}.bulletin_runs WHERE status = 'ok'")
+        rows = self.client.sql(f"SELECT max(day) FROM {SCHEMA}.bulletin_runs WHERE status IN ('ok', 'ok_llm')")
         return dt.date.fromisoformat(rows[0][0]) if rows and rows[0][0] else None
 
     def prices_before(self, day: dt.date) -> tuple[dt.date | None, dict[str, dict[str, Decimal]]]:
