@@ -8,7 +8,7 @@ Greece publishes average pump prices for every prefecture each day, but only as 
 
 ## Status
 
-Phase 0, the feasibility spike, is done. See [docs/PHASE0_DATA_INVENTORY.md](docs/PHASE0_DATA_INVENTORY.md) for the sources, their history and the risks. Phase 1 is done: the bulletin parser, its validation and the load into Databricks run daily, the history from 2017-03-14 is loaded with 21 days missing for reasons in the source, the forecast backtest has run once, and the API is live. Phase 2 is in progress, starting with the ex refinery prices.
+All phases are done and running. Phase 0, the feasibility spike, is in [docs/PHASE0_DATA_INVENTORY.md](docs/PHASE0_DATA_INVENTORY.md). Phase 1 loads, validates and forecasts the daily bulletins from 2017-03-14, with 21 days missing for reasons in the source, and serves the forecast through the live API. Phase 2 answers the pass-through and margin questions, scores every served forecast each day and retrains weekly under a promotion rule. Phase 3 writes a weekly brief with an LLM whose numbers are checked. How the pieces fit is in [docs/architecture.md](docs/architecture.md). Every rule was written in [VALIDATION.md](VALIDATION.md) before its result was seen.
 
 | Item | Value |
 | --- | --- |
@@ -18,6 +18,8 @@ Phase 0, the feasibility spike, is done. See [docs/PHASE0_DATA_INVENTORY.md](doc
 | Forecast MAE, last 52 weeks | Model 1.75 cents per litre, naive 1.85, damped trend ETS 1.59. **The model does not beat naive by the rule fixed in advance**: the 95% interval of the difference, -0.24 to +0.05 cents, includes zero. See [VALIDATION.md](VALIDATION.md) entry 8 and `results/backtest.json` |
 | Pass-through, rises against falls | **No asymmetry found** in the two tests fixed in advance. From refinery to pump, nationally, unleaded 95 passes 48% of a rise and 47% of a fall within 7 days, diesel 48% and 44%, and both intervals include zero. Including the 2022 and 2026 crisis windows, diesel and autogas show faster rises, so the pattern is tied to those periods. See [VALIDATION.md](VALIDATION.md) entry 13 |
 | Prefectures with a persistently high margin | 6 pairs flagged in the 90 days to 2026-12-10, by the rule fixed in advance: the Cyclades for unleaded 95, and the Dodecanese, Corfu, Evrytania, Fokida and Evia for autogas. No diesel flag. A flag means the margin moved apart from its peers and its own past, not why. See [VALIDATION.md](VALIDATION.md) entry 15 |
+| Weekly retraining | A challenger and ETS are compared with the champion each Monday on the last 4 weeks. The first run, on 2026-12-11, promoted nothing because the champion had been trained on part of the window. The first fair comparison needs data to 2027-01-06. See [VALIDATION.md](VALIDATION.md) entry 17 |
+| Weekly brief with a number checker | First run on 2026-12-11: the English brief used 25 numbers with none flagged and was published. The Greek brief had 3 of 24 flagged, all the 95 in a fuel name the checker missed, and was withheld. The Greek text also reversed a reason, which the checker cannot see. See [VALIDATION.md](VALIDATION.md) entries 18 to 21 |
 
 ## Data sources
 
