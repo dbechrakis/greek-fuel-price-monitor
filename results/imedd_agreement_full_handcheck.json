@@ -1,0 +1,243 @@
+{
+  "rule": "VALIDATION.md entry 9: at least 10 differences on days outside the entry 3 sample, checked against the PDF",
+  "method": "Rows of two prefectures read from the PDF text, columns matched to the printed header of each bulletin",
+  "cells_checked": 23,
+  "days": 6,
+  "ours_equals_pdf": 23,
+  "imedd_equals_pdf": 0,
+  "rows_with_a_difference": 3516,
+  "rows_where_imedd_diesel_is_our_autogas": 2614,
+  "rows_with_only_diesel_different": 890,
+  "cells": [
+    {
+      "day": "2022-07-25",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "1.929",
+      "imedd": "1.004",
+      "pdf": "1.929",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2022-10-16",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.070",
+      "imedd": "1.439",
+      "pdf": "1.070",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2022-10-16",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "2.163",
+      "imedd": "1.070",
+      "pdf": "2.163",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2022-10-16",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "heating",
+      "ours": "1.439",
+      "imedd": "2.123",
+      "pdf": "1.439",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2022-10-16",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "super",
+      "ours": "2.123",
+      "imedd": "2.163",
+      "pdf": "2.123",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2022-10-16",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "autogas",
+      "ours": "1.023",
+      "imedd": "1.405",
+      "pdf": "1.023",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2022-10-16",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "2.106",
+      "imedd": "1.023",
+      "pdf": "2.106",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2023-11-17",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.973",
+      "imedd": "1.382",
+      "pdf": "0.973",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2023-11-17",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.760",
+      "imedd": "0.973",
+      "pdf": "1.760",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2023-11-17",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "autogas",
+      "ours": "0.933",
+      "imedd": "1.357",
+      "pdf": "0.933",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2023-11-17",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "1.729",
+      "imedd": "0.933",
+      "pdf": "1.729",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2024-01-13",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.951",
+      "imedd": "1.306",
+      "pdf": "0.951",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2024-01-13",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.673",
+      "imedd": "0.951",
+      "pdf": "1.673",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2024-01-13",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "autogas",
+      "ours": "0.915",
+      "imedd": "1.279",
+      "pdf": "0.915",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2024-01-13",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "1.636",
+      "imedd": "0.915",
+      "pdf": "1.636",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2025-03-24",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "1.020",
+      "imedd": "1.219",
+      "pdf": "1.020",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2025-03-24",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.570",
+      "imedd": "1.020",
+      "pdf": "1.570",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2025-03-24",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "autogas",
+      "ours": "0.991",
+      "imedd": "1.199",
+      "pdf": "0.991",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2025-03-24",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "1.552",
+      "imedd": "0.991",
+      "pdf": "1.552",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2025-11-16",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "autogas",
+      "ours": "0.975",
+      "imedd": "1.191",
+      "pdf": "0.975",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2025-11-16",
+      "prefecture": "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ",
+      "fuel": "diesel",
+      "ours": "1.611",
+      "imedd": "0.975",
+      "pdf": "1.611",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2025-11-16",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "autogas",
+      "ours": "0.941",
+      "imedd": "1.173",
+      "pdf": "0.941",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    },
+    {
+      "day": "2025-11-16",
+      "prefecture": "ΑΡΓΟΛΙΔΟΣ",
+      "fuel": "diesel",
+      "ours": "1.578",
+      "imedd": "0.941",
+      "pdf": "1.578",
+      "ours_equals_pdf": true,
+      "imedd_equals_pdf": false
+    }
+  ]
+}
