@@ -1,6 +1,6 @@
 name: brief
 
-# Every Monday: write the weekly brief in Greek and English through GitHub Models, check every number against the
+# Every Monday: write the weekly brief in Greek and English through the Groq API, check every number against the
 # tool outputs, and keep the result in the release asset briefs.json. Rule in VALIDATION.md entry 18. The monitoring
 # page shows the latest published brief and the checks on its next build.
 on:
@@ -10,7 +10,6 @@ on:
 
 permissions:
   contents: write
-  models: read
 
 concurrency:
   group: brief
@@ -36,7 +35,7 @@ jobs:
       - name: Write and check the brief
         env:
           PYTHONPATH: src
-          GITHUB_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
           DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
