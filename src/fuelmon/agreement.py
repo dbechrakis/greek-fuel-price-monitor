@@ -4,7 +4,10 @@ The rule was fixed in VALIDATION.md (entry 2) before the first run:
 a cell is a prefecture, fuel and day that both sources report, and two cells
 agree when the prices are equal to the third decimal.
 
-Run: python -m fuelmon.agreement --imedd master_pref_upd.csv --every 10
+Run on a sample of days, parsing the PDFs here:
+    python -m fuelmon.agreement --imedd master_pref_upd.csv --every 10
+Run on every day, against the prices stored in Databricks (VALIDATION.md entry 9):
+    python -m fuelmon.agreement --imedd master_pref_upd.csv --stored --out results/imedd_agreement_full.json
 """
 
 from __future__ import annotations
@@ -12,13 +15,16 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import hashlib
 import json
 from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 
 from fuelmon import download, prefectures
+from fuelmon.databricks import Client
 from fuelmon.parse_bulletin import AUTOGAS, DIESEL, HEATING, SUPER, U95, U100, ParseError, parse
+from fuelmon.store import SCHEMA
 from fuelmon.validate import validate
 
 IMEDD_FIRST_DAY = dt.date(2022, 7, 11)
@@ -84,6 +90,33 @@ def compare(ours: dict[Cell, Decimal], theirs: dict[Cell, Decimal], days: set[dt
     }
 
 
+def stored_prices(client: Client, first: dt.date, last: dt.date) -> dict[Cell, Decimal]:
+    """Prices in prices_silver from first to last. One year per statement, to stay under the inline limit."""
+    rows: list[list] = []
+    for year in range(first.year, last.year + 1):
+        rows += client.sql(
+            f"SELECT day, prefecture, fuel, price FROM {SCHEMA}.prices_silver"
+            " WHERE year(day) = :y AND day BETWEEN :first AND :last AND price IS NOT NULL",
+            [{"name": "y", "value": str(year), "type": "INT"},
+             {"name": "first", "value": first.isoformat(), "type": "DATE"},
+             {"name": "last", "value": last.isoformat(), "type": "DATE"}],
+        )
+    return {(dt.date.fromisoformat(str(d)[:10]), p, f): Decimal(str(v)).quantize(Decimal("0.001")) for d, p, f, v in rows}
+
+
+def full_run(ours: dict[Cell, Decimal], theirs: dict[Cell, Decimal], last: dt.date) -> dict:
+    """Every day from the first iMEdD day to last. Days that only one source has are listed, not compared."""
+    ours_days = {c[0] for c in ours if IMEDD_FIRST_DAY <= c[0] <= last}
+    theirs_days = {c[0] for c in theirs if IMEDD_FIRST_DAY <= c[0] <= last}
+    both = ours_days & theirs_days
+    return {
+        "days_in_both": len(both),
+        "days_only_stored": sorted(d.isoformat() for d in ours_days - theirs_days),
+        "days_only_imedd": sorted(d.isoformat() for d in theirs_days - ours_days),
+        **compare(ours, theirs, both),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--imedd", type=Path, required=True)
@@ -91,9 +124,22 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--last", type=dt.date.fromisoformat, default=dt.date(2026, 12, 8))
     ap.add_argument("--cache", type=Path, default=Path("data/raw/bulletins"))
     ap.add_argument("--out", type=Path, default=Path("results/imedd_agreement.json"))
+    ap.add_argument("--stored", action="store_true", help="compare the prices stored in Databricks on every day")
     args = ap.parse_args(argv)
 
     theirs, bad_names = read_imedd(args.imedd)
+    if args.stored:
+        ours = stored_prices(Client.from_env(), IMEDD_FIRST_DAY, args.last)
+        result = {
+            "rule": "VALIDATION.md entries 2 and 9",
+            "source": f"{SCHEMA}.prices_silver",
+            "imedd_sha256": hashlib.sha256(args.imedd.read_bytes()).hexdigest(),
+            "first": IMEDD_FIRST_DAY.isoformat(),
+            "last": args.last.isoformat(),
+            "imedd_rows_with_unknown_name": sum(bad_names.values()),
+            **full_run(ours, theirs, args.last),
+        }
+        return _write(result, args.out)
     available = download.bulletins_by_day()
     wanted = sample_days(IMEDD_FIRST_DAY, args.last, args.every)
 

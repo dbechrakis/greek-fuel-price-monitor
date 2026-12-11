@@ -55,3 +55,30 @@ def test_download_cache_writes_once_and_rejects_html(tmp_path):
     else:
         raise AssertionError("HTML must not be cached as a PDF")
     assert not (tmp_path / f"{D2}.pdf").exists()
+
+
+def test_stored_prices_reads_one_year_per_statement_within_the_range():
+    class FakeClient:
+        def __init__(self):
+            self.params = []
+
+        def sql(self, statement, parameters=None):
+            assert "prices_silver" in statement and "price IS NOT NULL" in statement
+            self.params.append({p["name"]: p["value"] for p in parameters})
+            return [[f"{self.params[-1]['y']}-07-11", "ΑΤΤΙΚΗΣ", "u95", "1.7"]]
+
+    c = FakeClient()
+    got = agreement.stored_prices(c, dt.date(2022, 7, 11), dt.date(2024, 1, 5))
+    assert [p["y"] for p in c.params] == ["2022", "2023", "2024"]
+    assert all(p["first"] == "2022-07-11" and p["last"] == "2024-01-05" for p in c.params)
+    assert got[(dt.date(2023, 7, 11), "ΑΤΤΙΚΗΣ", "u95")] == Decimal("1.700")
+
+
+def test_full_run_compares_only_days_both_sources_have():
+    d0, d3 = dt.date(2022, 7, 10), dt.date(2025, 6, 13)  # before iMEdD starts, after the last day
+    ours = {(D1, "Α", "u95"): Decimal("1.700"), (D2, "Α", "u95"): Decimal("1.710"), (d0, "Α", "u95"): Decimal("1.6")}
+    theirs = {(D1, "Α", "u95"): Decimal("1.700"), (d3, "Α", "u95"): Decimal("1.720")}
+    r = agreement.full_run(ours, theirs, last=D2)
+    assert r["days_in_both"] == 1 and r["cells_compared"] == 1 and r["agreement_rate"] == 1.0
+    assert r["days_only_stored"] == ["2025-06-12"] and r["days_only_imedd"] == []
+    assert r["only_ours"] == 0  # D2 is not a shared day, so its cell is listed by day, not by cell
