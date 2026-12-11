@@ -8,13 +8,13 @@ Greece publishes average pump prices for every prefecture each day, but only as 
 
 ## Status
 
-Phase 0, the feasibility spike, is done. See [docs/PHASE0_DATA_INVENTORY.md](docs/PHASE0_DATA_INVENTORY.md) for the sources, their history and the risks. Phase 1 is in progress: the bulletin parser, its validation and the load into Databricks run daily. The forecast backtest is built and waits for the full history.
+Phase 0, the feasibility spike, is done. See [docs/PHASE0_DATA_INVENTORY.md](docs/PHASE0_DATA_INVENTORY.md) for the sources, their history and the risks. Phase 1 is in progress: the bulletin parser, its validation and the load into Databricks run daily. The full history from 2017-03-14 is loaded, with 21 days missing for reasons in the source. The forecast backtest has run once.
 
 | Item | Value |
 | --- | --- |
 | Live API | [TBD] the image is built by the `release` workflow. The URL is added once Azure is set up |
 | Parser agreement with iMEdD | 98.17% of 34,337 cells on a fixed sample of 152 days. Every difference checked by hand was an iMEdD column shift. See [VALIDATION.md](VALIDATION.md) entry 3 |
-| Forecast MAE and share of prefecture days beating naive | [TBD] produced by the `train` workflow once the backfill is loaded. Rules fixed in [VALIDATION.md](VALIDATION.md) entry 6 |
+| Forecast MAE, last 52 weeks | Model 1.75 cents per litre, naive 1.85, damped trend ETS 1.59. **The model does not beat naive by the rule fixed in advance**: the 95% interval of the difference, -0.24 to +0.05 cents, includes zero. See [VALIDATION.md](VALIDATION.md) entry 8 and `results/backtest.json` |
 
 ## Data sources
 
