@@ -1,0 +1,209 @@
+"""LLM fallback for a bulletin the deterministic parser cannot read or that fails validation.
+
+The model gets the bulletin's text and returns, for each printed row, its label and its prices by fuel. The result
+is accepted only under the rule of VALIDATION.md entry 22:
+
+* every price must be printed in the PDF text on the line of its row label, or on the line after it when a row
+  is split, so the model can place printed numbers in columns but cannot invent one, and
+* the bulletin built from them must pass the same `validate` as the parser's.
+
+The price date is read by the parser's own code, never by the model.
+
+    python -m fuelmon.fallback evaluate --out results/fallback_eval.json     # the measurement of entry 22
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import sys
+from decimal import Decimal
+from pathlib import Path
+
+from fuelmon import brief, prefectures
+from fuelmon.parse_bulletin import _ISSUE_DATE, FUELS, Bulletin, _is_national, _stated_day
+from fuelmon.validate import Report, validate
+
+PROMPT = """Below is the text of a Greek daily fuel price bulletin. It is a table with one row per prefecture
+(ΝΟΜΟΣ ...) and a last row for the whole country (ΠΑΝΕΛΛΗΝΙΟΣ ΣΤΑΘΜΙΣΜΕΝΟΣ Μ.Ο. or similar). The columns are, in this order
+when present: Αμόλυβδη 95 (u95), Αμόλυβδη 100 (u100), Super (super), Diesel Κίνησης (diesel), Υγραέριο Κίνησης
+(autogas), Diesel Θέρμανσης (heating).
+
+Return only JSON: {"fuels": [the fuel keys present as columns, in order], "rows": [{"label": the row label exactly
+as printed, "prices": {fuel key: the price exactly as printed, like "1,857", or null when the cell is "-" or empty}}]}.
+Include every prefecture row and the national row. Copy prices character for character. Do not compute anything.
+
+BULLETIN TEXT:
+"""
+
+PRICE = re.compile(r"^\d,\d{3}$")
+
+
+def pdf_text(path: Path) -> str:
+    import pdfplumber
+    with pdfplumber.open(path) as pdf:
+        return "\n".join((p.dedupe_chars().extract_text() or "") for p in pdf.pages)
+
+
+def stated_day(text: str) -> tuple[dt.date | None, str]:
+    """The parser's own reading of the price date."""
+    d = _stated_day(text)
+    if d is not None:
+        return d, "text"
+    m = _ISSUE_DATE.search(text)
+    if m:
+        day, month, year = (int(g) for g in m.groups())
+        return dt.date(year, month, day) - dt.timedelta(days=1), "issue"
+    return None, "text"
+
+
+def grounded(label: str, prices: dict, lines: list[str]) -> bool:
+    """Every non empty price is printed on the line of the label or the one after it."""
+    values = [v for v in prices.values() if v is not None]
+    if not label or any(not PRICE.match(str(v)) for v in values):
+        return False
+    for i, line in enumerate(lines):
+        if label in line:
+            tokens = line.split() + (lines[i + 1].split() if i + 1 < len(lines) else [])
+            if all(str(v) in tokens for v in values):
+                return True
+    return False
+
+
+def to_bulletin(answer: dict, text: str, day: dt.date) -> tuple[Bulletin, list[str]]:
+    """Build a bulletin from the model's answer. Returns it with the reasons any row was refused."""
+    lines = text.splitlines()
+    stated, source = stated_day(text)
+    fuels = [f for f in answer.get("fuels", []) if f in FUELS]
+    b = Bulletin(day=day, stated_day=stated, fuels=fuels, day_source=source, columns_source="llm")
+    refused = []
+    for row in answer.get("rows", []):
+        label, prices = str(row.get("label", "")).strip(), row.get("prices") or {}
+        prices = {f: prices.get(f) for f in fuels}
+        if not grounded(label, prices, lines):
+            refused.append(f"not printed on its line: {label}")
+            continue
+        values = {f: (Decimal(v.replace(",", ".")) if v is not None else None) for f, v in prices.items()}
+        if _is_national(label):
+            b.national = values
+            continue
+        name = prefectures.canonical(label.split(" ", 1)[1] if " " in label else label)
+        if name is None:
+            b.unknown_names.append(label)
+        elif name in b.prices:
+            refused.append(f"prefecture listed twice: {name}")
+        else:
+            b.prices[name] = values
+    return b, refused
+
+
+def extract(path: Path, day: dt.date, previous: Bulletin | None, token: str, post=brief.http_post) -> dict:
+    """Try the fallback on one bulletin. Returns the bulletin when accepted, and why when not."""
+    text = pdf_text(path)
+    answer = post(brief.ENDPOINT, {"model": brief.MODEL, "temperature": 0, "response_format": {"type": "json_object"},
+                                   "messages": [{"role": "user", "content": PROMPT + text}]}, token)
+    try:
+        parsed = json.loads(answer["choices"][0]["message"]["content"])
+    except (KeyError, IndexError, TypeError, ValueError):
+        return {"accepted": False, "bulletin": None, "reasons": ["the model did not return JSON"]}
+    b, refused = to_bulletin(parsed, text, day)
+    report: Report = validate(b, previous)
+    reasons = refused + report.errors
+    return {"accepted": not reasons, "bulletin": b if not reasons else None, "reasons": reasons,
+            "warnings": report.warnings}
+
+
+# ---------- the measurement of entry 22 ----------
+
+def sample_days() -> list[dt.date]:
+    """Fixed in advance: the 15th of April and October, 2017 to 2026. 20 days."""
+    return [dt.date(y, m, 15) for y in range(2017, 2027) for m in (4, 10)]
+
+
+def compare(parser_b: Bulletin, llm_b: Bulletin) -> tuple[int, int]:
+    cells = equal = 0
+    for name, row in parser_b.prices.items():
+        for fuel in parser_b.fuels:
+            cells += 1
+            equal += llm_b.prices.get(name, {}).get(fuel, "missing") == row.get(fuel)
+    return cells, equal
+
+
+def evaluate(failed_days: list[dt.date], token: str, cache: Path) -> dict:
+    from fuelmon import download
+    from fuelmon.parse_bulletin import ParseError, parse
+
+    available = download.bulletins_by_day()
+    out: dict = {"sample": [], "failed_history": []}
+    for day in sample_days():
+        # The nearest published day on or after the fixed date, so a day with no bulletin does not shrink the sample.
+        d = min((x for x in available if x >= day), default=None)
+        if d is None:
+            continue
+        path = download.cached(available[d], cache)
+        rec: dict = {"fixed_day": str(day), "day": str(d)}
+        try:
+            pb = parse(path, d)
+            rec["parser_ok"] = validate(pb).ok
+        except ParseError as exc:
+            pb, rec["parser_ok"] = None, False
+            rec["parser_error"] = str(exc)
+        r = extract(path, d, None, token)
+        rec.update({"accepted": r["accepted"], "reasons": r["reasons"][:5]})
+        if r["accepted"] and pb is not None:
+            rec["cells"], rec["equal"] = compare(pb, r["bulletin"])
+        out["sample"].append(rec)
+    for d in failed_days:
+        if d not in available:
+            continue
+        r = extract(download.cached(available[d], cache), d, None, token)
+        out["failed_history"].append({"day": str(d), "accepted": r["accepted"], "reasons": r["reasons"][:5]})
+    s = out["sample"]
+    cells = sum(x.get("cells", 0) for x in s)
+    out["summary"] = {
+        "sample_days": len(s),
+        "sample_accepted": sum(x["accepted"] for x in s),
+        "cells_compared": cells,
+        "cells_equal": sum(x.get("equal", 0) for x in s),
+        "cell_agreement": (sum(x.get("equal", 0) for x in s) / cells) if cells else None,
+        "failed_days_tried": len(out["failed_history"]),
+        "failed_days_accepted": sum(x["accepted"] for x in out["failed_history"]),
+    }
+    return out
+
+
+def failed_days(client) -> list[dt.date]:
+    """Days whose latest run did not pass and that have no stored prices."""
+    from fuelmon.store import SCHEMA
+    rows = client.sql(f"""
+        SELECT r.day FROM (SELECT day, max_by(status, checked_at) AS status FROM {SCHEMA}.bulletin_runs GROUP BY day) r
+        WHERE r.status <> 'ok' AND r.status <> 'ok_llm'
+          AND NOT EXISTS (SELECT 1 FROM {SCHEMA}.prices_silver p WHERE p.day = r.day)
+        ORDER BY r.day""")
+    return [dt.date.fromisoformat(r[0]) for r in rows]
+
+
+def main(argv: list[str] | None = None) -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("command", choices=["evaluate"])
+    ap.add_argument("--out", type=Path, default=Path("results/fallback_eval.json"))
+    ap.add_argument("--cache", type=Path, default=Path("bulletin-cache"))
+    args = ap.parse_args(argv)
+    from fuelmon.databricks import Client
+
+    days = failed_days(Client.from_env())
+    result = {"generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+              "code_commit": os.environ.get("GITHUB_SHA", "local"), "model": brief.MODEL,
+              "rule": "VALIDATION.md entry 22", **evaluate(days, os.environ["GROQ_API_KEY"], args.cache)}
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(json.dumps(result["summary"], indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
