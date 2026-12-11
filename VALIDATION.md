@@ -225,3 +225,17 @@ Run once with the rule of entry 14 (`results/margin.json`, code commit 0f9e257).
 - Context, not part of the rule: the national median margin over the refinery price, before VAT, for full years 2019 to 2025 ranged from 0.121 to 0.154 for unleaded 95 and from 0.142 to 0.186 for diesel. For 2026 to date it is 0.162 and 0.192, the highest of the period, in a year with pump subsidies for diesel.
 
 What this does not show: why. Transport, rent and station mix are not observed, and reduced island VAT for part of the history is not modelled. A flag is a place to look, not a finding of excess profit.
+
+## 16. Daily monitoring, alert rule fixed before the first run (2026-12-11)
+
+From now on every forecast in the daily snapshot is kept in `forecasts_served`, with its origin day and model version. Once the target day has a price, the forecast is scored. Nothing has been scored yet. The code is `src/fuelmon/monitor.py`, tested on built data.
+
+**Rule.** After each snapshot, an issue labelled `monitor-alert` is opened or updated if either holds:
+- **Stale data.** The last data day is more than 3 days before the run day.
+- **Live error too high.** For any horizon from 1 to 7 days, over the target days of the last 28 days up to the last data day, with at least 14 of those days scored, the live mean absolute error of the model is above 1.5 times its backtest error for that horizon in `results/backtest.json`.
+
+The ratio of 1.5 leaves room for the backtest's own uncertainty (its 95% interval for the model's error runs from about 0.8 to 1.2 times the point value) and for ordinary weeks that are harder than average. It is fixed now and not tuned after alerts are seen.
+
+**What the page shows.** The status, live and backtest errors per horizon with the naive forecast beside them, the margin flags of entry 15 and the pass-through verdicts of entry 13. It is rebuilt after each snapshot.
+
+**Limits known in advance.** The first scores arrive one day after the first recorded snapshot, and the error rule cannot fire before 14 days are scored at a horizon, so for about two weeks only the stale data rule is active. A forecast is scored against the price published later, so a correction to a bulletin changes the score.
