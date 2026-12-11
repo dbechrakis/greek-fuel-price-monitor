@@ -169,3 +169,20 @@ A second fit on every day, with a level dummy per regime in both equations, is r
 - **The primary tests are stage 2, national, for unleaded 95 and for diesel.** The other 10 fits are secondary and described, not used for a claim, because 12 tests at 5% would give a false finding by chance too often.
 
 **Limits known in advance.** The long run residual is estimated once and treated as known in the bootstrap, so the intervals are somewhat too narrow. Prices in a group are a simple mean of prefectures, not weighted by volume. VAT and excise are in the pump price and the refinery price, so changes in them, and reduced VAT on some islands for part of the period, move the long run level. Nothing is retuned after the run.
+
+## 13. Pass-through and asymmetry, result (2026-12-11)
+
+Run once with the rules of entry 12 (`results/passthrough.json`, code commit 7923a3f). The main fit uses 2019-01-16 to 2026-02-27 without the 2022 window.
+
+**Both primary tests find no asymmetry.** From the refinery to the pump, nationally:
+
+| Fuel | Share after 7 days, rise | Share after 7 days, fall | Rise minus fall, 95% interval | Half-life, rise and fall |
+| --- | --- | --- | --- | --- |
+| Unleaded 95 | 0.48 | 0.47 | -0.12 to +0.09 | 8 and 8 days |
+| Diesel | 0.48 | 0.44 | -0.08 to +0.15 | 8 and 10 days |
+
+- Both series have a long run relation with the refinery price (t of -5.36 and -5.14, against -3.34). The long run slopes are 1.22 and 1.24, close to the 24% VAT.
+- Secondary fits, described only. Brent to refinery passes about 70% to 75% within 7 days for unleaded 95 and diesel, with no asymmetry. Mainland and islands follow the national pattern, with slower adjustment on the islands (half-lives of 10 to 13 days). Autogas from Brent to refinery, and autogas on the islands, have no long run relation by the test, so their asymmetry is not read.
+- **The robustness fit points the other way for diesel and autogas.** On every day, with a level dummy for each regime, diesel nationally passes 0.67 of a rise and 0.44 of a fall within 7 days (interval +0.01 to +0.42), and autogas 0.49 against 0.35 (interval +0.01 to +0.40). Unleaded 95 stays symmetric. By the rule this fit does not decide, but it shows that what looks like rockets and feathers in diesel and autogas comes from the 2022 and 2026 windows, when subsidies and very large moves were in the data, and not from normal years.
+
+What this does not show: whether the asymmetry in the regime windows is retail behaviour or the timing of subsidies, which the data cannot separate. What would close it is a fit inside each window with the subsidy amounts as a regressor, fixed in a later entry before it is run.
