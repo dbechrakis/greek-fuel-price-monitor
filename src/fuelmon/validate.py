@@ -46,16 +46,21 @@ class Report:
 
 
 def validate(b: Bulletin, previous: Bulletin | None = None) -> Report:
+    """Check a bulletin. A jump in a non core fuel sets that one cell to None in `b`, with a warning."""
     r = Report()
 
     if b.stated_day is None:
         r.errors.append("no price date found in the bulletin text")
+    elif b.day_source == "issue" and b.stated_day == b.day:
+        r.warnings.append("no price date printed: taken as the day before the issue date")
     elif b.stated_day != b.day:
         r.errors.append(f"bulletin says {b.stated_day}, listing says {b.day}")
 
     missing_fuels = [f for f in CORE_FUELS if f not in b.fuels]
     if missing_fuels:
         r.errors.append(f"missing fuel columns {missing_fuels}")
+    if b.columns_source == "positions":
+        r.warnings.append(f"no column header: columns read from price positions as {b.fuels}")
     if AUTOGAS not in b.fuels:
         r.warnings.append("no autogas column in this bulletin")
 
@@ -91,13 +96,18 @@ def validate(b: Bulletin, previous: Bulletin | None = None) -> Report:
     if previous is not None:
         for name, row in b.prices.items():
             before = previous.prices.get(name, {})
-            for fuel, price in row.items():
+            for fuel, price in list(row.items()):
                 old = before.get(fuel)
                 if price is None or old is None:
                     continue
                 jump = abs(price - old)
-                if jump > JUMP_ERROR:
+                if jump > JUMP_ERROR and fuel in CORE_FUELS:
                     r.errors.append(f"{name} {fuel} moved {jump} since {previous.day}")
+                elif jump > JUMP_ERROR:
+                    # Super, autogas and heating are sold by few stations in a prefecture, so one cell
+                    # can jump (2022-05 to 2022-07, 2025-07-28). The cell is dropped, the day is kept.
+                    row[fuel] = None
+                    r.warnings.append(f"{name} {fuel} moved {jump} since {previous.day}: cell dropped")
                 elif jump > JUMP_WARN:
                     r.warnings.append(f"{name} {fuel} moved {jump} since {previous.day}")
     return r

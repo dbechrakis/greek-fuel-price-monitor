@@ -1,6 +1,6 @@
 name: backfill
 
-# Load a range of past bulletins. Run it one year at a time: each run downloads
+# Load a range of past bulletins, or a list of days (to rerun failed days). A year downloads
 # about 365 PDFs with a one second pause between them.
 on:
   workflow_dispatch:
@@ -13,6 +13,10 @@ on:
         description: Last day, YYYY-MM-DD
         required: true
         default: "2017-12-31"
+      days:
+        description: Optional comma separated days. If set, start and end are ignored
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -42,7 +46,8 @@ jobs:
           DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
           START: ${{ inputs.start }}
           END: ${{ inputs.end }}
-        run: python -m fuelmon.ingest backfill --start "$START" --end "$END"
+          DAYS: ${{ inputs.days }}
+        run: python -m fuelmon.ingest backfill --start "$START" --end "$END" --days "$DAYS"
       - name: Job summary
         if: always()
         shell: bash
@@ -50,7 +55,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: backfill-${{ inputs.start }}-${{ inputs.end }}
+          name: backfill-${{ inputs.days != '' && 'days' || format('{0}-{1}', inputs.start, inputs.end) }}-${{ github.run_id }}
           path: ingest_result.json
           if-no-files-found: ignore
       - name: Open or update an issue
@@ -60,4 +65,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           START: ${{ inputs.start }}
           END: ${{ inputs.end }}
-        run: bash .github/scripts/report-failure.sh "Backfill $START to $END had failures" ingest_summary.md
+          DAYS: ${{ inputs.days }}
+        run: |
+          if [ -n "$DAYS" ]; then title="Backfill rerun of listed days had failures"; else title="Backfill $START to $END had failures"; fi
+          bash .github/scripts/report-failure.sh "$title" ingest_summary.md

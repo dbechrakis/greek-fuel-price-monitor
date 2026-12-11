@@ -33,6 +33,9 @@ from fuelmon.validate import validate
 
 BATCH_DAYS = 60  # bulletins per upload during a backfill
 MAX_DAILY_DAYS = 14  # a daily run catches up at most this many days
+# A day is compared with the last accepted price of each cell, if it is at most this old. A dropped
+# cell then cannot become the reference for the next day, and a real level shift is accepted after a week.
+MAX_REFERENCE_DAYS = 7
 
 
 @dataclass
@@ -44,14 +47,32 @@ class Outcome:
     stopped_at: dt.date | None = None
 
 
+def _remember(reference: dict, day: dt.date, prices: dict) -> None:
+    for name, row in prices.items():
+        for fuel, price in row.items():
+            if price is not None:
+                reference[(name, fuel)] = (day, price)
+
+
+def _previous(reference: dict, day: dt.date) -> Bulletin | None:
+    """The reference prices for `day` as a bulletin: each cell's last accepted price, if recent enough."""
+    prices: dict[str, dict] = {}
+    days = []
+    for (name, fuel), (seen, price) in reference.items():
+        if 0 < (day - seen).days <= MAX_REFERENCE_DAYS:
+            prices.setdefault(name, {})[fuel] = price
+            days.append(seen)
+    if not prices:
+        return None
+    last = max(days)
+    return Bulletin(day=last, stated_day=last, fuels=[], prices=prices)
+
+
 def process(days: list[dt.date], available: dict[dt.date, listing.Bulletin], store: Store, cache: Path,
             stop_on_failure: bool, fetcher=download.fetch) -> Outcome:
     out = Outcome()
-    previous: Bulletin | None = None
-    if days:
-        last_day, last_prices = store.prices_before(days[0])
-        if last_day is not None:
-            previous = Bulletin(day=last_day, stated_day=last_day, fuels=[], prices=last_prices)
+    reference: dict[tuple[str, str], tuple[dt.date, object]] = {}  # (prefecture, fuel) -> last accepted
+    last_processed: dt.date | None = None
 
     records: list[dict] = []
     runs: list[dict] = []
@@ -64,12 +85,18 @@ def process(days: list[dt.date], available: dict[dt.date, listing.Bulletin], sto
 
     for day in days:
         b = available[day]
+        if last_processed is None or (day - last_processed).days > 1:
+            # After a gap in the requested days (a rerun of failed days), the stored day before is the reference.
+            last_day, last_prices = store.prices_before(day)
+            if last_day is not None:
+                _remember(reference, last_day, last_prices)
+        last_processed = day
         run = {"day": day, "pdf_sha256": None, "source_url": b.url, "status": "ok", "errors": [], "warnings": []}
         try:
             path = download.cached(b, cache, fetcher)
             run["pdf_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
             bulletin = parse(path, day)
-            report = validate(bulletin, previous)
+            report = validate(bulletin, _previous(reference, day))
             run["errors"], run["warnings"] = report.errors, report.warnings
             if not report.ok:
                 run["status"] = "invalid"
@@ -93,7 +120,7 @@ def process(days: list[dt.date], available: dict[dt.date, listing.Bulletin], sto
         out.ok.append(day)
         for rec in bulletin.records():
             records.append({**rec, "pdf_sha256": run["pdf_sha256"], "source_url": b.url})
-        previous = bulletin
+        _remember(reference, day, bulletin.prices)
         if len(runs) >= BATCH_DAYS and not stop_on_failure:
             flush()
     flush()
@@ -130,8 +157,9 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="mode", required=True)
     sub.add_parser("daily")
     bf = sub.add_parser("backfill")
-    bf.add_argument("--start", type=dt.date.fromisoformat, required=True)
-    bf.add_argument("--end", type=dt.date.fromisoformat, required=True)
+    bf.add_argument("--start", type=dt.date.fromisoformat)
+    bf.add_argument("--end", type=dt.date.fromisoformat)
+    bf.add_argument("--days", default="", help="comma separated days, instead of --start and --end")
     ap.add_argument("--summary", type=Path, default=Path("ingest_summary.md"))
     ap.add_argument("--result", type=Path, default=Path("ingest_result.json"))
     ap.add_argument("--cache", type=Path, default=None)
@@ -159,7 +187,13 @@ def main(argv: list[str] | None = None) -> int:
         days = newer[-MAX_DAILY_DAYS:] if last_ok is not None else newer[-1:]
         out = process(days, available, store, cache, stop_on_failure=True)
     else:
-        days = sorted(d for d in available if args.start <= d <= args.end)
+        if args.days.strip():
+            wanted = {dt.date.fromisoformat(x.strip()) for x in args.days.split(",") if x.strip()}
+            days = sorted(d for d in available if d in wanted)
+        elif args.start and args.end:
+            days = sorted(d for d in available if args.start <= d <= args.end)
+        else:
+            ap.error("backfill needs --days, or --start and --end")
         out = process(days, available, store, cache, stop_on_failure=False)
 
     text = summary_markdown(args.mode, out, market_line, store.run_id)

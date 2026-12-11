@@ -83,3 +83,14 @@ def test_day_over_day_jumps(good):
     assert report.ok and any("moved" in w for w in report.warnings)
     b.prices["ΑΤΤΙΚΗΣ"]["diesel"] += Decimal("0.20")
     assert any("moved" in e for e in v.validate(b, prev).errors)
+
+
+def test_a_jump_in_a_thin_fuel_drops_the_cell_not_the_day(good):
+    prev = fresh(good)
+    prev.day = DAY - dt.timedelta(days=1)
+    b = fresh(good)
+    fuel = next(f for f in ("autogas", "super", "heating") if b.prices["ΑΤΤΙΚΗΣ"].get(f) is not None)
+    b.prices["ΑΤΤΙΚΗΣ"][fuel] += Decimal("0.40")
+    report = v.validate(b, prev)
+    assert report.ok and b.prices["ΑΤΤΙΚΗΣ"][fuel] is None
+    assert any("cell dropped" in w for w in report.warnings)
