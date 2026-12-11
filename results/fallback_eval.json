@@ -1,0 +1,498 @@
+{
+  "generated_at": "2026-12-11T14:39:33+00:00",
+  "code_commit": "188034c368f07799499fe08a02b88e0f58fb1f14",
+  "model": "openai/gpt-oss-120b",
+  "rule": "VALIDATION.md entry 22",
+  "sample": [
+    {
+      "fixed_day": "2017-04-15",
+      "day": "2017-04-16",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΤΤΙΚΗΣ', '1,528', '1,712', '1,617', '1,263', '0,954', '0,801']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', '1,561', '1,745', '1,670', '1,298', '1,003', '0,87",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΓΟΛΙΔΟΣ', '1,538', '1,708', '1,520', '1,271', '0,982', '0,821']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΚΑΔΙΑΣ', '1,568', '1,747', '1,900', '1,300', '0,981', '0,852']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΤΗΣ', '1,529', '1,697', '1,279', '0,993', '0,831', None]"
+      ]
+    },
+    {
+      "fixed_day": "2017-10-15",
+      "day": "2017-10-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΤΤΙΚΗΣ', '1,471', '1,681', '1,639', '1,245', '0,919', '0,775']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', '1,524', '1,721', '1,659', '1,287', '0,980', '0,84",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΓΟΛΙΔΟΣ', '1,489', '1,673', '0,000', '1,250', '0,000', '0,802']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΚΑΔΙΑΣ', '1,537', '1,749', '1,900', '1,292', '0,950', '0,836']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΤΗΣ', '1,498', '1,686', '1,266', '0,979', '0,817', None]"
+      ]
+    },
+    {
+      "fixed_day": "2018-04-15",
+      "day": "2018-04-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΤΤΙΚΗΣ', '1,534', '1,734', '1,664', '1,310', '0,995', '0,757']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', '1,575', '1,767', '0,000', '1,345', '1,049', '0,83",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΓΟΛΙΔΟΣ', '1,540', '1,713', '0,000', '1,315', '1,018', '0,777']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΚΑΔΙΑΣ', '1,579', '1,753', '0,000', '1,348', '1,025', '0,840']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΤΗΣ', '1,547', '1,729', '0,000', '1,326', '1,023', '0,792']"
+      ]
+    },
+    {
+      "fixed_day": "2018-10-15",
+      "day": "2018-10-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΤΤΙΚΗΣ', '1,638', '1,843', '1,777', '1,451', '1,134', '0,850']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', '1,688', '1,876', '1,798', '1,492', '1,233', '0,92",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΓΟΛΙΔΟΣ', '1,657', '1,839', '1,660', '1,461', '0,000', '0,882']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΚΑΔΙΑΣ', '1,683', '1,855', '0,000', '1,490', '1,158', '0,903']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΤΗΣ', '1,660', '1,854', '0,000', '1,471', '1,171', '0,902']"
+      ]
+    },
+    {
+      "fixed_day": "2019-04-15",
+      "day": "2019-04-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟ\\u03a2 ΑΣΣΗΚΖ\\u03a2', '1,609', '1,814', '1,745', '1,376', '1,058', '0,782']",
+        "row with the wrong number of cells: ['ΝΟΜΟ\\u03a2 ΑΚΑΡΝΑΝΗΑ\\u03a2', '1,648', '1,848', '1,798', '1,418', '1,107', '0,867']",
+        "row with the wrong number of cells: ['ΝΟΜΟ\\u03a2 ΑΡΓΟΛΗΓΟ\\u03a2', '1,623', '1,801', '1,650', '1,389', '1,078', '0,821']",
+        "row with the wrong number of cells: ['ΝΟΜΟ\\u03a2 ΑΡΚΑΓΗΑ\\u03a2', '1,643', '1,826', None, '1,413', '1,079', '0,832']",
+        "row with the wrong number of cells: ['ΝΟΜΟ\\u03a2 ΑΡΣΖ\\u03a2', '1,621', '1,825', None, '1,404', '1,090', '0,849']"
+      ]
+    },
+    {
+      "fixed_day": "2019-10-15",
+      "day": "2019-10-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟ\\u03a2 ΑΣΣΗΚΖ\\u03a2', '1,562', '1,801', '1,797', '1,359', '1,016', '0,730']",
+        "row with the wrong number of cells: ['ΝΟΜΟ\\u03a2 ΑΗΣΩΛΗΑ\\u03a2 ΚΑΗ ΑΚΑΡΝΑΝΗΑ\\u03a2', '1,620', '1,862', '1,798', '1,403',",
+        "row with the wrong number of cells: ['ΝΟΜΟ\\u03a2 ΑΡΓΟΛΗΓΟ\\u03a2', '1,591', '1,823', '1,798', '1,378', '1,050', '0,750']",
+        "row with the wrong number of cells: ['ΝΟΜΟ\\u03a2 ΑΡΚΑΓΗΑ\\u03a2', '1,617', '1,830', '1,402', '1,049', '0,765', None]",
+        "row with the wrong number of cells: ['ΝΟΜΟ\\u03a2 ΑΡΣΖ\\u03a2', '1,585', '1,814', '1,383', '1,071', '0,794', None]"
+      ]
+    },
+    {
+      "fixed_day": "2020-04-15",
+      "day": "2020-04-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟ\\u03a2 ΑΣΣΗΚΖ\\u03a2', '1,325', '1,605', '1,720', '1,139', '0,804', '0,683']",
+        "row with the wrong number of cells: ['ΝΟΜΟ\\u03a2 ΑΗΣΩΛΗΑ\\u03a2 ΚΑΗ ΑΚΑΡΝΑΝΗΑ\\u03a2', '1,342', '1,704', '1,798', '1,156',",
+        "row with the wrong number of cells: ['ΝΟΜΟ\\u03a2 ΑΡΓΟΛΗΓΟ\\u03a2', '1,338', '1,675', '1,508', '1,147', '0,802', '0,681']",
+        "row with the wrong number of cells: ['ΝΟΜΟ\\u03a2 ΑΡΚΑΓΗΑ\\u03a2', '1,395', '1,707', '1,179', '0,801', '0,759', None]",
+        "row with the wrong number of cells: ['ΝΟΜΟ\\u03a2 ΑΡΣΖ\\u03a2', '1,322', '1,661', '1,132', '0,794', '0,717', None]"
+      ]
+    },
+    {
+      "fixed_day": "2020-10-15",
+      "day": "2020-10-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΤΤΙΚΗΣ', '1,391', '1,614', '1,697', '1,106', '0,680', '0,776']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', '1,459', '1,710', None, '1,161', '0,780', '0,852']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΓΟΛΙΔΟΣ', '1,414', '1,638', '1,564', '1,116', '0,733', None]",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΚΑΔΙΑΣ', '1,449', '1,664', None, '1,153', '0,743', '0,807']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΤΗΣ', '1,431', '1,644', None, '1,141', '0,746', None]"
+      ]
+    },
+    {
+      "fixed_day": "2021-04-15",
+      "day": "2021-04-15",
+      "parser_ok": true,
+      "accepted": true,
+      "reasons": [],
+      "cells": 306,
+      "equal": 306
+    },
+    {
+      "fixed_day": "2021-10-15",
+      "day": "2021-10-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΤΤΙΚΗΣ', '1,720', '1,892', '1,879', '1,466', '0,921', '1,132']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', '1,779', '1,950', None, '1,515', '1,037', '1,184']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΓΟΛΙΔΟΣ', '1,747', '1,913', None, '1,485', '0,988', '1,166']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΚΑΔΙΑΣ', '1,767', '1,926', None, '1,506', '1,002', '1,176']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΤΗΣ', '1,742', '1,899', None, '1,485', '0,984', '1,159']"
+      ]
+    },
+    {
+      "fixed_day": "2022-04-15",
+      "day": "2022-04-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΤΤΙΚΗΣ', '2,016', '2,203', '1,709', '1,760', '1,055', '1,541']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', '2,076', '2,282', None, '1,825', '1,188', '1,602']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΓΟΛΙΔΟΣ', '2,047', '2,238', None, '1,797', '1,147', '1,588']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΚΑΔΙΑΣ', '2,067', '2,230', None, '1,821', '1,157', '1,566']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΤΗΣ', '2,037', '2,268', None, '1,792', '1,161', '1,569']"
+      ]
+    },
+    {
+      "fixed_day": "2022-10-15",
+      "day": "2022-10-15",
+      "parser_ok": true,
+      "accepted": true,
+      "reasons": [],
+      "cells": 306,
+      "equal": 306
+    },
+    {
+      "fixed_day": "2023-04-15",
+      "day": "2023-04-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΤΤΙΚΗΣ', '1,920', '2,094', '1,624', '0,922', '1,248']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', '1,983', '2,166', '1,690', '1,056', '1,290']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΓΟΛΙΔΟΣ', '1,947', '2,103', '1,660', '1,003', '1,258']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΚΑΔΙΑΣ', '1,966', '2,147', '1,667', '1,005', '1,281']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΤΗΣ', '1,963', '2,114', '1,658', '1,008', '1,278']"
+      ]
+    },
+    {
+      "fixed_day": "2023-10-15",
+      "day": "2023-10-15",
+      "parser_ok": true,
+      "accepted": true,
+      "reasons": [],
+      "cells": 255,
+      "equal": 255
+    },
+    {
+      "fixed_day": "2024-04-15",
+      "day": "2024-04-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΤΤΙΚΗΣ', '1,936', '2,133', '1,681', '0,824', '1,315']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', '2,002', '2,193', '1,746', '0,956', '1,364']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΓΟΛΙΔΟΣ', '1,964', '2,148', '1,718', '0,918', '1,344']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΚΑΔΙΑΣ', '1,980', '2,179', '1,727', '0,915', '1,351']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΤΗΣ', '1,973', '2,151', '1,712', '0,928', '1,349']"
+      ]
+    },
+    {
+      "fixed_day": "2024-10-15",
+      "day": "2024-10-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΤΤΙΚΗΣ', '1,760', '1,970', '1,521', '0,852', '1,164']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', '1,825', '2,049', '1,586', '0,966', '1,216']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΓΟΛΙΔΟΣ', '1,789', '2,000', '1,548', '0,930', '1,220']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΚΑΔΙΑΣ', '1,805', '2,033', '1,566', '0,949', '1,209']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΤΗΣ', '1,782', '1,990', '1,549', '0,930', '1,246']"
+      ]
+    },
+    {
+      "fixed_day": "2025-04-15",
+      "day": "2025-04-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΤΤΙΚΗΣ', '1,698', '1,923', '1,468', '0,898', '1,125']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', '1,752', '2,019', '1,509', '0,983', '1,178']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΓΟΛΙΔΟΣ', '1,731', '1,970', '1,503', '0,937', '1,156']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΚΑΔΙΑΣ', '1,742', '2,004', '1,512', '0,976', '1,160']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΤΗΣ', '1,727', '1,988', '1,490', '0,924', '1,195']"
+      ]
+    },
+    {
+      "fixed_day": "2025-10-15",
+      "day": "2025-10-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΤΤΙΚΗΣ', '1,709', '1,938', '1,509', '0,908', '1,096']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', '1,763', '2,014', '1,555', '0,970', '1,137']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΓΟΛΙΔΟΣ', '1,736', '1,950', '1,520', '0,950', '1,155']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΚΑΔΙΑΣ', '1,762', '1,990', '1,555', '0,969', '1,153']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΤΗΣ', '1,744', '1,982', '1,522', '0,952', '1,194']"
+      ]
+    },
+    {
+      "fixed_day": "2026-04-15",
+      "day": "2026-04-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΤΤΙΚΗΣ', '2,020', '2,268', '1,989', '1,326', '1,804']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', '2,051', '2,271', '2,028', '1,403', '1,806']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΓΟΛΙΔΟΣ', '2,054', '2,269', '2,010', '1,380', '1,801']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΚΑΔΙΑΣ', '2,047', '2,275', '2,032', '1,387', '1,835']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΤΗΣ', '2,038', '2,273', '1,988', '1,331', '1,824']"
+      ]
+    },
+    {
+      "fixed_day": "2026-10-15",
+      "day": "2026-10-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΤΤΙΚΗΣ', '2,181', '2,454', '2,099', '1,122', '1,526']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', '2,225', '2,475', '2,141', '1,153', '1,824']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΓΟΛΙΔΟΣ', '2,207', '2,460', '2,123', '1,118', '1,550']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΚΑΔΙΑΣ', '2,206', '2,475', '2,131', '1,135', '1,581']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΤΗΣ', '2,182', '2,442', '2,096', '1,108', '1,542']"
+      ]
+    }
+  ],
+  "failed_history": [
+    {
+      "day": "2020-02-02",
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟ\\u03a2 ΑΣΣΙΚΗ\\u03a2', '1,403', '1,617', '1,724', '1,134', '0,680']",
+        "row with the wrong number of cells: ['ΝΟΜΟ\\u03a2 ΑΙΣΩΛΙΑ\\u03a2 ΚΑΙ ΑΚΑΡΝΑΝΙΑ\\u03a2', '1,454', '1,687', None, '1,172', '0",
+        "row with the wrong number of cells: ['ΝΟΜΟ\\u03a2 ΑΡΓΟΛΙΔΟ\\u03a2', '1,421', '1,653', '1,564', '1,149', '0,745']",
+        "row with the wrong number of cells: ['ΝΟΜΟ\\u03a2 ΑΡΚΑΔΙΑ\\u03a2', '1,454', '1,674', None, '1,177', '0,750']",
+        "row with the wrong number of cells: ['ΝΟΜΟ\\u03a2 ΑΡΣΗ\\u03a2', '1,434', '1,645', None, '1,163', '0,733']"
+      ]
+    },
+    {
+      "day": "2020-07-29",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "missing fuel columns ['u95', 'u100', 'diesel']",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ]
+    },
+    {
+      "day": "2020-07-30",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "missing fuel columns ['u95', 'u100', 'diesel']",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ]
+    },
+    {
+      "day": "2020-07-31",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "missing fuel columns ['u95', 'u100', 'diesel']",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ]
+    },
+    {
+      "day": "2020-08-01",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "missing fuel columns ['u95', 'u100', 'diesel']",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ]
+    },
+    {
+      "day": "2020-08-02",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "missing fuel columns ['u95', 'u100', 'diesel']",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ]
+    },
+    {
+      "day": "2020-08-03",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "missing fuel columns ['u95', 'u100', 'diesel']",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ]
+    },
+    {
+      "day": "2020-08-04",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "missing fuel columns ['u95', 'u100', 'diesel']",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ]
+    },
+    {
+      "day": "2020-08-05",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "missing fuel columns ['u95', 'u100', 'diesel']",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ]
+    },
+    {
+      "day": "2020-08-06",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "missing fuel columns ['u95', 'u100', 'diesel']",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ]
+    },
+    {
+      "day": "2020-08-07",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "missing fuel columns ['u95', 'u100', 'diesel']",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ]
+    },
+    {
+      "day": "2020-08-08",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "missing fuel columns ['u95', 'u100', 'diesel']",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ]
+    },
+    {
+      "day": "2020-08-09",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "missing fuel columns ['u95', 'u100', 'diesel']",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ]
+    },
+    {
+      "day": "2020-08-10",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "missing fuel columns ['u95', 'u100', 'diesel']",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ]
+    },
+    {
+      "day": "2021-08-20",
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΤΤΙΚΗΣ', '1,656', '1,843', None, '1,365', '0,816']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', '1,719', '1,902', None, '1,416', '0,930']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΓΟΛΙΔΟΣ', '1,690', '1,860', '1,369', '1,393', '0,879']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΚΑΔΙΑΣ', '1,705', '1,883', None, '1,409', '0,886']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΤΗΣ', '1,680', '1,862', None, '1,390', '0,890']"
+      ]
+    },
+    {
+      "day": "2023-01-26",
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΤΤΙΚΗΣ', '1,885', '2,074', '1,786', '0,935', '1,287']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', '1,939', '2,151', '1,840', '1,039', '1,318']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΓΟΛΙΔΟΣ', '1,899', '2,098', '1,804', '0,993', '1,295']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΚΑΔΙΑΣ', '1,920', '2,145', '1,818', '0,998', '1,302']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΤΗΣ', '1,909', '2,113', '1,814', '1,005', '1,320']"
+      ]
+    },
+    {
+      "day": "2023-07-12",
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΤΤΙΚΗΣ', '1,834', '2,036', '1,554', '0,722']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', '1,910', '2,103', '1,616', '0,893']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΓΟΛΙΔΟΣ', '1,872', '2,054', '1,584', '0,796']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΚΑΔΙΑΣ', '1,887', '2,108', '1,592', '0,850']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΤΗΣ', '1,887', '2,068', '1,587', '0,839']"
+      ]
+    },
+    {
+      "day": "2023-07-21",
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΤΤΙΚΗΣ', '1,856', '2,064', '1,577', '0,737']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', '1,924', '2,128', '1,639', '0,895']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΓΟΛΙΔΟΣ', '1,888', '2,085', '1,603', '0,812']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΚΑΔΙΑΣ', '1,903', '2,125', '1,613', '0,864']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΤΗΣ', '1,902', '2,112', '1,608', '0,853']"
+      ]
+    },
+    {
+      "day": "2023-10-08",
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΤΤΙΚΗΣ', '1,923', '2,151', '1,824', '0,855']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', '2,032', '2,242', '1,891', '0,982']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΓΟΛΙΔΟΣ', '1,995', '2,207', '1,856', '0,934']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΚΑΔΙΑΣ', '2,014', '2,227', '1,873', '0,944']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΤΗΣ', '1,998', '2,198', '1,865', '0,967']"
+      ]
+    },
+    {
+      "day": "2024-01-26",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "missing fuel columns ['u95', 'u100', 'diesel']",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ]
+    },
+    {
+      "day": "2024-08-31",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "missing fuel columns ['u95', 'u100', 'diesel']",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ]
+    }
+  ],
+  "summary": {
+    "sample_days": 20,
+    "sample_accepted": 3,
+    "cells_compared": 867,
+    "cells_equal": 867,
+    "cell_agreement": 1.0,
+    "failed_days_tried": 21,
+    "failed_days_accepted": 0
+  }
+}
