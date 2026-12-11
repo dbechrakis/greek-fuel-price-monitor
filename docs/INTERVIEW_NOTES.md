@@ -289,3 +289,31 @@ No product code. A one page data inventory ([PHASE0_DATA_INVENTORY.md](PHASE0_DA
 3. **What if ETS wins?** It is registered as the champion and the snapshot serves it. The API needs no change, since it only reads the snapshot.
 4. **How do you roll back?** Set the `@champion` alias back to the previous version in the registry. Every version is kept.
 5. **What would you add next?** A longer comparison as weeks accumulate, and live scores from `forecasts_served` in the rule once there are enough.
+
+## Phase 3, step 1: the weekly brief
+
+### What was built
+
+- `fuelmon.brief`: five tools that return numbers from the validated data, a tool loop with GitHub Models, and a checker that flags any number in the text that no tool returned.
+- A `brief` workflow each Monday, a history of every brief with its checks, and a section on the monitoring page.
+- The check and the publication rule in VALIDATION entry 18, written before the first brief.
+
+### Why each choice was made
+
+- **The model does not compute.** LLMs get arithmetic and data wrong in fluent text. Tools return the numbers and the model only writes words around them.
+- **A checker after writing.** Telling a model not to invent numbers does not stop it. Checking every number does, and the flag rate shows how often it tries.
+- **Do not publish a flagged brief.** A wrong number in a public text is worse than no text that week.
+- **GitHub Models.** The workflow's own token is enough, so there is no API key to store, and the free tier is far above one call a week.
+
+### Alternatives rejected
+
+- **Give the model a table and ask for a summary.** Rejected: it would still be free to compute differences and round them its own way, and the checker could not tell a correct sum from an invented number.
+- **Fix flagged numbers automatically.** Rejected: that hides how often the model invents numbers, which is the measure that matters.
+
+### Questions an interviewer would ask
+
+1. **How do you know the brief is right?** Every number is checked against the tool outputs, and a brief with a flag is not published. Words are not checked, and that is a stated limit.
+2. **What is the flag rate?** It is measured on every brief and shown on the page. [TBD] until the first runs.
+3. **Why two languages?** The data and readers are Greek, and the portfolio is read in English.
+4. **What happens if the API is down or over its limit?** The run fails, nothing is published that week, and the page keeps the last published brief.
+5. **What would you add next?** A check on direction words against the sign of the change, so "rose" for a fall is caught too.

@@ -257,3 +257,15 @@ If both candidates pass, the one with the lower error wins. If the champion was 
 **Promotion.** The model that was compared is the one registered and given the alias `@champion`, with its kind and training day as tags. It is not refitted on the newest weeks, so next week's window is new to it and the next comparison is fair. The snapshot serves the new champion from its next run, ETS included.
 
 **Limits known in advance.** The current champion, version 1, was trained on data to 2026-12-09, so the first fair comparison needs data to 2027-01-06 and nothing can be promoted before then. Four weeks is a short window, and the rule of 3 better weeks is there so that one unusual week does not decide it. The champion and challenger are refitted from fixed settings, so retraining does not search for new settings.
+
+## 18. Weekly brief, number check fixed before the first run (2026-12-11)
+
+No brief has been written before this entry. The code is `src/fuelmon/brief.py`, tested with a fake model.
+
+**How it is written.** Each Monday the model `openai/gpt-4.1-mini` on GitHub Models writes a brief in Greek and one in English, under 180 words each. It is told to call tools for every number and to compute none. The tools return numbers from the validated data: the national median price of each fuel now and 7 days before, the prefectures with the largest moves, Brent in euros, EUR/USD and the ex refinery price, the margin flags of entry 15, and the 7 day forecast with its backtest error.
+
+**Check.** Every number in the text is found, after taking out ISO dates and the 95 in the fuel's name. A number is supported if some value returned by a tool, or 100 times that value, rounds to it at the decimals written. Signs are ignored, so a fall written as a positive number is accepted. The day, month and year of a returned date are also accepted. Any other number is flagged.
+
+**Rule.** A brief with at least one flag is not published. The flag rate is the share of numbers flagged, and it is kept for every brief, published or not, in the release asset `briefs.json`. The monitoring page shows the latest published brief and the checks of the last 8.
+
+**Limits known in advance.** The check is about numbers only. A wrong word, such as "rose" for a fall, or a wrong reason, passes. A small whole number written in text can match many returned values, so the check is weaker for whole numbers than for decimals. The free tier of GitHub Models has a daily limit of requests per model, so a run can fail on a busy day, and then no brief is published that week.

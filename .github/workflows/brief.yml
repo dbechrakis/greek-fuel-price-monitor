@@ -1,0 +1,54 @@
+name: brief
+
+# Every Monday: write the weekly brief in Greek and English through GitHub Models, check every number against the
+# tool outputs, and keep the result in the release asset briefs.json. Rule in VALIDATION.md entry 18. The monitoring
+# page shows the latest published brief and the checks on its next build.
+on:
+  schedule:
+    - cron: "13 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  models: read
+
+concurrency:
+  group: brief
+  cancel-in-progress: false
+
+jobs:
+  brief:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-model.txt
+      - name: Get the snapshot and the history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download snapshot -p snapshot.json
+          gh release download brief -p briefs.json || echo "no history yet"
+      - name: Write and check the brief
+        env:
+          PYTHONPATH: src
+          GITHUB_TOKEN: ${{ github.token }}
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+          DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
+        run: python -m fuelmon.brief --snapshot snapshot.json --out brief.json --history briefs.json
+      - name: Keep the history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view brief >/dev/null 2>&1 || gh release create brief --title "Weekly brief" \
+            --notes "Every weekly brief, published or not, with its number checks. Read by the monitoring page." --latest=false
+          gh release upload brief briefs.json --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brief
+          path: brief.json
