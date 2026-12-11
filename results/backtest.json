@@ -1,0 +1,121 @@
+{
+  "generated_at": "2026-12-11T07:56:05+00:00",
+  "code_commit": "97a72dcd1e89698fceb029a0d7c9a08721ac117e",
+  "data_first_day": "2017-03-14",
+  "data_last_day": "2026-12-09",
+  "series": 305,
+  "settings": {
+    "test_days": 364,
+    "origin_step_days": 7,
+    "refit_days": 28,
+    "train_years": 3,
+    "tie": 0.0005,
+    "bootstrap": 1000,
+    "params": {
+      "loss": "absolute_error",
+      "learning_rate": 0.05,
+      "max_iter": 300,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 50,
+      "l2_regularization": 1.0,
+      "random_state": 0
+    }
+  },
+  "cells": 84221,
+  "origins": 52,
+  "first_origin": "2025-12-04",
+  "last_origin": "2026-11-26",
+  "mae_naive": 0.018466000166229325,
+  "mae_seasonal_naive": 0.031388477933057074,
+  "mae_ets": 0.015901998626485288,
+  "mae_model": 0.01748021166788207,
+  "mae_model_minus_naive": -0.0009857884983472537,
+  "share_model_better": 0.4997328457273127,
+  "share_model_worse": 0.40181189964498165,
+  "share_tie": 0.09845525462770569,
+  "intervals_95": {
+    "mae_naive": [
+      0.014701221109695,
+      0.022830359217810424
+    ],
+    "mae_seasonal_naive": [
+      0.025282397117533204,
+      0.03809943363334816
+    ],
+    "mae_ets": [
+      0.012946235376294708,
+      0.01882487569024212
+    ],
+    "mae_model": [
+      0.013710719522776268,
+      0.02160687765572722
+    ],
+    "mae_model_minus_naive": [
+      -0.002371379575459147,
+      0.000450323606550579
+    ],
+    "share_model_better": [
+      0.4449797086107801,
+      0.5539916925083993
+    ],
+    "share_model_worse": [
+      0.35015295884018877,
+      0.4538789883913023
+    ],
+    "share_tie": [
+      0.07828814280026129,
+      0.12046176013232045
+    ]
+  },
+  "by_horizon": {
+    "1": {
+      "mae_naive": 0.00710555186170213,
+      "mae_seasonal_naive": 0.031059674202127657,
+      "mae_ets": 0.007082916550014532,
+      "mae_model": 0.006785292496787119
+    },
+    "2": {
+      "mae_naive": 0.011472905585106385,
+      "mae_seasonal_naive": 0.031111951462765956,
+      "mae_ets": 0.01034500574658092,
+      "mae_model": 0.010478935980262723
+    },
+    "3": {
+      "mae_naive": 0.012957363696808511,
+      "mae_seasonal_naive": 0.03134906914893617,
+      "mae_ets": 0.011545580020989332,
+      "mae_model": 0.012165460721109305
+    },
+    "4": {
+      "mae_naive": 0.017798852963178458,
+      "mae_seasonal_naive": 0.031752555897265396,
+      "mae_ets": 0.015320681405556523,
+      "mae_model": 0.016605209534201998
+    },
+    "5": {
+      "mae_naive": 0.022623337765957447,
+      "mae_seasonal_naive": 0.031809175531914896,
+      "mae_ets": 0.01919133319685282,
+      "mae_model": 0.021189102365864507
+    },
+    "6": {
+      "mae_naive": 0.026366522606382982,
+      "mae_seasonal_naive": 0.03169739029255319,
+      "mae_ets": 0.021971650557924955,
+      "mae_model": 0.025363555946664416
+    },
+    "7": {
+      "mae_naive": 0.030939484621778885,
+      "mae_seasonal_naive": 0.030939484621778885,
+      "mae_ets": 0.025858429585062407,
+      "mae_model": 0.029775895737831508
+    }
+  },
+  "model_beats_naive": false,
+  "registry": {
+    "registered_name": "workspace.fuel.price_forecast",
+    "version": "1",
+    "champion": "1",
+    "set_as_champion": true
+  }
+}
