@@ -118,3 +118,37 @@ def test_market_rejects_a_changed_header_and_impossible_values():
         market.parse_fred(b"observation_date,DCOILBRENTEU\n2017-01-03,5505\n")
     with pytest.raises(market.MarketDataError, match="outside"):
         market.parse_ecb(ECB.replace(b"1.0465", b"104.65"))
+
+
+def test_reference_is_each_cells_last_accepted_price_within_a_week():
+    ref = {}
+    ingest._remember(ref, dt.date(2025, 7, 27), {"ΡΕΘΥΜΝΗΣ": {"autogas": Decimal("0.90"), "u95": Decimal("1.80")}})
+    ingest._remember(ref, dt.date(2025, 7, 28), {"ΡΕΘΥΜΝΗΣ": {"autogas": None, "u95": Decimal("1.81")}})
+    prev = ingest._previous(ref, dt.date(2025, 7, 29))
+    # The dropped autogas cell of 07-28 does not replace the accepted price of 07-27.
+    assert prev.prices["ΡΕΘΥΜΝΗΣ"] == {"autogas": Decimal("0.90"), "u95": Decimal("1.81")}
+    assert ingest._previous(ref, dt.date(2025, 8, 4)).prices["ΡΕΘΥΜΝΗΣ"] == {"u95": Decimal("1.81")}
+    assert ingest._previous(ref, dt.date(2025, 8, 20)) is None
+
+
+class CountingStore(FakeStore):
+    def __init__(self, before):
+        super().__init__(before)
+        self.asked = []
+
+    def prices_before(self, day):
+        self.asked.append(day)
+        return self.before
+
+
+def test_a_gap_in_the_requested_days_reloads_the_stored_reference(tmp_path):
+    later = dt.date(2026, 12, 9)
+    available = available_and_cache(tmp_path, {
+        D_2025: "IMERISIO_DELTIO_ANA_NOMO_11_06_2025.pdf",
+        later: "IMERISIO_DELTIO_ANA_NOMO_09_12_2026.pdf",
+    })
+    # The stored day before 2026-12-09 has Attica diesel 40 cents lower: the jump must be caught.
+    store = CountingStore(before=(dt.date(2026, 12, 8), {"ΑΤΤΙΚΗΣ": {"diesel": Decimal("1.457")}}))
+    out = ingest.process([D_2025, later], available, store, tmp_path, stop_on_failure=False, fetcher=no_fetch)
+    assert store.asked == [D_2025, later]
+    assert "2026-12-09" in out.failed and "moved" in out.failed["2026-12-09"][0]
