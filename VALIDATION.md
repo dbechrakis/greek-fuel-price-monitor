@@ -146,3 +146,26 @@ What this does not show: agreement before 2022-07-11, where iMEdD has no prefect
 - History from 2018-12-15 comes from the mirror's `fuels.csv` at commit `a48c091`, loaded once. When the mirror has a day twice, the last value in file order is kept for each day, fuel and refinery.
 - From then on, the daily job merges the last 10 posts of the Ministry backend. A backend value replaces a mirror value for the same key.
 - On 2026-12-11 the backend and the mirror were compared before any load, on the 75 values both had. They agreed on all 75. This checks the last 10 posts only. The older history rests on the mirror alone.
+
+## 12. Pass-through and asymmetry, rules fixed before the first run (2026-12-11)
+
+Nothing about question 1 has been estimated on real data before this entry. The code is `src/fuelmon/passthrough.py`, tested on built data with known answers.
+
+**Model.** Two stages: Brent in EUR per litre to the ex refinery price (mean of ELPE and Motor Oil), then the ex refinery price to the pump price. Each stage is a long run regression in levels and an asymmetric error correction model in daily changes, with rises and falls of the input split at lags 0 to 14 days, 7 lags of the output, and separate adjustment rates for a price below and above its long run level. Inputs are carried over days without a new value, because that is the price in force. Pump prices are not filled.
+
+**Series.** Unleaded 95, diesel and autogas. Heating diesel is left out because it is sold only in winter. Stage 2 is fitted for the national mean, the mainland and the islands. The islands are 13 prefectures: Dodecanese, Zakynthos, Heraklion, Corfu, Kefalonia, Cyclades, Lasithi, Lesvos, Lefkada, Rethymno, Samos, Chania and Chios. Evia counts as mainland. A group mean is used only on days when at least 80% of its prefectures report.
+
+**Period and regimes.** From 2019-01-01, the first full month of refinery prices, to the last loaded day. Two windows are left out of the main fit, together with every row whose lags reach into them. They were set from dated sources before any result:
+- 2022: 2022-02-24 (invasion of Ukraine) to 2022-12-31. A diesel pump subsidy started on 2022-03-17 ([Eurofound](https://static.eurofound.europa.eu/covid19db/cases/GR-2022-12_2264.html)).
+- 2026: 2026-02-28 (strikes on Iran and the Hormuz crisis, [Greek City Times](https://greekcitytimes.com/2026/03/01/strait-of-hormuz-closed-oil-surge/)) to the end of the data, with diesel pump subsidies during 2026.
+
+A second fit on every day, with a level dummy per regime in both equations, is reported as a robustness check. It does not decide anything.
+
+**What is measured.** From the fitted model, the share of the long run pass-through reached 7 days after a permanent rise of the input, and after a permanent fall. The asymmetry is the rise share minus the fall share. A 95% interval comes from a moving block bootstrap of the short run rows, 28 day blocks, 1,000 draws, seed 0. Half-lives (first day the share reaches one half) are reported with the same draws.
+
+**Decision rule.**
+- A series has a long run relation only if the Engle and Granger test on its long run residuals gives a t statistic below -3.34 (5%, MacKinnon), with 7 lags. If not, its asymmetry is reported but not read.
+- "Rises pass through faster" (rockets and feathers) only if the whole interval of the asymmetry is above zero. "Falls pass through faster" only if it is all below zero. Otherwise "no asymmetry found at 7 days".
+- **The primary tests are stage 2, national, for unleaded 95 and for diesel.** The other 10 fits are secondary and described, not used for a claim, because 12 tests at 5% would give a false finding by chance too often.
+
+**Limits known in advance.** The long run residual is estimated once and treated as known in the bootstrap, so the intervals are somewhat too narrow. Prices in a group are a simple mean of prefectures, not weighted by volume. VAT and excise are in the pump price and the refinery price, so changes in them, and reduced VAT on some islands for part of the period, move the long run level. Nothing is retuned after the run.
