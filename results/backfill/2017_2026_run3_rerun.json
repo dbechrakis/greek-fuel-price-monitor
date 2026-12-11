@@ -1,0 +1,42 @@
+{
+ "github_run": 48737382640,
+ "days_requested": 129,
+ "days_written": 108,
+ "days_failed": 21,
+ "prices_merged": 24556,
+ "cells_dropped": 39,
+ "days_with_cells_dropped": 33,
+ "columns_from_positions": [
+  "2018-08-07",
+  "2018-08-08",
+  "2019-08-03"
+ ],
+ "price_date_from_issue_date": [
+  "2020-05-05",
+  "2020-09-01",
+  "2020-09-02"
+ ],
+ "failed": {
+  "2020-02-02": "no price date found in the bulletin text",
+  "2020-07-29": "no data rows found",
+  "2020-07-30": "no data rows found",
+  "2020-07-31": "no data rows found",
+  "2020-08-01": "no data rows found",
+  "2020-08-02": "no data rows found",
+  "2020-08-03": "no data rows found",
+  "2020-08-04": "no data rows found",
+  "2020-08-05": "no data rows found",
+  "2020-08-06": "no data rows found",
+  "2020-08-07": "no data rows found",
+  "2020-08-08": "no data rows found",
+  "2020-08-09": "no data rows found",
+  "2020-08-10": "no data rows found",
+  "2021-08-20": "bulletin says 2021-08-23, listing says 2021-08-20",
+  "2023-01-26": "bulletin says 2023-01-25, listing says 2023-01-26",
+  "2023-07-12": "bulletin says 2023-07-11, listing says 2023-07-12",
+  "2023-07-21": "bulletin says 2023-07-20, listing says 2023-07-21",
+  "2023-10-08": "bulletin says 2023-10-05, listing says 2023-10-08",
+  "2024-01-26": "no data rows found",
+  "2024-08-31": "no data rows found"
+ }
+}
