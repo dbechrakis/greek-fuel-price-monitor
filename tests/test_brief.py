@@ -102,3 +102,20 @@ def test_an_answer_that_is_not_json_names_the_problem(monkeypatch):
         assert "did not answer with JSON" in str(e) and "OK" in str(e)
     else:
         raise AssertionError("no error")
+
+
+def test_the_request_names_its_client_and_errors_show_the_answer(monkeypatch):
+    import io
+    seen = {}
+
+    def refuse(req, timeout):
+        seen["ua"] = req.get_header("User-agent")
+        raise br.urllib.error.HTTPError(req.full_url, 401, "Unauthorized", {}, io.BytesIO(b'{"error": "Invalid API Key"}'))
+    monkeypatch.setattr(br.urllib.request, "urlopen", refuse)
+    try:
+        br.http_post(br.ENDPOINT, {}, "t")
+    except RuntimeError as e:
+        assert "401" in str(e) and "Invalid API Key" in str(e)
+    else:
+        raise AssertionError("no error")
+    assert seen["ua"] == br.USER_AGENT
