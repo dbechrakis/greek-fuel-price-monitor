@@ -186,3 +186,20 @@ Run once with the rules of entry 12 (`results/passthrough.json`, code commit 792
 - **The robustness fit points the other way for diesel and autogas.** On every day, with a level dummy for each regime, diesel nationally passes 0.67 of a rise and 0.44 of a fall within 7 days (interval +0.01 to +0.42), and autogas 0.49 against 0.35 (interval +0.01 to +0.40). Unleaded 95 stays symmetric. By the rule this fit does not decide, but it shows that what looks like rockets and feathers in diesel and autogas comes from the 2022 and 2026 windows, when subsidies and very large moves were in the data, and not from normal years.
 
 What this does not show: whether the asymmetry in the regime windows is retail behaviour or the timing of subsidies, which the data cannot separate. What would close it is a fit inside each window with the subsidy amounts as a regressor, fixed in a later entry before it is run.
+
+## 14. Persistently high retail margin, rule fixed before the first run (2026-12-11)
+
+Nothing about question 2 has been computed on real data before this entry. The code is `src/fuelmon/margin.py`, tested on built data.
+
+**Margin.** Pump price before VAT (divided by 1.24) minus the ex refinery price in force, the mean of ELPE and Motor Oil. It is a gross margin for transport, wholesale and retail, not a profit. Its level is reported for unleaded 95 and diesel, by year and by prefecture.
+
+**Relative margin.** The refinery price is one national price. On any day, a prefecture's margin minus the median margin of its peer group is the same as its pump price before VAT minus the peer median. So the refinery price, any national subsidy at the pump, and the density of autogas all cancel. Peer groups are the mainland and the islands, as listed in entry 12.
+
+**Rule.** For unleaded 95, diesel and autogas, and every prefecture, on the last 90 days of data (the window) and the 3 years before it (the history):
+- High against peers: the mean relative margin in the window is at least 0.03 EUR per litre before VAT, and it is above zero on at least 80% of the window days.
+- High against its own history: the mean relative margin in the window is at least 0.02 EUR per litre above its mean in the history.
+- **Flagged only if both hold**, with at least 60 window days and 365 history days. A prefecture that has always been dear is not flagged, and neither is one that rose but is still below its peers.
+
+The thresholds were set before any real data was looked at, from what a driver would notice: a few cents per litre. They are not tuned after the run.
+
+**Limits known in advance.** Some islands had reduced VAT for part of the history, which this rule cannot see. A VAT change inside the history would show as a change against the prefecture's own past. Costs such as transport to an island are not observed, so a flag says the margin moved apart from the peers, not why. The prefecture price is a mean over its stations, so a few stations can move it.
