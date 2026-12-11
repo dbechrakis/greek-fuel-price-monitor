@@ -119,3 +119,27 @@ def test_the_request_names_its_client_and_errors_show_the_answer(monkeypatch):
     else:
         raise AssertionError("no error")
     assert seen["ua"] == br.USER_AGENT
+
+
+def test_a_rate_limit_is_waited_out_then_retried(monkeypatch):
+    import io
+    tries, waits = [], []
+
+    class Ok:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return b'{"choices": []}'
+
+    def limited(req, timeout):
+        tries.append(1)
+        if len(tries) < 3:
+            raise br.urllib.error.HTTPError(req.full_url, 429, "Too Many", {"retry-after": "5"}, io.BytesIO(b"slow down"))
+        return Ok()
+    monkeypatch.setattr(br.urllib.request, "urlopen", limited)
+    assert br.http_post(br.ENDPOINT, {}, "t", sleep=waits.append) == {"choices": []}
+    assert len(tries) == 3 and waits == [6.0, 6.0]
