@@ -16,6 +16,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 from statistics import median
@@ -25,6 +26,7 @@ import pandas as pd
 ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
 MODEL = "openai/gpt-oss-120b"
 MAX_ROUNDS = 6
+USER_AGENT = "greek-fuel-price-monitor"
 FUELS = ("u95", "diesel", "autogas")
 FUEL_NAMES = {"u95": "unleaded 95", "diesel": "diesel", "autogas": "autogas"}
 
@@ -213,10 +215,15 @@ PROMPTS = {
 
 
 def http_post(url: str, payload: dict, token: str) -> dict:
+    # Groq's front end refuses Python's default User-Agent with error 1010, so the client names itself.
     req = urllib.request.Request(url, data=json.dumps(payload).encode(), method="POST", headers={
-        "Authorization": f"Bearer {token}", "Content-Type": "application/json", "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        body = r.read()
+        "Authorization": f"Bearer {token}", "Content-Type": "application/json", "Accept": "application/json",
+        "User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            body = r.read()
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"the model API answered {e.code}: {e.read()[:300]!r}") from None
     try:
         return json.loads(body)
     except ValueError:
