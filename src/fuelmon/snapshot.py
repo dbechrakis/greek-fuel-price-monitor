@@ -28,8 +28,9 @@ HISTORY_DAYS = 90
 def build(prices: pd.DataFrame, market: pd.DataFrame, fitted, model_info: dict,
           now: dt.datetime | None = None) -> dict:
     origin = prices.index[-1]
-    rows = Causal(prices, market).at(origin)
-    rows["model"] = model.predict(fitted, rows)
+    c = Causal(prices, market)
+    rows = c.at(origin)
+    rows["model"] = model.forecast(fitted, c, rows, origin)
     history = prices.iloc[-HISTORY_DAYS:]
     series: dict[str, dict[str, dict]] = {}
     for i, (prefecture, fuel) in enumerate(prices.columns):

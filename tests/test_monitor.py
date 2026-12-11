@@ -57,12 +57,14 @@ def test_stale_data_alerts():
 
 
 def test_page_escapes_text_and_shows_the_status(tmp_path):
-    report = mo.build_report(SNAP, _scored(20), dt.date(2022, 10, 29))
+    report = mo.build_report(SNAP, _scored(20, end=dt.date(2022, 10, 28)), dt.date(2022, 10, 29))
     report["margin_flags"] = [{"prefecture": "<script>", "fuel": "u95", "relative_margin_window": 0.05,
                                "relative_margin_history": 0.01}]
     page = mo.render(report)
     assert "<script>" not in page and "&lt;script&gt;" in page
-    assert "No alert" in page
+    assert "No alert" in page and "within the rule" in page
+    report["live"] = {h: {**v, "scored_days": 0} for h, v in report["live"].items()}
+    assert "cannot fire yet" in mo.render(report)
     report["alerts"] = ["Horizon 1: too high."]
     assert "Alert." in mo.render(report)
 
