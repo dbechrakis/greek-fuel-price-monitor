@@ -1,6 +1,8 @@
 import datetime as dt
 import json
 import re
+
+import pytest
 from pathlib import Path
 
 from fuelmon import fallback as fb
@@ -138,3 +140,57 @@ def test_an_unknown_or_doubled_column_refuses_the_whole_answer():
 def test_the_second_sample_is_fixed_and_new():
     s = fb.sample_days(2)
     assert len(s) == 20 and s[0] == dt.date(2017, 1, 15) and not set(s) & set(fb.sample_days(1))
+
+
+def test_a_zero_cell_is_read_as_empty():
+    def zero(a):
+        a["rows"][0][2] = "0,000"  # the bulletin prints 1,932 there, so the cell must also be grounded
+    r = fb.extract(PDF, DAY, None, "t", model(zero))
+    assert not r["accepted"] and any("not printed on its line" in x for x in r["reasons"])
+    b, refused = fb.to_bulletin({"fuels": ["u95"], "rows": [["ΝΟΜΟΣ X", "0,000"]]}, "ΝΟΜΟΣ X 0,000", DAY)
+    assert not refused and b.unknown_names == ["ΝΟΜΟΣ X"]
+    b, _ = fb.to_bulletin({"fuels": ["u95"], "rows": [["ΝΟΜΟΣ ΑΤΤΙΚΗΣ", "0,000"]]}, "ΝΟΜΟΣ ΑΤΤΙΚΗΣ 0,000", DAY)
+    assert list(b.prices.values()) == [{"u95": None}]
+
+
+def test_a_daily_limit_stops_the_evaluation_and_keeps_what_was_done(monkeypatch):
+    from fuelmon import download
+    from fuelmon import brief
+    days = fb.sample_days(3)
+    monkeypatch.setattr(download, "bulletins_by_day", lambda: {d: object() for d in days})
+    monkeypatch.setattr(download, "cached", lambda b, cache: PDF)
+    calls = []
+
+    def fake_extract(path, day, previous, token):
+        calls.append(day)
+        if len(calls) == 3:
+            raise brief.RateLimited("daily limit")
+        return {"accepted": False, "reasons": ["x"], "columns": None, "tokens": 7000}
+    monkeypatch.setattr(fb, "extract", fake_extract)
+    slept = []
+    previous = {"sample": [{"day": str(days[0]), "accepted": True, "reasons": []},
+                           {"day": str(days[1]), "accepted": False, "reasons": ["the model API answered 429"]}]}
+    out = fb.evaluate([], "t", PDF.parent, 3, previous=previous, pace=65, sleep=slept.append)
+    assert out["stopped"] == "daily limit"
+    assert calls[0] == days[1]  # the finished day is kept, the one refused by the API is tried again
+    assert [x["day"] for x in out["sample"]] == [str(days[0]), str(days[1]), str(days[2])]
+    assert slept == [65, 65] and out["summary"]["tokens_max"] == 7000
+
+
+def test_a_daily_limit_answer_is_not_retried():
+    import io
+    import urllib.error
+    from fuelmon import brief
+    err = urllib.error.HTTPError("u", 429, "x", {"retry-after": "5"},
+                                 io.BytesIO(b'{"error":{"message":"Limit 200000, tokens per day (TPD)"}}'))
+
+    def opener(*a, **k):
+        raise err
+    import urllib.request
+    old = urllib.request.urlopen
+    urllib.request.urlopen = opener
+    try:
+        with pytest.raises(brief.RateLimited):
+            brief.http_post("https://example.invalid/v1", {}, "t", sleep=lambda s: (_ for _ in ()).throw(AssertionError("retried")))
+    finally:
+        urllib.request.urlopen = old

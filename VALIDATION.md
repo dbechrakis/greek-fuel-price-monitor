@@ -360,3 +360,38 @@ Written after entry 23 was seen and before any run under this rule. Entry 23 sta
 This corrects entry 25, which said whether the rate limit was per minute or per day is not known. The saved reasons in `results/fallback_eval_2.json` name it. Every one of the 18 refusals, 15 in the sample and 3 in the failed history, says the limit was on tokens per day, with a limit of 200000 for this model on the free tier. By the third bulletin of the sample, 199434 of those tokens were already used that day. Which earlier calls used them is not recorded.
 
 What this changes. A measurement shares the day's 200000 tokens with the weekly brief and any other run that day, so it has to start on a day with the limit unused. How many tokens one bulletin needs in full was not measured. The daily load is affected too: on a day the limit is used up, the fallback is refused and the day fails as it would without it. Entry 25's other findings stand.
+
+## 27. LLM fallback, third rule, fixed before its run (2026-12-12)
+
+Written after entries 25 and 26 were seen and before any run under this rule. Those entries stand as they are.
+
+**What changes.**
+- A cell printed as `0,000` is read as an empty cell, as the parser reads it. It must still be printed on its row's line.
+- A refusal for the daily token limit no longer counts as a refused bulletin. The run stops, keeps what it has, and a later run continues from that file. A bulletin refused only by the API is tried again.
+- The run waits 65 seconds between model calls, for the per minute limit.
+- The tokens each call used are saved.
+
+**What does not change.** Every price must be printed on its row's line, the bulletin must pass the same validation with the date read by the parser's code, and declared columns are read as in entry 24. The model, the daily-only use and the `ok_llm` status are as in entry 22.
+
+**Measurement.** Runs that write nothing to the tables, continued across days if the daily limit stops one, saved as `results/fallback_eval_3.json`:
+- **New sample, fixed now:** the bulletin of the 15th of March and September of each year from 2017 to 2026, or the next published day, 20 bulletins, none shared with the earlier samples.
+- **Failed history:** the same query as entry 22, after the sample.
+
+**Reading it.** The fallback is worth keeping on if it is accepted on at least 15 of the 20 and no accepted cell differs from the parser. The result is read only when all 20 have an answer from the model. If not, it stays wired in, since it can write nothing unchecked, and the result is reported as a failure.
+
+## 28. LLM fallback under entry 27: it fails, and it accepted wrong prices (2026-12-12)
+
+`results/fallback_eval_3.json`, run at commit `c91b96d`. All 20 bulletins of the sample got an answer from the model before the daily limit stopped the run, so entry 27's pass mark can be read. The failed history was not reached.
+
+**Failed, on both counts.**
+- **Accepted on 9 of the 20**, below the mark of 15.
+- **Wrong prices were accepted.** Of 2448 cells in the 9 accepted bulletins, 2244 equal the parser's. The other 204 are in 2018-03-15 and 2019-03-15, 102 in each. In these two bulletins the heating oil column is printed before the autogas column. The model declared the columns in the order the prompt lists them, autogas first, so every prefecture's autogas and heating prices were swapped. Every price was printed on its row's line, and the validation's order and ratio checks did not catch the swap. This is the limit entry 22 named, and it happened.
+
+**Why the other 11 were refused.**
+- 7 because the price order broke in 8 to 51 prefectures. In the bulletins from 2023 on, the model declared a super column that is not printed, so the prices after it shifted.
+- 3 because too few prefectures had a diesel price or a price was out of range.
+- 1 because the model did not return JSON.
+
+**Each call used 4600 to 5604 tokens**, so the free tier's 200000 a day holds about 35 bulletins.
+
+**What this means.** Entries 22, 24 and 27 said the fallback could write nothing unchecked. This run shows that it can accept wrong prices, so that is no longer true. The fallback is turned off in the daily load from this commit: the daily workflow no longer passes the model key, and without it the load runs as before the fallback. The code and its tests stay. Turning it on again needs a rule that catches a swap between two columns of the same row, written and measured before it is turned on.

@@ -1,0 +1,375 @@
+{
+  "generated_at": "2026-12-12T07:27:56+00:00",
+  "code_commit": "c91b96d3db4c1a60f433d8e5fbba95971ed3ea73",
+  "model": "openai/gpt-oss-120b",
+  "rule": "VALIDATION.md entry 27",
+  "complete": false,
+  "sample": [
+    {
+      "fixed_day": "2017-03-15",
+      "day": "2017-03-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "price order broken in 8 prefectures, first ['ΔΡΑΜΑΣ', 'ΗΡΑΚΛΕΙΟΥ', 'ΘΕΣΣΑΛΟΝΙΚΗΣ']"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ],
+      "tokens": 4733
+    },
+    {
+      "fixed_day": "2017-09-15",
+      "day": "2017-09-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "diesel reported for only 40 prefectures"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ],
+      "tokens": 4600
+    },
+    {
+      "fixed_day": "2018-03-15",
+      "day": "2018-03-15",
+      "parser_ok": true,
+      "accepted": true,
+      "reasons": [],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ],
+      "tokens": 5197,
+      "cells": 306,
+      "equal": 204
+    },
+    {
+      "fixed_day": "2018-09-15",
+      "day": "2018-09-15",
+      "parser_ok": true,
+      "accepted": true,
+      "reasons": [],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ],
+      "tokens": 5163,
+      "cells": 255,
+      "equal": 255
+    },
+    {
+      "fixed_day": "2019-03-15",
+      "day": "2019-03-15",
+      "parser_ok": true,
+      "accepted": true,
+      "reasons": [],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ],
+      "tokens": 5375,
+      "cells": 306,
+      "equal": 204
+    },
+    {
+      "fixed_day": "2019-09-15",
+      "day": "2019-09-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "ΠΡΕΒΕΖΗΣ diesel 0.699 outside 0.70 to 3.50",
+        "price order broken in 44 prefectures, first ['ΑΡΚΑΔΙΑΣ', 'ΑΡΤΗΣ', 'ΒΟΙΩΤΙΑΣ']"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ],
+      "tokens": 5511
+    },
+    {
+      "fixed_day": "2020-03-15",
+      "day": "2020-03-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "the model did not return JSON"
+      ],
+      "columns": null,
+      "tokens": null
+    },
+    {
+      "fixed_day": "2020-09-15",
+      "day": "2020-09-15",
+      "parser_ok": true,
+      "accepted": true,
+      "reasons": [],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ],
+      "tokens": 4985,
+      "cells": 255,
+      "equal": 255
+    },
+    {
+      "fixed_day": "2021-03-15",
+      "day": "2021-03-15",
+      "parser_ok": true,
+      "accepted": true,
+      "reasons": [],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ],
+      "tokens": 5236,
+      "cells": 306,
+      "equal": 306
+    },
+    {
+      "fixed_day": "2021-09-15",
+      "day": "2021-09-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "diesel reported for only 5 prefectures"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ],
+      "tokens": 5604
+    },
+    {
+      "fixed_day": "2022-03-15",
+      "day": "2022-03-15",
+      "parser_ok": true,
+      "accepted": true,
+      "reasons": [],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ],
+      "tokens": 5295,
+      "cells": 306,
+      "equal": 306
+    },
+    {
+      "fixed_day": "2022-09-15",
+      "day": "2022-09-15",
+      "parser_ok": true,
+      "accepted": true,
+      "reasons": [],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ],
+      "tokens": 4890,
+      "cells": 255,
+      "equal": 255
+    },
+    {
+      "fixed_day": "2023-03-15",
+      "day": "2023-03-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "price order broken in 50 prefectures, first ['ΑΤΤΙΚΗΣ', 'ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', 'ΑΡΓΟΛΙΔΟΣ']"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ],
+      "tokens": 5113
+    },
+    {
+      "fixed_day": "2023-09-15",
+      "day": "2023-09-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "price order broken in 51 prefectures, first ['ΑΤΤΙΚΗΣ', 'ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', 'ΑΡΓΟΛΙΔΟΣ']"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ],
+      "tokens": 4781
+    },
+    {
+      "fixed_day": "2024-03-15",
+      "day": "2024-03-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "price order broken in 51 prefectures, first ['ΑΤΤΙΚΗΣ', 'ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', 'ΑΡΓΟΛΙΔΟΣ']"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ],
+      "tokens": 5119
+    },
+    {
+      "fixed_day": "2024-09-15",
+      "day": "2024-09-15",
+      "parser_ok": true,
+      "accepted": true,
+      "reasons": [],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ],
+      "tokens": 5016,
+      "cells": 204,
+      "equal": 204
+    },
+    {
+      "fixed_day": "2025-03-15",
+      "day": "2025-03-15",
+      "parser_ok": true,
+      "accepted": true,
+      "reasons": [],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ],
+      "tokens": 5212,
+      "cells": 255,
+      "equal": 255
+    },
+    {
+      "fixed_day": "2025-09-15",
+      "day": "2025-09-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "price order broken in 50 prefectures, first ['ΑΤΤΙΚΗΣ', 'ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', 'ΑΡΓΟΛΙΔΟΣ']"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ],
+      "tokens": 4810
+    },
+    {
+      "fixed_day": "2026-03-15",
+      "day": "2026-03-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "price order broken in 51 prefectures, first ['ΑΤΤΙΚΗΣ', 'ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', 'ΑΡΓΟΛΙΔΟΣ']"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ],
+      "tokens": 5115
+    },
+    {
+      "fixed_day": "2026-09-15",
+      "day": "2026-09-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "price order broken in 51 prefectures, first ['ΑΤΤΙΚΗΣ', 'ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', 'ΑΡΓΟΛΙΔΟΣ']"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ],
+      "tokens": 4731
+    }
+  ],
+  "failed_history": [],
+  "stopped": "the model API answered 429, daily limit: b'{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m1spnqhce4fsfkbex31vx995` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 195777, Requested 5126. Please try again in 6m30.096s. Need more to",
+  "summary": {
+    "sample_days": 20,
+    "sample_accepted": 9,
+    "cells_compared": 2448,
+    "cells_equal": 2244,
+    "cell_agreement": 0.9166666666666666,
+    "failed_days_tried": 0,
+    "failed_days_accepted": 0,
+    "tokens_max": 5604
+  }
+}

@@ -216,6 +216,10 @@ PROMPTS = {
 }
 
 
+class RateLimited(RuntimeError):
+    """The API refused for its daily token limit, or asked for a wait longer than a minute. Retrying is pointless."""
+
+
 def http_post(url: str, payload: dict, token: str, sleep=time.sleep) -> dict:
     # Groq's front end refuses Python's default User-Agent with error 1010, so the client names itself.
     req = urllib.request.Request(url, data=json.dumps(payload).encode(), method="POST", headers={
@@ -229,9 +233,13 @@ def http_post(url: str, payload: dict, token: str, sleep=time.sleep) -> dict:
         except urllib.error.HTTPError as e:
             answer = e.read()[:300]
             # The free tier limits tokens per minute. Wait as long as the API asks, then try again.
-            if e.code == 429 and attempt < RETRIES:
-                sleep(min(60.0, float((e.headers or {}).get("retry-after") or 20) + 1))
-                continue
+            if e.code == 429:
+                wait = float((e.headers or {}).get("retry-after") or 20)
+                if wait > 60 or b"per day" in answer or b"(TPD)" in answer:
+                    raise RateLimited(f"the model API answered 429, daily limit: {answer!r}") from None
+                if attempt < RETRIES:
+                    sleep(wait + 1)
+                    continue
             raise RuntimeError(f"the model API answered {e.code}: {answer!r}") from None
     try:
         return json.loads(body)

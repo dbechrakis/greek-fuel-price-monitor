@@ -20,12 +20,13 @@ import json
 import os
 import re
 import sys
+import time
 import unicodedata
 from decimal import Decimal
 from pathlib import Path
 
 from fuelmon import brief, prefectures
-from fuelmon.parse_bulletin import _ISSUE_DATE, FUELS, Bulletin, _is_national, _stated_day
+from fuelmon.parse_bulletin import _EMPTY, _ISSUE_DATE, FUELS, Bulletin, _is_national, _stated_day
 from fuelmon.validate import Report, validate
 
 PROMPT = """Below is the text of a Greek daily fuel price bulletin. It is a table with one row per prefecture
@@ -117,7 +118,9 @@ def to_bulletin(answer: dict, text: str, day: dt.date) -> tuple[Bulletin, list[s
         if not grounded(label, prices, lines):
             refused.append(f"not printed on its line: {label}")
             continue
-        values = {f: (Decimal(v.replace(",", ".")) if v is not None else None) for f, v in prices.items()}
+        # A cell printed as 0,000 is empty, as the parser reads it (entry 27).
+        values = {f: (Decimal(v.replace(",", ".")) if v is not None and v not in _EMPTY else None)
+                  for f, v in prices.items()}
         if _is_national(label):
             b.national = values
             continue
@@ -138,6 +141,8 @@ def extract(path: Path, day: dt.date, previous: Bulletin | None, token: str, pos
         answer = post(brief.ENDPOINT, {"model": brief.MODEL, "temperature": 0, "reasoning_effort": "low",
                                        "max_completion_tokens": MAX_OUTPUT_TOKENS,
                                        "messages": [{"role": "user", "content": PROMPT + text}]}, token)
+    except brief.RateLimited:
+        raise  # a daily limit says nothing about the bulletin, so it must not count as a refusal
     except RuntimeError as exc:  # an API error refuses this bulletin, it does not stop the caller
         return {"accepted": False, "bulletin": None, "reasons": [str(exc)[:300]]}
     try:
@@ -148,15 +153,17 @@ def extract(path: Path, day: dt.date, previous: Bulletin | None, token: str, pos
     report: Report = validate(b, previous)
     reasons = refused + report.errors
     return {"accepted": not reasons, "bulletin": b if not reasons else None, "reasons": reasons,
-            "warnings": report.warnings, "columns": parsed.get("fuels") if isinstance(parsed, dict) else None}
+            "warnings": report.warnings, "columns": parsed.get("fuels") if isinstance(parsed, dict) else None,
+            "tokens": (answer.get("usage") or {}).get("total_tokens")}
 
 
 # ---------- the measurement of entry 22 ----------
 
 def sample_days(round_: int = 1) -> list[dt.date]:
     """Fixed in advance, 20 days each. Round 1 (entry 22): the 15th of April and October, 2017 to 2026.
-    Round 2 (entry 24): the 15th of January and July, 2017 to 2026."""
-    months = {1: (4, 10), 2: (1, 7)}[round_]
+    Round 2 (entry 24): the 15th of January and July, 2017 to 2026.
+    Round 3 (entry 27): the 15th of March and September, 2017 to 2026."""
+    months = {1: (4, 10), 2: (1, 7), 3: (3, 9)}[round_]
     return [dt.date(y, m, 15) for y in range(2017, 2027) for m in months]
 
 
@@ -177,17 +184,37 @@ def _progress(out: dict, save) -> None:
         save(out)
 
 
-def evaluate(failed_days: list[dt.date], token: str, cache: Path, round_: int = 1, save=None) -> dict:
+def evaluate(failed_days: list[dt.date], token: str, cache: Path, round_: int = 1, save=None,
+             previous: dict | None = None, pace: float = 0.0, sleep=time.sleep) -> dict:
+    """Under entry 27: keeps the bulletins a previous partial run finished, waits `pace` seconds between model
+    calls, and stops, keeping what it has, when the API's daily limit is reached."""
+    out: dict = {"sample": [], "failed_history": [], "stopped": None}
+    for part in ("sample", "failed_history"):  # a bulletin refused only by an API error is tried again
+        out[part] = [x for x in (previous or {}).get(part, []) if not any("429" in r for r in x["reasons"])]
+    try:
+        _evaluate(out, failed_days, token, cache, round_, save, pace, sleep)
+    except brief.RateLimited as exc:
+        out["stopped"] = str(exc)[:300]
+    out["summary"] = summarise(out)
+    return out
+
+
+def _evaluate(out: dict, failed_days: list[dt.date], token: str, cache: Path, round_: int, save, pace: float,
+              sleep) -> None:
     from fuelmon import download
     from fuelmon.parse_bulletin import ParseError, parse
 
     available = download.bulletins_by_day()
-    out: dict = {"sample": [], "failed_history": []}
+    done = {x["day"] for x in out["sample"]} | {x["day"] for x in out["failed_history"]}
+    calls = 0
     for day in sample_days(round_):
         # The nearest published day on or after the fixed date, so a day with no bulletin does not shrink the sample.
         d = min((x for x in available if x >= day), default=None)
-        if d is None:
+        if d is None or str(d) in done:
             continue
+        if calls and pace:
+            sleep(pace)
+        calls += 1
         path = download.cached(available[d], cache)
         rec: dict = {"fixed_day": str(day), "day": str(d)}
         try:
@@ -197,21 +224,28 @@ def evaluate(failed_days: list[dt.date], token: str, cache: Path, round_: int = 
             pb, rec["parser_ok"] = None, False
             rec["parser_error"] = str(exc)
         r = extract(path, d, None, token)
-        rec.update({"accepted": r["accepted"], "reasons": r["reasons"][:5], "columns": r.get("columns")})
+        rec.update({"accepted": r["accepted"], "reasons": r["reasons"][:5], "columns": r.get("columns"),
+                    "tokens": r.get("tokens")})
         if r["accepted"] and pb is not None:
             rec["cells"], rec["equal"] = compare(pb, r["bulletin"])
         out["sample"].append(rec)
         _progress(out, save)
     for d in failed_days:
-        if d not in available:
+        if d not in available or str(d) in done:
             continue
+        if calls and pace:
+            sleep(pace)
+        calls += 1
         r = extract(download.cached(available[d], cache), d, None, token)
         out["failed_history"].append({"day": str(d), "accepted": r["accepted"], "reasons": r["reasons"][:5],
-                                      "columns": r.get("columns")})
+                                      "columns": r.get("columns"), "tokens": r.get("tokens")})
         _progress(out, save)
+
+
+def summarise(out: dict) -> dict:
     s = out["sample"]
     cells = sum(x.get("cells", 0) for x in s)
-    out["summary"] = {
+    return {
         "sample_days": len(s),
         "sample_accepted": sum(x["accepted"] for x in s),
         "cells_compared": cells,
@@ -219,8 +253,8 @@ def evaluate(failed_days: list[dt.date], token: str, cache: Path, round_: int = 
         "cell_agreement": (sum(x.get("equal", 0) for x in s) / cells) if cells else None,
         "failed_days_tried": len(out["failed_history"]),
         "failed_days_accepted": sum(x["accepted"] for x in out["failed_history"]),
+        "tokens_max": max((x["tokens"] for x in s + out["failed_history"] if x.get("tokens")), default=None),
     }
-    return out
 
 
 def failed_days(client) -> list[dt.date]:
@@ -240,22 +274,31 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("command", choices=["evaluate"])
     ap.add_argument("--out", type=Path, default=Path("results/fallback_eval.json"))
     ap.add_argument("--cache", type=Path, default=Path("bulletin-cache"))
-    ap.add_argument("--round", type=int, choices=[1, 2], default=2)
+    ap.add_argument("--round", type=int, choices=[1, 2, 3], default=3)
+    ap.add_argument("--resume", type=Path, default=None, help="a partial file of the same rule to continue")
+    ap.add_argument("--pace", type=float, default=65.0, help="seconds between model calls, for the per minute limit")
     args = ap.parse_args(argv)
     from fuelmon.databricks import Client
 
     days = failed_days(Client.from_env())
     head = {"generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
             "code_commit": os.environ.get("GITHUB_SHA", "local"), "model": brief.MODEL,
-            "rule": {1: "VALIDATION.md entry 22", 2: "VALIDATION.md entry 24"}[args.round]}
+            "rule": {1: "VALIDATION.md entry 22", 2: "VALIDATION.md entry 24", 3: "VALIDATION.md entry 27"}[args.round]}
+    previous = None
+    if args.resume and args.resume.exists():
+        previous = json.loads(args.resume.read_text(encoding="utf-8"))
+        if previous.get("rule") != head["rule"]:
+            previous = None
+        else:
+            print(f"resuming from {args.resume}, generated {previous.get('generated_at')}", flush=True)
     args.out.parent.mkdir(parents=True, exist_ok=True)
 
     def save(part: dict, complete: bool = False) -> None:
         args.out.write_text(json.dumps({**head, "complete": complete, **part}, indent=2, ensure_ascii=False) + "\n",
                             encoding="utf-8")
 
-    result = {**head, **evaluate(days, os.environ["GROQ_API_KEY"], args.cache, args.round, save)}
-    save({k: v for k, v in result.items() if k not in head}, complete=True)
+    result = {**head, **evaluate(days, os.environ["GROQ_API_KEY"], args.cache, args.round, save, previous, args.pace)}
+    save({k: v for k, v in result.items() if k not in head}, complete=result["stopped"] is None)
     print(json.dumps(result["summary"], indent=2))
     return 0
 
