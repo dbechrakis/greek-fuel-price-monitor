@@ -360,3 +360,21 @@ Written after entry 23 was seen and before any run under this rule. Entry 23 sta
 This corrects entry 25, which said whether the rate limit was per minute or per day is not known. The saved reasons in `results/fallback_eval_2.json` name it. Every one of the 18 refusals, 15 in the sample and 3 in the failed history, says the limit was on tokens per day, with a limit of 200000 for this model on the free tier. By the third bulletin of the sample, 199434 of those tokens were already used that day. Which earlier calls used them is not recorded.
 
 What this changes. A measurement shares the day's 200000 tokens with the weekly brief and any other run that day, so it has to start on a day with the limit unused. How many tokens one bulletin needs in full was not measured. The daily load is affected too: on a day the limit is used up, the fallback is refused and the day fails as it would without it. Entry 25's other findings stand.
+
+## 27. LLM fallback, third rule, fixed before its run (2026-12-12)
+
+Written after entries 25 and 26 were seen and before any run under this rule. Those entries stand as they are.
+
+**What changes.**
+- A cell printed as `0,000` is read as an empty cell, as the parser reads it. It must still be printed on its row's line.
+- A refusal for the daily token limit no longer counts as a refused bulletin. The run stops, keeps what it has, and a later run continues from that file. A bulletin refused only by the API is tried again.
+- The run waits 65 seconds between model calls, for the per minute limit.
+- The tokens each call used are saved.
+
+**What does not change.** Every price must be printed on its row's line, the bulletin must pass the same validation with the date read by the parser's code, and declared columns are read as in entry 24. The model, the daily-only use and the `ok_llm` status are as in entry 22.
+
+**Measurement.** Runs that write nothing to the tables, continued across days if the daily limit stops one, saved as `results/fallback_eval_3.json`:
+- **New sample, fixed now:** the bulletin of the 15th of March and September of each year from 2017 to 2026, or the next published day, 20 bulletins, none shared with the earlier samples.
+- **Failed history:** the same query as entry 22, after the sample.
+
+**Reading it.** The fallback is worth keeping on if it is accepted on at least 15 of the 20 and no accepted cell differs from the parser. The result is read only when all 20 have an answer from the model. If not, it stays wired in, since it can write nothing unchecked, and the result is reported as a failure.
