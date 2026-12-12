@@ -324,3 +324,33 @@ An accepted bulletin is written with the status `ok_llm` in `bulletin_runs`, wit
 **The other 15 failed days.** Each has no price date and none of the core fuel columns in its text, the same as the parser found. They are refused as they should be, and the fallback cannot rescue them.
 
 **What closes the rest.** A change to how columns are declared, written as a new rule before a new run on a new fixed sample. This entry is not changed by it.
+
+## 24. LLM fallback, second rule, fixed before its run (2026-12-11)
+
+Written after entry 23 was seen and before any run under this rule. Entry 23 stands as it is.
+
+**What changes.** Only how the answer's columns are read. Each declared column name is mapped to a fuel key: an exact key, or a name that clearly marks one fuel (heating, 100, 95, super, autogas or LPG, diesel, in that order, ignoring case and accents). An unknown or doubled column refuses the whole answer, where before it was dropped silently and shifted every price after it. The prompt now names the six keys the answer must use. The declared columns are saved in the results.
+
+**What does not change.** Every price must still be printed on its row's line, and the bulletin must still pass the same validation, with the date read by the parser's code. The model, the daily-only use and the `ok_llm` status are as in entry 22.
+
+**Measurement.** One run, writing nothing to the tables, saved as `results/fallback_eval_2.json`:
+- **New sample, fixed now:** the bulletin of the 15th of January and July of each year from 2017 to 2026, or the next published day, 20 bulletins, none shared with entry 22's sample. For each, whether it is accepted, and on accepted ones the share of cells equal to the parser's.
+- **Failed history:** the same query as entry 22, every day that never loaded.
+
+**Reading it.** The fallback is worth keeping on if it is accepted on at least 15 of the 20 and no accepted cell differs from the parser. If not, it stays wired in, since it can write nothing unchecked, and the result is reported as a failure.
+
+## 25. LLM fallback under entry 24: no valid result (2026-12-12)
+
+**Failed, and the measurement itself did not complete.** Entry 24's pass mark cannot be read from this run.
+
+**Two runs.** The first, at commit `d0f945b`, printed nothing and was cancelled at the 90 minute job limit with no file, so where it stalled is not known. The harness was then changed to print and save after each bulletin, with no change to the rule. The second, at commit `91c3d8b`, stopped at its 100 minute step limit. Its partial file is `results/fallback_eval_2.json`.
+
+**What the second run shows.**
+- **Sample.** On 15 of the 20 bulletins the model API refused the request with a rate limit (status 429) after its retries, so the model never answered. The answer was cut at 300 characters, so whether the limit was per minute or per day is not known. Each refusal took about 4 minutes of retries, which is why the run ran out of time.
+- **Answered.** 5 bulletins got an answer, and none was accepted.
+  - 2017-03-14 and 2017-07-16 were refused because cells printed as `0,000` were read as a price of zero. The parser reads `0,000` as an empty cell, so this is a fault in the fallback's code, not in the model.
+  - 2023-07-18 and 2026-07-15 were refused because the price order broke in 51 and 49 prefectures. The model declared a super column that these bulletins do not have, so every price after it shifted. The validation caught it, as entry 22 said it would.
+  - 2020-07-15 was refused because its rows had fewer prices than the columns declared.
+- **Failed history.** 15 of the 21 days were reached before the limit. None was accepted. 12 have no price date, as in entry 23, and 3 hit the rate limit.
+
+**What this means.** No wrong price reached the tables or the accepted set, because nothing was accepted. Whether the fallback works under entry 24 is not known. Two things are known to block it: the free tier's limit makes a 41 bulletin run longer than the job allows, and `0,000` cells are refused. The second was found in this run, so fixing it needs a new rule and a new sample. The fallback stays wired into the daily load, where it can write nothing unchecked.

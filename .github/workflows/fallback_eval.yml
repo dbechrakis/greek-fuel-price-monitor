@@ -11,7 +11,7 @@ permissions:
 jobs:
   evaluate:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,16 +20,18 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt -r requirements-model.txt
       - name: Evaluate
+        # Stops before the job limit, so the results saved so far are still uploaded.
+        timeout-minutes: 100
         env:
           PYTHONPATH: src
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
           DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
-        run: python -m fuelmon.fallback evaluate --out results/fallback_eval.json
+        run: python -m fuelmon.fallback evaluate --round 2 --out results/fallback_eval_2.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: fallback-eval
-          path: results/fallback_eval.json
+          path: results/fallback_eval_2.json
           if-no-files-found: ignore
