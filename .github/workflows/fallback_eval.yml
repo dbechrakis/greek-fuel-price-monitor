@@ -1,6 +1,6 @@
 name: fallback-eval
 
-# The measurement of VALIDATION.md entry 22: the LLM fallback on 20 bulletins fixed in advance, compared cell by
+# The measurement of VALIDATION.md entry 27 (first written for entry 22): the LLM fallback on 20 bulletins fixed in advance, compared cell by
 # cell with the parser, and on every day whose bulletin never loaded. Nothing is written to the tables. Run by hand.
 on:
   workflow_dispatch:
@@ -28,10 +28,10 @@ jobs:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
           DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
-        run: python -m fuelmon.fallback evaluate --round 2 --out results/fallback_eval_2.json
+        run: python -m fuelmon.fallback evaluate --round 3 --resume results/fallback_eval_3.json --out results/fallback_eval_3.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: fallback-eval
-          path: results/fallback_eval_2.json
+          path: results/fallback_eval_3.json
           if-no-files-found: ignore
