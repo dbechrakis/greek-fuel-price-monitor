@@ -354,3 +354,9 @@ Written after entry 23 was seen and before any run under this rule. Entry 23 sta
 - **Failed history.** 15 of the 21 days were reached before the limit. None was accepted. 12 have no price date, as in entry 23, and 3 hit the rate limit.
 
 **What this means.** No wrong price reached the tables or the accepted set, because nothing was accepted. Whether the fallback works under entry 24 is not known. Two things are known to block it: the free tier's limit makes a 41 bulletin run longer than the job allows, and `0,000` cells are refused. The second was found in this run, so fixing it needs a new rule and a new sample. The fallback stays wired into the daily load, where it can write nothing unchecked.
+
+## 26. Correction to entry 25: the limit was per day (2026-12-12)
+
+This corrects entry 25, which said whether the rate limit was per minute or per day is not known. The saved reasons in `results/fallback_eval_2.json` name it. Every one of the 18 refusals, 15 in the sample and 3 in the failed history, says the limit was on tokens per day, with a limit of 200000 for this model on the free tier. By the third bulletin of the sample, 199434 of those tokens were already used that day. Which earlier calls used them is not recorded.
+
+What this changes. A measurement shares the day's 200000 tokens with the weekly brief and any other run that day, so it has to start on a day with the limit unused. How many tokens one bulletin needs in full was not measured. The daily load is affected too: on a day the limit is used up, the fallback is refused and the day fails as it would without it. Entry 25's other findings stand.
