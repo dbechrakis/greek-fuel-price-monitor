@@ -338,3 +338,19 @@ Written after entry 23 was seen and before any run under this rule. Entry 23 sta
 - **Failed history:** the same query as entry 22, every day that never loaded.
 
 **Reading it.** The fallback is worth keeping on if it is accepted on at least 15 of the 20 and no accepted cell differs from the parser. If not, it stays wired in, since it can write nothing unchecked, and the result is reported as a failure.
+
+## 25. LLM fallback under entry 24: no valid result (2026-12-12)
+
+**Failed, and the measurement itself did not complete.** Entry 24's pass mark cannot be read from this run.
+
+**Two runs.** The first, at commit `d0f945b`, printed nothing and was cancelled at the 90 minute job limit with no file, so where it stalled is not known. The harness was then changed to print and save after each bulletin, with no change to the rule. The second, at commit `91c3d8b`, stopped at its 100 minute step limit. Its partial file is `results/fallback_eval_2.json`.
+
+**What the second run shows.**
+- **Sample.** On 15 of the 20 bulletins the model API refused the request with a rate limit (status 429) after its retries, so the model never answered. The answer was cut at 300 characters, so whether the limit was per minute or per day is not known. Each refusal took about 4 minutes of retries, which is why the run ran out of time.
+- **Answered.** 5 bulletins got an answer, and none was accepted.
+  - 2017-03-14 and 2017-07-16 were refused because cells printed as `0,000` were read as a price of zero. The parser reads `0,000` as an empty cell, so this is a fault in the fallback's code, not in the model.
+  - 2023-07-18 and 2026-07-15 were refused because the price order broke in 51 and 49 prefectures. The model declared a super column that these bulletins do not have, so every price after it shifted. The validation caught it, as entry 22 said it would.
+  - 2020-07-15 was refused because its rows had fewer prices than the columns declared.
+- **Failed history.** 15 of the 21 days were reached before the limit. None was accepted. 12 have no price date, as in entry 23, and 3 hit the rate limit.
+
+**What this means.** No wrong price reached the tables or the accepted set, because nothing was accepted. Whether the fallback works under entry 24 is not known. Two things are known to block it: the free tier's limit makes a 41 bulletin run longer than the job allows, and `0,000` cells are refused. The second was found in this run, so fixing it needs a new rule and a new sample. The fallback stays wired into the daily load, where it can write nothing unchecked.
