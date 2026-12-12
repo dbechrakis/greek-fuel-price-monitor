@@ -152,3 +152,21 @@ def test_a_gap_in_the_requested_days_reloads_the_stored_reference(tmp_path):
     out = ingest.process([D_2025, later], available, store, tmp_path, stop_on_failure=False, fetcher=no_fetch)
     assert store.asked == [D_2025, later]
     assert "2026-12-09" in out.failed and "moved" in out.failed["2026-12-09"][0]
+
+
+def test_a_market_source_that_times_out_does_not_stop_the_load(monkeypatch):
+    class SeriesStore:
+        def __init__(self):
+            self.written = []
+
+        def write_series(self, table, unit, name, series):
+            self.written.append(table)
+
+    def timeout():
+        raise TimeoutError("The read operation timed out")
+    monkeypatch.setattr(market, "brent", timeout)
+    monkeypatch.setattr(market, "eurusd", lambda: [(D_2026, Decimal("1.05"))])
+    store = SeriesStore()
+    line = ingest.load_market(store)
+    assert store.written == ["eurusd_daily"]
+    assert "Brent not loaded" in line and "TimeoutError" in line and "EUR/USD 1 days to 2026-12-09" in line

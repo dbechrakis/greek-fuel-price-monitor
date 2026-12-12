@@ -145,10 +145,18 @@ def process(days: list[dt.date], available: dict[dt.date, listing.Bulletin], sto
 
 
 def load_market(store: Store) -> str:
-    brent, eurusd = market.brent(), market.eurusd()
-    store.write_series("brent_daily", "usd_per_barrel", "brent", brent)
-    store.write_series("eurusd_daily", "usd_per_eur", "eurusd", eurusd)
-    return f"Brent {len(brent)} days to {brent[-1][0]}, EUR/USD {len(eurusd)} days to {eurusd[-1][0]}"
+    """Brent and EUR/USD. A source that cannot be read is reported and skipped, so the bulletins still load."""
+    parts = []
+    for name, table, unit, read in (("Brent", "brent_daily", "usd_per_barrel", market.brent),
+                                    ("EUR/USD", "eurusd_daily", "usd_per_eur", market.eurusd)):
+        try:
+            series = read()
+        except (OSError, ValueError) as exc:  # a timeout is an OSError
+            parts.append(f"**{name} not loaded:** {type(exc).__name__}: {exc}"[:200])
+            continue
+        store.write_series(table, unit, "brent" if name == "Brent" else "eurusd", series)
+        parts.append(f"{name} {len(series)} days to {series[-1][0]}")
+    return ", ".join(parts)
 
 
 def load_refinery(store: Store, source: str) -> str:
