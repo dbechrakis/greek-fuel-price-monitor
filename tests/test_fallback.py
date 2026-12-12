@@ -107,3 +107,34 @@ def test_a_row_with_the_wrong_number_of_cells_is_refused():
         a["rows"][0] = a["rows"][0][:3]
     r = fb.extract(PDF, DAY, None, "t", model(short))
     assert not r["accepted"] and any("wrong number of cells" in x for x in r["reasons"])
+
+
+def test_column_names_map_to_fuel_keys_or_refuse():
+    assert [fb.column_key(x) for x in ["u95", "Unleaded 100", "diesel_heating", "Diesel Θέρμανσης", "LPG",
+                                       "Diesel Κίνησης", "super"]] == \
+        ["u95", "u100", "heating", "heating", "autogas", "diesel", "super"]
+    assert fb.column_key("kerosene") is None
+
+
+def test_named_columns_are_accepted():
+    def rename(a):
+        a["fuels"] = ["unleaded_95", "unleaded_100", "diesel", "lpg"]
+    r = fb.extract(PDF, DAY, None, "t", model(rename))
+    assert r["accepted"], r["reasons"]
+    assert r["columns"] == ["unleaded_95", "unleaded_100", "diesel", "lpg"]
+
+
+def test_an_unknown_or_doubled_column_refuses_the_whole_answer():
+    def unknown(a):
+        a["fuels"] = ["u95", "u100", "kerosene", "autogas"]
+    r = fb.extract(PDF, DAY, None, "t", model(unknown))
+    assert not r["accepted"] and r["reasons"][0] == "unknown fuel column: kerosene"
+
+    def doubled(a):
+        a["fuels"] = ["u95", "u95", "diesel", "autogas"]
+    assert not fb.extract(PDF, DAY, None, "t", model(doubled))["accepted"]
+
+
+def test_the_second_sample_is_fixed_and_new():
+    s = fb.sample_days(2)
+    assert len(s) == 20 and s[0] == dt.date(2017, 1, 15) and not set(s) & set(fb.sample_days(1))

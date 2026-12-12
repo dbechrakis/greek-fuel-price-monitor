@@ -1,0 +1,498 @@
+{
+  "generated_at": "2026-12-11T17:36:51+00:00",
+  "code_commit": "91c3d8b033233e6078c869a51695fb6ea40c964c",
+  "model": "openai/gpt-oss-120b",
+  "rule": "VALIDATION.md entry 24",
+  "complete": false,
+  "sample": [
+    {
+      "fixed_day": "2017-01-15",
+      "day": "2017-03-14",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "ΓΡΕΒΕΝΩΝ super 0.000 outside 0.90 to 3.80",
+        "ΔΩΔΕΚΑΝΗΣΟΥ super 0.000 outside 0.90 to 3.80",
+        "ΔΩΔΕΚΑΝΗΣΟΥ heating 0.000 outside 0.50 to 2.50",
+        "ΕΒΡΟΥ super 0.000 outside 0.90 to 3.80",
+        "ΖΑΚΥΝΘΟΥ super 0.000 outside 0.90 to 3.80"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ]
+    },
+    {
+      "fixed_day": "2017-07-15",
+      "day": "2017-07-16",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "diesel reported for only 41 prefectures",
+        "ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ super 0.000 outside 0.90 to 3.80",
+        "ΑΡΓΟΛΙΔΟΣ super 0.000 outside 0.90 to 3.80",
+        "ΓΡΕΒΕΝΩΝ super 0.000 outside 0.90 to 3.80",
+        "ΔΩΔΕΚΑΝΗΣΟΥ super 0.000 outside 0.90 to 3.80"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ]
+    },
+    {
+      "fixed_day": "2018-01-15",
+      "day": "2018-01-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "the model API answered 429: b'{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m1spnqhce4fsfkbex31vx995` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199434, Requested 2656. Please try again in 15m2.879999999s. Need more tokens? U"
+      ],
+      "columns": null
+    },
+    {
+      "fixed_day": "2018-07-15",
+      "day": "2018-07-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "the model API answered 429: b'{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m1spnqhce4fsfkbex31vx995` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198863, Requested 3278. Please try again in 15m24.911999999s. Need more tokens? "
+      ],
+      "columns": null
+    },
+    {
+      "fixed_day": "2019-01-15",
+      "day": "2019-01-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "the model API answered 429: b'{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m1spnqhce4fsfkbex31vx995` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198295, Requested 3215. Please try again in 10m52.32s. Need more tokens? Upgrade"
+      ],
+      "columns": null
+    },
+    {
+      "fixed_day": "2019-07-15",
+      "day": "2019-07-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "the model API answered 429: b'{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m1spnqhce4fsfkbex31vx995` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197725, Requested 3257. Please try again in 7m4.224s. Need more tokens? Upgrade "
+      ],
+      "columns": null
+    },
+    {
+      "fixed_day": "2020-01-15",
+      "day": "2020-01-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "the model API answered 429: b'{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m1spnqhce4fsfkbex31vx995` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197155, Requested 3323. Please try again in 3m26.496s. Need more tokens? Upgrade"
+      ],
+      "columns": null
+    },
+    {
+      "fixed_day": "2020-07-15",
+      "day": "2020-07-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΤΤΙΚΗΣ', '1,404', '1,627', '1,697', '1,132', '0,679']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', '1,455', '1,683', None, '1,173', '0,767']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΓΟΛΙΔΟΣ', '1,419', '1,639', '1,588', '1,141', '0,731']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΚΑΔΙΑΣ', '1,440', '1,661', None, '1,167', '0,749']",
+        "row with the wrong number of cells: ['ΝΟΜΟΣ ΑΡΤΗΣ', '1,416', '1,626', None, '1,148', '0,751']"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ]
+    },
+    {
+      "fixed_day": "2021-01-15",
+      "day": "2021-01-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "the model API answered 429: b'{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m1spnqhce4fsfkbex31vx995` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199426, Requested 3146. Please try again in 18m31.104s. Need more tokens? Upgrad"
+      ],
+      "columns": null
+    },
+    {
+      "fixed_day": "2021-07-15",
+      "day": "2021-07-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "the model API answered 429: b'{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m1spnqhce4fsfkbex31vx995` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198856, Requested 2913. Please try again in 12m44.208s. Need more tokens? Upgrad"
+      ],
+      "columns": null
+    },
+    {
+      "fixed_day": "2022-01-15",
+      "day": "2022-01-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "the model API answered 429: b'{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m1spnqhce4fsfkbex31vx995` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198285, Requested 3135. Please try again in 10m13.44s. Need more tokens? Upgrade"
+      ],
+      "columns": null
+    },
+    {
+      "fixed_day": "2022-07-15",
+      "day": "2022-07-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "the model API answered 429: b'{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m1spnqhce4fsfkbex31vx995` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197713, Requested 2582. Please try again in 2m7.44s. Need more tokens? Upgrade t"
+      ],
+      "columns": null
+    },
+    {
+      "fixed_day": "2023-01-15",
+      "day": "2023-01-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "the model API answered 429: b'{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m1spnqhce4fsfkbex31vx995` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197142, Requested 3046. Please try again in 1m21.216s. Need more tokens? Upgrade"
+      ],
+      "columns": null
+    },
+    {
+      "fixed_day": "2023-07-15",
+      "day": "2023-07-18",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "price order broken in 51 prefectures, first ['ΑΤΤΙΚΗΣ', 'ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', 'ΑΡΓΟΛΙΔΟΣ']"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ]
+    },
+    {
+      "fixed_day": "2024-01-15",
+      "day": "2024-01-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "the model API answered 429: b'{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m1spnqhce4fsfkbex31vx995` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199431, Requested 2992. Please try again in 17m26.736s. Need more tokens? Upgrad"
+      ],
+      "columns": null
+    },
+    {
+      "fixed_day": "2024-07-15",
+      "day": "2024-07-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "the model API answered 429: b'{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m1spnqhce4fsfkbex31vx995` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198860, Requested 2850. Please try again in 12m18.72s. Need more tokens? Upgrade"
+      ],
+      "columns": null
+    },
+    {
+      "fixed_day": "2025-01-15",
+      "day": "2025-01-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "the model API answered 429: b'{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m1spnqhce4fsfkbex31vx995` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198289, Requested 3053. Please try again in 9m39.744s. Need more tokens? Upgrade"
+      ],
+      "columns": null
+    },
+    {
+      "fixed_day": "2025-07-15",
+      "day": "2025-07-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "the model API answered 429: b'{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m1spnqhce4fsfkbex31vx995` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197718, Requested 2801. Please try again in 3m44.208s. Need more tokens? Upgrade"
+      ],
+      "columns": null
+    },
+    {
+      "fixed_day": "2026-01-15",
+      "day": "2026-01-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "the model API answered 429: b'{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m1spnqhce4fsfkbex31vx995` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197148, Requested 3116. Please try again in 1m54.048s. Need more tokens? Upgrade"
+      ],
+      "columns": null
+    },
+    {
+      "fixed_day": "2026-07-15",
+      "day": "2026-07-15",
+      "parser_ok": true,
+      "accepted": false,
+      "reasons": [
+        "price order broken in 49 prefectures, first ['ΑΤΤΙΚΗΣ', 'ΑΙΤΩΛΙΑΣ ΚΑΙ ΑΚΑΡΝΑΝΙΑΣ', 'ΑΡΓΟΛΙΔΟΣ']"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ]
+    }
+  ],
+  "failed_history": [
+    {
+      "day": "2020-02-02",
+      "accepted": false,
+      "reasons": [
+        "the model API answered 429: b'{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m1spnqhce4fsfkbex31vx995` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199432, Requested 5086. Please try again in 32m31.775999999s. Need more tokens? "
+      ],
+      "columns": null
+    },
+    {
+      "day": "2020-07-29",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ]
+    },
+    {
+      "day": "2020-07-30",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ]
+    },
+    {
+      "day": "2020-07-31",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ]
+    },
+    {
+      "day": "2020-08-01",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ]
+    },
+    {
+      "day": "2020-08-02",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ]
+    },
+    {
+      "day": "2020-08-03",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ]
+    },
+    {
+      "day": "2020-08-04",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ]
+    },
+    {
+      "day": "2020-08-05",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ]
+    },
+    {
+      "day": "2020-08-06",
+      "accepted": false,
+      "reasons": [
+        "the model API answered 429: b'{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m1spnqhce4fsfkbex31vx995` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199421, Requested 643. Please try again in 27.648s. Need more tokens? Upgrade to"
+      ],
+      "columns": null
+    },
+    {
+      "day": "2020-08-07",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ]
+    },
+    {
+      "day": "2020-08-08",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ]
+    },
+    {
+      "day": "2020-08-09",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ]
+    },
+    {
+      "day": "2020-08-10",
+      "accepted": false,
+      "reasons": [
+        "no price date found in the bulletin text",
+        "51 prefectures missing",
+        "u95 reported for only 0 prefectures",
+        "diesel reported for only 0 prefectures"
+      ],
+      "columns": [
+        "u95",
+        "u100",
+        "super",
+        "diesel",
+        "autogas",
+        "heating"
+      ]
+    },
+    {
+      "day": "2021-08-20",
+      "accepted": false,
+      "reasons": [
+        "the model API answered 429: b'{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m1spnqhce4fsfkbex31vx995` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199326, Requested 2743. Please try again in 14m53.808s. Need more tokens? Upgrad"
+      ],
+      "columns": null
+    }
+  ]
+}
