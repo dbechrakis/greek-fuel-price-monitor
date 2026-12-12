@@ -345,3 +345,9 @@ No product code. A one page data inventory ([PHASE0_DATA_INVENTORY.md](PHASE0_DA
 3. **How often is it used?** It is counted as the `ok_llm` status in `bulletin_runs`. [TBD] until it has run for a while.
 4. **Why not replace the parser with the model?** The parser is deterministic, free and checked to 98.23% agreement. The model is the fallback, not the source.
 5. **How did you measure it?** On 20 bulletins fixed in advance across every layout era, cell by cell against the parser, and on every day that never loaded.
+
+### What happened when it was measured
+
+Three rules, each written before its run, and three failures, all in VALIDATION entries 23 to 28. The first two runs were spoiled by the code and by the free tier's daily token limit. The third got an answer for all 20 bulletins: 9 were accepted, and 2 of those had the autogas and heating columns swapped for every prefecture. Each price was printed on its own row, so the grounding check passed, and the ratio checks did not catch it. The fallback was turned off in the daily load.
+
+**What I would say about it.** Grounding each number in the source stops invented numbers but not numbers put in the wrong column. A column swap needs its own check, for example comparing each column's median with the day before. The value of fixing the rule first is that the failure could not be explained away after the fact.
