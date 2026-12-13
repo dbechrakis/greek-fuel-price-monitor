@@ -47,9 +47,16 @@ def test_failures_are_reported_and_do_not_stop_the_run():
     results = reachability.run(fake_fetcher({reachability.REFINERY_SITE, reachability.FRED_BRENT}))
     by_name = {r.name: r for r in results}
     assert not by_name["Refinery prices website"].ok and not by_name["Refinery prices website"].required
-    assert not by_name["FRED Brent"].ok and by_name["FRED Brent"].required
+    assert not by_name["FRED Brent"].ok and not by_name["FRED Brent"].required
+    assert by_name["Brent from either source"].ok and by_name["Brent from either source"].required
     assert by_name["ECB EUR/USD"].ok
-    assert "FRED Brent | yes | NO" in reachability.to_markdown(results)
+    assert "FRED Brent | no | NO" in reachability.to_markdown(results)
+
+
+def test_brent_is_required_from_one_of_its_sources():
+    results = reachability.run(fake_fetcher({reachability.FRED_BRENT, reachability.BRENT_MIRROR}))
+    both = next(r for r in results if r.name == "Brent from either source")
+    assert both.required and not both.ok
 
 
 def test_listing_check_rejects_short_page():
