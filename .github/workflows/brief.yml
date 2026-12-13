@@ -20,8 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -47,7 +47,7 @@ jobs:
           gh release view brief >/dev/null 2>&1 || gh release create brief --title "Weekly brief" \
             --notes "Every weekly brief, published or not, with its number checks. Read by the monitoring page." --latest=false
           gh release upload brief briefs.json --clobber
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: brief
           path: brief.json
