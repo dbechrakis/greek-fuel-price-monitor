@@ -110,8 +110,12 @@ def run(fetcher: Fetch = fetch) -> list[Result]:
     probe("fuelprices.gr national listing", listing.NATIONAL_LISTING, check_listing)
     probe("Refinery prices API", REFINERY_API, check_refinery)
     probe("Refinery prices website", REFINERY_SITE, check_any, required=False)
-    probe("FRED Brent", FRED_BRENT, check_csv(1000))
+    # Brent is required from one of its two sources, not from FRED in particular.
+    probe("FRED Brent", FRED_BRENT, check_csv(1000), required=False)
     probe("Brent mirror on GitHub", BRENT_MIRROR, check_csv(1000), required=False)
+    brent = [r for r in results if r.url in (FRED_BRENT, BRENT_MIRROR)]
+    results.append(Result("Brent from either source", FRED_BRENT, True, any(r.ok for r in brent),
+                          ", ".join(f"{r.name}: {'ok' if r.ok else 'failed'}" for r in brent), 0.0))
     probe("ECB EUR/USD", ECB_EURUSD, check_csv(2))
     probe("iMEdD national CSV", IMEDD_NATIONAL, check_csv(1000), required=False)
     return results
