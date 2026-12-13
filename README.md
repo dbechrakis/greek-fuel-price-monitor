@@ -26,7 +26,7 @@ All phases are done and running. Phase 0, the feasibility spike, is in [docs/PHA
 
 - Daily bulletins of the Fuel Price Observatory, Ministry of Development ([fuelprices.gr](https://www.fuelprices.gr)).
 - Ex refinery prices published by the Ministry ([oil.mindev.gov.gr](https://oil.mindev.gov.gr)), read each day from its backend. The history from 2018-12-15 comes from the data file of [akosiaris/greek-oil-refinery-prices](https://github.com/akosiaris/greek-oil-refinery-prices), which has collected the same backend since 2018. Only its data was used, none of its code.
-- Brent: FRED series DCOILBRENTEU. EUR/USD: ECB reference rates.
+- Brent: FRED series DCOILBRENTEU, tried three times, then the same EIA series mirrored on GitHub (datasets/oil-prices). EUR/USD: ECB reference rates.
 - [iMEdD Lab](https://lab.imedd.org) open datasets (CC BY-NC 4.0), used only to check the parser.
 - [mavroprovato/fuelpricesgr](https://github.com/mavroprovato/fuelpricesgr) (MIT) was read as a reference for the bulletin layouts. No code was copied.
 
