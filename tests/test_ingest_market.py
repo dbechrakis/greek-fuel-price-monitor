@@ -154,6 +154,54 @@ def test_a_gap_in_the_requested_days_reloads_the_stored_reference(tmp_path):
     assert "2026-12-09" in out.failed and "moved" in out.failed["2026-12-09"][0]
 
 
+MIRROR = b"Date,Price\n2016-12-30,56.82\n2017-01-03,55.05\n"
+
+
+def test_brent_retries_fred_then_reads_the_mirror():
+    calls, slept = [], []
+
+    def fetcher(url):
+        calls.append(url)
+        if url == market.FRED_BRENT:
+            raise TimeoutError("The read operation timed out")
+        return MIRROR
+    series, source = market.brent(fetcher, sleep=slept.append)
+    assert series == [(dt.date(2017, 1, 3), Decimal("55.05"))]
+    assert calls == [market.FRED_BRENT] * 3 + [market.BRENT_MIRROR] and slept == [15.0, 15.0]
+    assert source.startswith("the GitHub mirror, as FRED failed 3 times, last TimeoutError")
+
+
+def test_brent_uses_fred_when_it_answers_on_a_retry():
+    answers = iter([TimeoutError("slow"), FRED])
+
+    def fetcher(url):
+        a = next(answers)
+        if isinstance(a, Exception):
+            raise a
+        return a
+    series, source = market.brent(fetcher, sleep=lambda s: None)
+    assert source == "FRED" and series == [(dt.date(2017, 1, 3), Decimal("55.05"))]
+
+
+def test_brent_fails_with_both_reasons_when_the_mirror_fails_too():
+    def fetcher(url):
+        if url == market.FRED_BRENT:
+            raise TimeoutError("slow")
+        return b"DATE,VALUE\n"
+    with pytest.raises(market.MarketDataError, match="FRED failed 3 times.*mirror failed"):
+        market.brent(fetcher, sleep=lambda s: None)
+
+
+def test_the_summary_names_the_mirror(monkeypatch):
+    class SeriesStore:
+        def write_series(self, table, unit, name, series):
+            pass
+    monkeypatch.setattr(market, "brent", lambda: ([(D_2026, Decimal("70"))], "the GitHub mirror, as FRED failed"))
+    monkeypatch.setattr(market, "eurusd", lambda: [(D_2026, Decimal("1.05"))])
+    line = ingest.load_market(SeriesStore())
+    assert "Brent 1 days to 2026-12-09 from the GitHub mirror" in line
+
+
 def test_a_market_source_that_times_out_does_not_stop_the_load(monkeypatch):
     class SeriesStore:
         def __init__(self):

@@ -152,10 +152,14 @@ def load_market(store: Store) -> str:
         try:
             series = read()
         except (OSError, ValueError) as exc:  # a timeout is an OSError
-            parts.append(f"**{name} not loaded:** {type(exc).__name__}: {exc}"[:200])
+            parts.append(f"**{name} not loaded:** {type(exc).__name__}: {exc}"[:300])
             continue
+        source = None
+        if isinstance(series, tuple):
+            series, source = series
         store.write_series(table, unit, "brent" if name == "Brent" else "eurusd", series)
-        parts.append(f"{name} {len(series)} days to {series[-1][0]}")
+        note = f" from {source}" if source not in (None, "FRED") else ""
+        parts.append(f"{name} {len(series)} days to {series[-1][0]}{note}"[:300])
     return ", ".join(parts)
 
 

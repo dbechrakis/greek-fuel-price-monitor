@@ -18,6 +18,8 @@ from typing import Callable
 from fuelmon import listing
 
 FRED_BRENT = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU"
+# The same EIA series as FRED's, mirrored on GitHub. Used when FRED cannot be reached.
+BRENT_MIRROR = "https://raw.githubusercontent.com/datasets/oil-prices/main/data/brent-daily.csv"
 ECB_EURUSD = "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?format=csvdata&lastNObservations=5"
 REFINERY_API = "https://oil-be.tcloudapp.net/api/Posts/GetLastPosts"
 REFINERY_SITE = "https://oil.mindev.gov.gr/"
@@ -109,6 +111,7 @@ def run(fetcher: Fetch = fetch) -> list[Result]:
     probe("Refinery prices API", REFINERY_API, check_refinery)
     probe("Refinery prices website", REFINERY_SITE, check_any, required=False)
     probe("FRED Brent", FRED_BRENT, check_csv(1000))
+    probe("Brent mirror on GitHub", BRENT_MIRROR, check_csv(1000), required=False)
     probe("ECB EUR/USD", ECB_EURUSD, check_csv(2))
     probe("iMEdD national CSV", IMEDD_NATIONAL, check_csv(1000), required=False)
     return results
