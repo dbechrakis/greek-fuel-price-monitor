@@ -4,6 +4,8 @@
 
 **[Open the monitoring page](https://dbechrakis.github.io/greek-fuel-price-monitor/)** · [Live API](https://fuel-forecast-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/health) · [Architecture](docs/architecture.md) · [Validation](VALIDATION.md)
 
+![Unleaded 95 in every Greek prefecture and in Attica, with the 7-day forecast](docs/fuel-overview.png)
+
 ## What it found
 
 - **Where margins stay high.** 6 prefecture and fuel pairs flagged in the 90 days to 2026-12-10: the Cyclades for unleaded 95, and the Dodecanese, Corfu, Evrytania, Fokida and Evia for autogas. No diesel flag.
