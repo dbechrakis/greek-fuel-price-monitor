@@ -4,7 +4,7 @@
 
 **[Open the monitoring page](https://dbechrakis.github.io/greek-fuel-price-monitor/)** · [Live API](https://fuel-forecast-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/health) · [Architecture](docs/architecture.md) · [Validation](VALIDATION.md)
 
-![Unleaded 95 in every Greek prefecture and in Attica, with the 7-day forecast](docs/fuel-overview.png)
+[![The monitoring page: a map of the 51 prefectures coloured by price, with Attica at €1.858 on 10 December 2026](docs/fuel-page.png)](https://dbechrakis.github.io/greek-fuel-price-monitor/)
 
 ## What it found
 

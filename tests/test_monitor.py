@@ -13,6 +13,10 @@ D = dt.date(2026, 12, 10)
 BACKTEST = {"by_horizon": {str(h): {"mae_model": 0.01} for h in range(1, 8)}}
 
 
+def _page(report):
+    return mo.render(SNAP, report, mo.STALE_DAYS, mo.MIN_SCORED_DAYS)[0]
+
+
 def _scored(days, horizon=1, err=0.01, naive_err=0.02, end=D):
     rows = []
     for i in range(days):
@@ -60,14 +64,14 @@ def test_page_escapes_text_and_shows_the_status(tmp_path):
     report = mo.build_report(SNAP, _scored(20, end=dt.date(2022, 10, 28)), dt.date(2022, 10, 29))
     report["margin_flags"] = [{"prefecture": "<script>x", "fuel": "u95", "relative_margin_window": 0.05,
                                "relative_margin_history": 0.01}]
-    page = mo.render(report)
+    page = _page(report)
     assert "<script>x" not in page and "&lt;script&gt;x" in page
     assert " to ".join(report["margin_window"]) in page
     assert "No alert" in page and "within the rule" in page
     report["live"] = {h: {**v, "scored_days": 0} for h, v in report["live"].items()}
-    assert "cannot fire yet" in mo.render(report)
+    assert "cannot fire yet" in _page(report)
     report["alerts"] = ["Horizon 1: too high."]
-    assert "Alert." in mo.render(report)
+    assert "Alert." in _page(report)
 
 
 def test_write_forecasts_merges_on_the_key():
