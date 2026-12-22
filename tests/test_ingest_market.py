@@ -132,6 +132,12 @@ def test_the_daily_command_loads_the_oldest_days_and_reports_the_rest(monkeypatc
         def last_ok_day(self):
             return dt.date(2026, 12, 10)
 
+        def last_refinery_day(self):
+            return self.refinery_day
+
+    def refinery_down(store, source):
+        raise TimeoutError("The read operation timed out")
+
     def process(days, *args, **kwargs):
         asked.extend(days)
         return ingest.Outcome(ok=list(days))
@@ -139,11 +145,18 @@ def test_the_daily_command_loads_the_oldest_days_and_reports_the_rest(monkeypatc
     monkeypatch.setattr(ingest, "Store", lambda client: DailyStore())
     monkeypatch.setattr(ingest.download, "bulletins_by_day", lambda: dict.fromkeys(missing))
     monkeypatch.setattr(ingest, "load_market", lambda store: "market")
-    monkeypatch.setattr(ingest, "load_refinery", lambda store, source: "refinery")
+    monkeypatch.setattr(ingest, "load_refinery", refinery_down)
     monkeypatch.setattr(ingest, "process", process)
     summary, result = tmp_path / "s.md", tmp_path / "r.json"
+    # The refinery backend is down in both runs. The bulletins load either way, and the run fails only when the stored
+    # refinery prices are old enough for posts to be lost.
+    DailyStore.refinery_day = dt.date.today()
     assert ingest.main(["--summary", str(summary), "--result", str(result), "daily"]) == 0
     assert asked == missing[:14]
+    assert "Refinery prices not loaded" in summary.read_text(encoding="utf-8")
+    DailyStore.refinery_day = dt.date.today() - dt.timedelta(days=ingest.REFINERY_GAP_DAYS + 1)
+    assert ingest.main(["--summary", str(summary), "--result", str(result), "daily"]) == 1
+    assert asked == missing[:14] * 2
     assert "2 days, 2026-12-25 to 2026-12-26" in summary.read_text(encoding="utf-8")
     assert json.loads(result.read_text(encoding="utf-8"))["days_waiting"] == ["2026-12-25", "2026-12-26"]
 

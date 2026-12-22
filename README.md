@@ -37,7 +37,7 @@ flowchart LR
 
 | Endpoint | Answer |
 | --- | --- |
-| `GET /health` | Model version, last data day and its age |
+| `GET /health` | Model version, last data day and its age, `stale` after 3 days |
 | `GET /prefectures` | Prefectures and their fuels |
 | `GET /forecast?prefecture=&fuel=&horizon=` | Forecast 1 to 7 days ahead, with naive beside it |
 | `GET /history?prefecture=&fuel=&days=` | Recent prices, up to 90 days |
