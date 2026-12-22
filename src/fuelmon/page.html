@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greek fuel price monitor</title>
+<meta name="description" content="Pump prices in all 51 Greek prefectures, with a 7-day forecast and the places where the retail margin stays high. Built from the Ministry's daily PDF bulletins.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Greek fuel price monitor">
+<meta property="og:description" content="Pump prices in all 51 Greek prefectures, with a 7-day forecast.">
+<meta property="og:url" content="https://dbechrakis.github.io/greek-fuel-price-monitor/">
+<meta property="og:image" content="https://raw.githubusercontent.com/dbechrakis/greek-fuel-price-monitor/main/docs/fuel-page.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23123a86'/%3E%3Cpath d='M16 5c5 7 8 10 8 14a8 8 0 0 1-16 0c0-4 3-7 8-14z' fill='%23ffb38a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--blue:#123a86;--blue2:#1d4ba3;--warm:#ff8a5c;--bg:light-dark(#fff,#0c1a36);--ink:light-dark(#10203f,#eaf0fc);--soft:light-dark(#54627f,#a9b8d8);
+--line:light-dark(#d8dfec,#2a3c63);--others:light-dark(#cdd5e4,#33456d);--main:light-dark(#123a86,#ffb38a);--band:light-dark(#123a8622,#ffb38a26);--field:light-dark(#eaf0fb,#13254a);--past:light-dark(#123a86,#7fa5ee)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Commissioner,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,3.6vw,52px) max(5vw,16px)}.in{max-width:1200px;margin:auto}
+h1,h2{line-height:1.08;margin:0;font-weight:800;letter-spacing:-.015em;text-wrap:balance}h1{font-size:clamp(32px,4.2vw,50px)}h2{font-size:clamp(25px,2.8vw,34px)}h3{font-size:17px;margin:22px 0 6px}
+p{margin:0;max-width:68ch}a{color:inherit;text-underline-offset:3px}.small,small{font-size:14px;color:var(--soft)}
+.top{background:var(--blue);color:#fff}.top .small{color:#c9d8f5}
+.hero{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,7fr);gap:clamp(22px,4vw,60px);align-items:center}
+.old{background:#ffe2d4;color:#5a1f08;padding:10px 14px;border-radius:8px;margin-bottom:22px;max-width:none;font-weight:500}
+[hidden]{display:none!important}
+.fuels{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
+button{font:600 15px Commissioner,system-ui,sans-serif;cursor:pointer}
+.fuels button{min-height:44px;padding:8px 15px;border:1px solid #6c8fd4;border-radius:22px;background:none;color:#fff}
+.fuels button[aria-pressed=true]{background:#fff;color:var(--blue);border-color:#fff}
+:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.pick{border-top:1px solid #4a70bb;padding-top:16px}.pick h2{font-size:21px;letter-spacing:0}
+.price{font-size:clamp(52px,7vw,84px);font-weight:800;line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.map{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(3px,.5vw,6px);max-width:620px;width:100%;margin-inline:auto}
+.map button{aspect-ratio:1;border:0;border-radius:18%;padding:0;font-size:clamp(11px,1.1vw,14px);font-weight:700;line-height:1.15;position:relative}
+.map button span{display:block;font-weight:500;font-size:.86em;font-variant-numeric:tabular-nums}
+.map button[aria-pressed=true]{box-shadow:0 0 0 3px #fff;z-index:1}
+.map button.flag::after{content:"";position:absolute;top:-7%;right:-7%;width:24%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #b3370a}
+.key{display:flex;align-items:center;gap:10px;max-width:620px;margin:16px auto 0;font-size:14px;color:#c9d8f5}.key i{flex:1;height:10px;border-radius:5px}
+.key+p{max-width:620px;margin:8px auto 0}
+svg{display:block;width:100%;height:360px;margin-top:14px}svg text{font:13px Commissioner,system-ui,sans-serif;fill:var(--soft)}
+details{margin-top:18px}summary{cursor:pointer;font-weight:600;padding:10px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);text-align:right}th{font-size:14px;color:var(--soft);font-weight:500}.all td:first-child,.all th:first-child{text-align:left}
+.field{background:var(--field)}
+.flags{list-style:none;padding:0;margin:22px 0 14px}.flags li{display:grid;grid-template-columns:13em minmax(0,1fr) 3em 5em;gap:12px;align-items:center;padding:8px 0}
+.flags i{height:20px;background:var(--warm);border-radius:3px;display:block}.flags u{display:block;height:100%;background:var(--past);border-radius:3px 0 0 3px}.flags b{text-align:right;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,60px)}
+ul{padding-left:1.1em;margin:10px 0}li{margin:6px 0}
+.ok,.bad{padding:10px 14px;border-radius:8px;margin:16px 0;max-width:none}.ok{background:light-dark(#dff2e6,#173a2a)}.bad{background:light-dark(#ffe2d4,#4a2413)}
+nav{display:flex;flex-wrap:wrap;gap:6px 24px;font-weight:600;margin-top:18px}nav a{padding:10px 0}
+@media(max-width:860px){.hero,.two{grid-template-columns:minmax(0,1fr)}.map button span{display:none}}
+@media(max-width:560px){.flags li{grid-template-columns:minmax(0,1fr) 3em 5em}.flags i{grid-column:1/-1;grid-row:2}svg{height:300px}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+  <p class="old" id="stale" hidden></p>
+  <div class="hero">
+    <div>
+      <h1 id="headline">{{headline}}</h1>
+      <p class="small" style="margin-top:14px">Average pump prices from the Ministry's bulletin of <b id="day">{{last_day}}</b>, for all 51 prefectures.</p>
+      <div class="fuels" id="fuels" role="group" aria-label="Fuel"></div>
+      <div class="pick" aria-live="polite">
+        <h2 id="name"></h2>
+        <div class="price" id="price"></div>
+        <p id="versus"></p>
+        <p id="ahead"></p>
+      </div>
+    </div>
+    <div>
+      <div class="map" id="map" role="group" aria-label="Prefectures, placed roughly as on the map"></div>
+      <div class="key"><span id="lo"></span><i id="ramp"></i><span id="hi"></span></div>
+      <p class="small">Each square is one prefecture, roughly where it lies. Pick one to see its price. A dot marks a margin that stays high.</p>
+    </div>
+  </div>
+</div></header>
+
+<main>
+<section class="band"><div class="in">
+  <h2 id="ct">The last 90 days and the next 7</h2>
+  <p class="small" id="cn" style="margin-top:8px"></p>
+  <svg id="chart" role="img" aria-labelledby="ct cn"></svg>
+  <details><summary>All prefectures, dearest first</summary><div class="scroll"><table class="all"><thead><tr><th>Prefecture</th><th>€ per litre</th><th>Against the median</th><th>In 7 days</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+</div></section>
+
+<section class="band field"><div class="in">
+  <h2>Where the retail margin stays high</h2>
+  <p style="margin-top:10px">Cents per litre above the median of similar prefectures, over 90 days. The blue part is the earlier level, the orange part what has been added since. A flag needs a gap from the peers and from the prefecture's own past. It says where to look, not why.</p>
+  <ul class="flags">{{flags}}</ul>
+  <p class="small">Margins from {{margin_window}}. This study is run by hand and is not updated daily.</p>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>How good is the forecast?</h2>
+    <p style="margin-top:10px">Not better than assuming that prices stay as they are. Over 52 weeks it missed by 1.75 cents on average, against 1.85 for no change, and that gap could be chance. It is published because the test was fixed before the result was known.</p>
+    {{status}}
+    <h3>Forecasts already served</h3>
+    <p class="small" style="margin-bottom:8px">Average miss in cents per litre, for days from {{window}}.</p>
+    {{live_table}}
+  </div>
+  <div>
+    <h2>Do prices rise faster than they fall?</h2>
+    <p style="margin-top:10px">From refinery to pump, over the whole country and outside the crises of 2022 and 2026:</p>
+    <ul>{{verdicts}}</ul>
+    <h3>Weekly brief</h3>
+    <p class="small">Written by a language model that may only use numbers from the data. A brief with any other number is withheld.</p>
+    {{brief}}
+  </div>
+</div></section>
+
+<section class="band field"><div class="in">
+  <nav aria-label="Project" style="margin:0">
+    <a href="https://github.com/dbechrakis/greek-fuel-price-monitor">Code and method</a>
+    <a href="https://github.com/dbechrakis/greek-fuel-price-monitor/blob/main/VALIDATION.md">Every rule, written before its result</a>
+    <a href="https://fuel-forecast-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/docs">API</a>
+    <a href="monitor.json">Monitoring data as JSON</a>
+  </nav>
+  <p class="small" style="margin-top:12px">Data: <a href="https://www.fuelprices.gr">Fuel Price Observatory</a>, Ministry of Development. Forecast model version {{model_version}}. Monitoring report of {{generated_at}} UTC. Built by <a href="https://github.com/dbechrakis">Dimitris Bechrakis</a>.</p>
+</div></section>
+</main>
+<script src="data.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id), esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const eur = (v) => `€${v.toFixed(3)}`, cents = (v) => Math.abs(v * 100).toFixed(1), date = (s, o) => new Date(`${s}T12:00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", ...o });
+const LONG = { day: "numeric", month: "long", year: "numeric" }, SHORT = { day: "numeric", month: "short" };
+const flagged = new Set(DATA.flags.map((f) => f.join("|"))), NAME = Object.fromEntries(DATA.tiles.map((t) => [t.id, t.name]));
+let fuel = DATA.fuels.u95 ? "u95" : Object.keys(DATA.fuels)[0], who = "ΑΤΤΙΚΗΣ";
+
+// The page may be older than the data rule allows, so the age is worked out when it is read.
+const age = Math.floor((Date.now() - Date.parse(DATA.last_day)) / 864e5);
+$("day").textContent = date(DATA.last_day, LONG);
+if (age > {{stale_days}}) {
+  $("stale").textContent = `These prices are ${age} days old. The daily run has not brought newer ones.`;
+  $("stale").hidden = false;
+  document.querySelector(".ok")?.remove();
+}
+
+// Cheap is close to the ground, dear is warm.
+const RAMP = [[45, 92, 178], [150, 184, 232], [255, 226, 200], [255, 138, 92], [214, 70, 28]];
+const mix = (t) => { const x = Math.min(0.9999, Math.max(0, t)) * (RAMP.length - 1), i = Math.floor(x); return RAMP[i].map((c, k) => Math.round(c + (RAMP[i + 1][k] - c) * (x - i))); };
+const css = (c) => `rgb(${c})`, dark = (c) => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] < 120;
+$("ramp").style.background = `linear-gradient(90deg,${RAMP.map(css)})`;
+$("fuels").innerHTML = Object.entries(DATA.fuels).map(([k, f]) => `<button type="button" data-f="${esc(k)}">${esc(f.label)}</button>`).join("");
+$("map").innerHTML = DATA.tiles.map((t) => `<button type="button" data-p="${esc(t.id)}" style="grid-area:${t.row + 1}/${t.col + 1}"></button>`).join("");
+
+function draw() {
+  const F = DATA.fuels[fuel], now = (n) => F.prefectures[n]?.prices.at(-1) ?? null;
+  if (!F.prefectures[who]) who = F.high;
+  // The dearest prefecture can be far above the rest, so the colours stretch over ranks, not cents.
+  const order = Object.keys(F.prefectures).filter((n) => now(n) !== null).sort((a, b) => now(a) - now(b)), rank = Object.fromEntries(order.map((n, i) => [n, i / Math.max(1, order.length - 1)]));
+  $("headline").textContent = F.headline;
+  document.querySelectorAll("#fuels button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.f === fuel));
+  document.querySelectorAll("#map button").forEach((b) => {
+    const n = b.dataset.p, v = now(n), t = DATA.tiles.find((x) => x.id === n), c = v === null ? [90, 110, 150] : mix(rank[n]), f = flagged.has(`${n}|${fuel}`);
+    b.style.background = css(c); b.style.color = dark(c) ? "#fff" : "#10203f";
+    b.innerHTML = `${esc(t.code)}<span>${v === null ? "none" : v.toFixed(2)}</span>`;
+    b.title = `${t.name}: ${v === null ? "no price" : eur(v)}`; b.setAttribute("aria-label", b.title + (f ? ", margin stays high" : ""));
+    b.setAttribute("aria-pressed", n === who); b.classList.toggle("flag", f);
+  });
+  $("lo").textContent = `${eur(now(F.low))}, cheapest`; $("hi").textContent = `dearest, ${eur(now(F.high))}`;
+  const P = F.prefectures[who], v = now(who), end = P.forecast.at(-1);
+  $("name").textContent = NAME[who] || who;
+  $("price").textContent = v === null ? "No price" : eur(v);
+  const gap = v === null ? 0 : v - F.median;
+  $("versus").textContent = v === null ? "The last bulletin has no price here." : Math.abs(gap) < 0.0005 ? "The same as the median prefecture." : `${cents(gap)} cents ${gap > 0 ? "above" : "below"} the median prefecture.`;
+  $("ahead").textContent = end && v !== null ? `Forecast for ${date(F.forecast_days.at(-1), SHORT)}: ${eur(end)}, give or take ${cents(DATA.error[6])} cents.` : "";
+  $("ct").textContent = `${F.label} in ${NAME[who] || who}: the last ${F.days.length} days and the next 7`;
+  $("cn").textContent = `Grey lines are the other prefectures. The dashed line is the forecast, and the shaded band is its average miss in the backtest over all fuels.`;
+  $("rows").innerHTML = [...order].reverse().map((n) => { const d = now(n) - F.median, f = F.prefectures[n].forecast.at(-1); return `<tr><td>${esc(NAME[n] || n)}</td><td>${now(n).toFixed(3)}</td><td>${d < 0 ? "−" : "+"}${cents(d)}</td><td>${f ? f.toFixed(3) : ""}</td></tr>`; }).join("");
+  chart(F, P);
+}
+
+function chart(F, P) {
+  const W = $("chart").clientWidth, H = $("chart").clientHeight, L = 46, R = 12, T = 14, B = 30;
+  const days = [...F.days, ...(P.forecast.length ? F.forecast_days : [])], t0 = Date.parse(days[0]), t1 = Date.parse(days.at(-1));
+  const all = Object.values(F.prefectures).flatMap((p) => p.prices).filter((x) => x !== null), lo = Math.min(...all) - 0.01, hi = Math.max(...all) + 0.01;
+  const X = (d) => L + ((Date.parse(d) - t0) / (t1 - t0 || 1)) * (W - L - R), Y = (v) => T + ((hi - v) / (hi - lo)) * (H - T - B);
+  const line = (ds, vs) => { let up = true; return vs.map((v, i) => { if (v === null) { up = true; return ""; } const s = `${up ? "M" : "L"}${X(ds[i]).toFixed(1)} ${Y(v).toFixed(1)}`; up = false; return s; }).join(""); };
+  const step = [0.02, 0.05, 0.1, 0.2, 0.5].find((s) => (hi - lo) / s < 6) || 1, ticks = [];
+  for (let v = Math.ceil(lo / step) * step; v < hi; v += step) ticks.push(v);
+  const every = Math.ceil(days.length / Math.max(2, Math.floor(W / 130)));
+  const last = P.prices.at(-1), fd = [F.days.at(-1), ...F.forecast_days], fv = [last, ...P.forecast], err = [0, ...DATA.error];
+  const ahead = last !== null && P.forecast.length;
+  $("chart").innerHTML = ticks.map((v) => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v.toFixed(2)}</text>`).join("")
+    + days.filter((_, i) => i % every === 0 && X(days[i]) < W - 40).map((d) => `<text x="${X(d)}" y="${H - 8}">${date(d, SHORT)}</text>`).join("")
+    + `<path d="${Object.entries(F.prefectures).filter(([n]) => n !== who).map(([, p]) => line(F.days, p.prices)).join("")}" fill="none" stroke="var(--others)"/>`
+    + (ahead ? `<path d="M${fv.map((v, i) => `${X(fd[i])} ${Y(v + err[i])}`).join("L")}L${fv.map((v, i) => `${X(fd[i])} ${Y(v - err[i])}`).reverse().join("L")}Z" fill="var(--band)"/><path d="${line(fd, fv)}" fill="none" stroke="var(--main)" stroke-width="3" stroke-dasharray="6 5"/>` : "")
+    + `<path d="${line(F.days, P.prices)}" fill="none" stroke="var(--main)" stroke-width="3" stroke-linejoin="round"/>`;
+}
+$("fuels").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { fuel = b.dataset.f; draw(); } });
+$("map").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { who = b.dataset.p; draw(); } });
+const watch = new ResizeObserver(() => draw());
+watch.observe($("chart"));
+draw();
+}
+</script>
+</body>
+</html>
