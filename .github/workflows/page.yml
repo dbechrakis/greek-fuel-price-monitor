@@ -31,6 +31,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release download snapshot -p snapshot.json
+          gh release download margin -p margin.json -D results --clobber || echo "using the committed margin flags"
           gh release download brief -p briefs.json || echo "no brief yet"
           curl -sSf --retry 3 -o monitor.json "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/monitor.json"
       - name: Build the page
