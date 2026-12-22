@@ -82,7 +82,7 @@ def test_the_page_shows_only_published_briefs():
         hist.append({"data_last_day": r["data_last_day"], "languages": {
             k: {"text": w["text"], "published": w["published"], **w["check"]} for k, w in r["languages"].items()}})
     empty = pd.DataFrame(columns=["horizon", "target_day", "model", "naive", "actual"])
-    page = mo.render(mo.build_report(SNAP, empty, dt.date(2022, 10, 29), briefs=hist))
+    page, _ = mo.render(SNAP, mo.build_report(SNAP, empty, dt.date(2022, 10, 29), briefs=hist), mo.STALE_DAYS, mo.MIN_SCORED_DAYS)
     assert "Unleaded 95 is at" in page and "Brent is at 99.9" not in page
 
 

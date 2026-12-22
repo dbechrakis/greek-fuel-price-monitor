@@ -2,30 +2,31 @@
 
     python -m fuelmon.monitor record --snapshot snapshot.json
     python -m fuelmon.monitor report --snapshot snapshot.json --out site
+    python -m fuelmon.monitor page --snapshot snapshot.json --last-report monitor.json --out site
 
 `record` writes the forecasts of a snapshot into forecasts_served. `report` scores the served forecasts whose target
-day has a price, checks the alert rule of VALIDATION.md entry 16, and writes site/index.html, site/monitor.json and,
-when a rule fires, alerts.md (the workflow opens an issue from it).
+day has a price, checks the alert rule of VALIDATION.md entry 16, and writes site/index.html, site/data.js, site/monitor.json
+and, when a rule fires, alerts.md (the workflow opens an issue from it). `page` rebuilds the page from the files
+published last, without the database.
 """
 
 from __future__ import annotations
 
 import argparse
 import datetime as dt
-import html
 import json
 import sys
 from pathlib import Path
 
 import pandas as pd
 
+from fuelmon.page import render
+
 STALE_DAYS = 3          # alert when the last data day is older than this
 WINDOW_DAYS = 28        # target days scored, ending at the last data day
 MIN_SCORED_DAYS = 14    # target days needed before a horizon can alert
 ALERT_RATIO = 1.5       # alert when live MAE is above this times the backtest MAE, per horizon
 RESULTS = Path("results")
-API_URL = "https://fuel-forecast-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io"
-REPO_URL = "https://github.com/dbechrakis/greek-fuel-price-monitor"
 
 
 def served_rows(snap: dict) -> list[list]:
@@ -68,74 +69,6 @@ def check(live: dict, backtest: dict, data_last_day: dt.date, today: dt.date) ->
     return alerts
 
 
-def _cents(v) -> str:
-    return "" if v is None else f"{v * 100:.2f}"
-
-
-def render(report: dict) -> str:
-    e = html.escape
-    status = ("<p class=bad><b>Alert.</b> " + " ".join(e(a) for a in report["alerts"]) + "</p>") if report["alerts"] \
-        else "<p class=ok><b>No alert.</b> Data is fresh and live errors are within the rule.</p>" \
-        if any(s["scored_days"] >= MIN_SCORED_DAYS for s in report["live"].values()) \
-        else (f"<p class=ok><b>No alert.</b> Data is fresh. Fewer than {MIN_SCORED_DAYS} days are scored at every "
-              "horizon, so the error rule cannot fire yet.</p>")
-    rows = "".join(
-        f"<tr><td>{h}</td><td>{s['scored_days']}</td><td>{_cents(s['mae_model'])}</td><td>{_cents(s['mae_naive'])}</td>"
-        f"<td>{_cents(report['backtest_mae_model'][h])}</td></tr>" for h, s in report["live"].items())
-    flags = "".join(f"<li>{e(f['prefecture'])}, {e(f['fuel'])}: {f['relative_margin_window'] * 100:.1f} c/l above "
-                    f"peers, against {f['relative_margin_history'] * 100:.1f} before</li>" for f in report["margin_flags"])
-    briefs = report.get("briefs") or []
-    latest = {}
-    for b in briefs:
-        for lang, w in b["languages"].items():
-            if w["published"]:
-                latest[lang] = (b["data_last_day"], w["text"])
-    brief_html = "".join(f"<h3>{'Ελληνικά' if lang == 'el' else 'English'}, data to {e(day)}</h3><p>{e(text)}</p>"
-                         for lang, (day, text) in sorted(latest.items())) or "<p>No brief published yet.</p>"
-    checks = "".join(f"<tr><td>{e(b['data_last_day'])}</td><td>{e(lang)}</td><td>{w['numbers']}</td>"
-                     f"<td>{len(w['flagged'])}</td><td>{'yes' if w['published'] else 'no'}</td></tr>"
-                     for b in briefs[-8:] for lang, w in b["languages"].items())
-    verdicts = "".join(f"<li>{e(k)}: {e(v)}</li>" for k, v in report["passthrough_primary"].items())
-    return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Greek fuel price monitor</title>
-<style>body{{font:16px/1.5 system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;color:#222}}
-table{{border-collapse:collapse}}td,th{{border-bottom:1px solid #ddd;padding:.3rem .8rem;text-align:right}}
-.ok{{background:#e8f5e9;padding:.6rem}}.bad{{background:#fdecea;padding:.6rem}}small{{color:#666}}</style></head>
-<body>
-<h1>Greek fuel price monitor</h1>
-<p>Data to <b>{e(report['data_last_day'])}</b>. Model version {e(report['model_version'])}. Updated {e(report['generated_at'])}.</p>
-{status}
-<p class=bad id=stale hidden></p>
-<script>
-// The page is rebuilt only when the pipeline runs, so the age of the data is worked out when the page is read.
-const age = Math.floor((Date.now() - Date.parse("{e(report['data_last_day'])}")) / 864e5);
-if (age > {STALE_DAYS}) {{
-  const p = document.getElementById("stale");
-  p.textContent = `The last data day is ${{age}} days ago. The daily run has not brought newer data.`;
-  p.hidden = false;
-  document.querySelector(".ok")?.remove();
-}}
-</script>
-<h2>Live forecast error</h2>
-<p>Mean absolute error in cents per litre, on target days from {e(report['window'][0])} to {e(report['window'][1])}, against the backtest.</p>
-<table><tr><th>Horizon (days)</th><th>Days scored</th><th>Model</th><th>Naive</th><th>Model, backtest</th></tr>{rows}</table>
-<h2>Prefectures with a persistently high margin</h2>
-<ul>{flags or '<li>None flagged.</li>'}</ul>
-<small>Margins from {e(report['margin_window'][0])} to {e(report['margin_window'][1])}, a study run by hand and not updated daily.
-A flag means the margin moved apart from its peers and its own past, not why.</small>
-<h2>Weekly brief</h2>
-{brief_html}
-<small>Written by an LLM that may only use numbers returned by tools. A checker flags any other number, and a brief
-with a flag is not published (VALIDATION.md entry 18).</small>
-<table><tr><th>Data to</th><th>Language</th><th>Numbers</th><th>Flagged</th><th>Published</th></tr>{checks}</table>
-<h2>Pass-through, rises against falls</h2>
-<ul>{verdicts}</ul>
-<p><a href="{API_URL}/docs">API</a> · <a href="{REPO_URL}">Code and method</a> · <a href="monitor.json">This page as JSON</a></p>
-</body></html>
-"""
-
-
 def load_scored(client) -> pd.DataFrame:
     from fuelmon.store import SCHEMA
     rows = client.sql(f"""
@@ -175,17 +108,42 @@ def build_report(snap: dict, scored: pd.DataFrame, today: dt.date, results: Path
     }
 
 
+def write_page(out: Path, snap: dict, report: dict) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    page, data = render(snap, report, STALE_DAYS, MIN_SCORED_DAYS)
+    (out / "monitor.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (out / "index.html").write_text(page, encoding="utf-8")
+    (out / "data.js").write_text(data, encoding="utf-8")
+
+
+def refresh(report: dict, snap: dict, today: dt.date, results: Path | None = None, briefs: list | None = None) -> dict:
+    """An older report with today's alerts and the committed studies. The live errors stay as they were last scored."""
+    results = results or RESULTS
+    margin, passthrough, backtest = (json.loads((results / f"{n}.json").read_text(encoding="utf-8"))
+                                     for n in ("margin", "passthrough", "backtest"))
+    last_day = dt.date.fromisoformat(snap["data_last_day"])
+    return {**report, "alerts": check(report["live"], backtest, last_day, today), "margin_flags": margin["flagged"],
+            "margin_window": margin["window"], "passthrough_primary": passthrough["primary"],
+            "briefs": briefs if briefs is not None else report.get("briefs") or []}
+
+
 def main(argv: list[str] | None = None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["record", "report"])
+    ap.add_argument("command", choices=["record", "report", "page"])
     ap.add_argument("--snapshot", type=Path, default=Path("snapshot.json"))
     ap.add_argument("--out", type=Path, default=Path("site"))
     ap.add_argument("--briefs", type=Path, default=Path("briefs.json"))
+    ap.add_argument("--last-report", type=Path, help="for page: the monitor.json published last")
     args = ap.parse_args(argv)
+    snap = json.loads(args.snapshot.read_text(encoding="utf-8"))
+    briefs = json.loads(args.briefs.read_text(encoding="utf-8")) if args.briefs.exists() else None
+    if args.command == "page":  # no database: the page can be rebuilt while the warehouse is down
+        last = json.loads(args.last_report.read_text(encoding="utf-8"))
+        write_page(args.out, snap, refresh(last, snap, dt.date.today(), briefs=briefs))
+        return 0
     from fuelmon.databricks import Client
 
-    snap = json.loads(args.snapshot.read_text(encoding="utf-8"))
     client = Client.from_env()
     if args.command == "record":
         from fuelmon.store import Store
@@ -193,11 +151,8 @@ def main(argv: list[str] | None = None) -> int:
         store.ensure_tables()
         print(f"recorded {store.write_forecasts(served_rows(snap))} forecasts made on {snap['data_last_day']}")
         return 0
-    briefs = json.loads(args.briefs.read_text(encoding="utf-8")) if args.briefs.exists() else []
     report = build_report(snap, load_scored(client), dt.date.today(), briefs=briefs)
-    args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "monitor.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    (args.out / "index.html").write_text(render(report), encoding="utf-8")
+    write_page(args.out, snap, report)
     Path("alerts.md").write_text("".join(f"- {a}\n" for a in report["alerts"]), encoding="utf-8")
     print(json.dumps({"alerts": report["alerts"], "live": report["live"]}, indent=2))
     return 0

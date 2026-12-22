@@ -1,0 +1,55 @@
+name: page
+
+# Rebuild the monitoring page from the files published last: the snapshot, the briefs and the page's own monitor.json.
+# It needs no database, so a change to the page goes live while the warehouse is down. The daily page comes from `monitor`.
+on:
+  push:
+    branches: [main]
+    paths: ["src/fuelmon/page.html", "src/fuelmon/page.py", ".github/workflows/page.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-model.txt
+      - name: Get the published files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download snapshot -p snapshot.json
+          gh release download brief -p briefs.json || echo "no brief yet"
+          curl -sSf --retry 3 -o monitor.json "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/monitor.json"
+      - name: Build the page
+        env:
+          PYTHONPATH: src
+        run: python -m fuelmon.monitor page --snapshot snapshot.json --last-report monitor.json --out site
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  pages:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
