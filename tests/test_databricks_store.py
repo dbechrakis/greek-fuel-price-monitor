@@ -206,7 +206,7 @@ class SleepingWarehouse:
     def __call__(self, method, url, headers, body):
         if url.endswith("/start"):
             self.starts += 1
-            return 200, b"{}"
+            return (200, b"{}") if self.states else (400, json.dumps({"message": "Cannot create the resource"}).encode())
         if "/sql/warehouses/" in url:
             if self.starts and self.states:
                 self.state = self.states.pop(0)
@@ -232,3 +232,9 @@ def test_a_bad_statement_on_a_running_warehouse_starts_nothing():
     with pytest.raises(DatabricksError, match="HTTP 400"):
         client(t).sql("SELEC 1")
     assert t.starts == 0
+
+
+def test_a_refused_start_gives_the_reason_and_not_the_warehouse_id():
+    with pytest.raises(DatabricksError, match="/start failed with HTTP 400: Cannot create the resource") as e:
+        client(SleepingWarehouse()).sql("SELECT 1")
+    assert "wh1" not in str(e.value)

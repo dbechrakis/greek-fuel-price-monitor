@@ -85,6 +85,7 @@ class Client:
                 message = " ".join(x for x in (answer.get("error_code", ""), answer.get("message", "")) if x)
             except (ValueError, AttributeError):
                 message = ""
+            path = path.replace(self.warehouse_id, "<id>")
             hint = " (check DATABRICKS_HOST and DATABRICKS_WAREHOUSE_ID)" if status == 404 and not message else ""
             raise DatabricksError(f"{method} {path.split('?')[0]} failed with HTTP {status}: {message[:300]}{hint}")
         if not data:
