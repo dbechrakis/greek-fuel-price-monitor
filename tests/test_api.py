@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from fuelmon import api, backtest, features, model, snapshot
+from fuelmon import api, backtest, features, model, monitor, snapshot
 from test_forecast import ORIGIN, SERIES, synthetic
 
 FIXTURE = Path(__file__).parent / "fixtures" / "snapshot.json"
@@ -40,8 +40,21 @@ def test_snapshot_has_history_and_seven_horizons(snap):
 
 def test_health_reports_model_and_data_age(client):
     h = client.get("/health").json()
-    assert h["status"] == "ok" and h["model"]["version"] == "7" and h["data_last_day"] == ORIGIN.date().isoformat()
+    assert h["status"] == "stale" and h["model"]["version"] == "7" and h["data_last_day"] == ORIGIN.date().isoformat()
     assert h["data_age_days"] == (dt.datetime.now(dt.timezone.utc).date() - ORIGIN.date()).days
+
+
+@pytest.mark.parametrize(("age", "status"), [(1, "ok"), (monitor.STALE_DAYS, "ok"), (monitor.STALE_DAYS + 1, "stale")])
+def test_health_says_when_the_data_is_old(snap, tmp_path, age, status):
+    last = dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=age)
+    p = tmp_path / "snap.json"
+    p.write_text(json.dumps({**snap, "data_last_day": last.isoformat()}), encoding="utf-8")
+    r = TestClient(api.create_app(api.Store(str(p), None))).get("/health")
+    assert r.status_code == 200 and r.json()["status"] == status and r.json()["data_age_days"] == age
+
+
+def test_the_api_and_the_monitor_call_the_same_data_stale():
+    assert api.STALE_DAYS == monitor.STALE_DAYS
 
 
 def test_forecast_and_history(client):
