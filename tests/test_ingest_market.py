@@ -1,4 +1,5 @@
 import datetime as dt
+import json
 import shutil
 from decimal import Decimal
 from pathlib import Path
@@ -91,6 +92,60 @@ def test_parse_failure_is_recorded(tmp_path):
     store = FakeStore()
     out = ingest.process([D_2026], available, store, tmp_path, stop_on_failure=True, fetcher=no_fetch)
     assert store.runs[0]["status"] == "parse_failed" and "not a readable PDF" in out.failed["2026-12-09"][0]
+
+
+def day_range(first, n):
+    return [first + dt.timedelta(days=i) for i in range(n)]
+
+
+def test_an_outage_longer_than_one_run_loses_no_day():
+    last_ok = dt.date(2026, 12, 10)
+    missing = day_range(dt.date(2026, 12, 11), 33)
+    loaded = []
+    while True:
+        days, waiting = ingest.daily_days(missing, last_ok)
+        if not days:
+            break
+        assert len(days) <= ingest.MAX_DAILY_DAYS
+        assert days + waiting == [d for d in missing if d > last_ok]
+        loaded += days
+        last_ok = days[-1]  # what store.last_ok_day() returns once the run has written them
+    assert loaded == missing
+
+
+def test_the_first_run_ever_loads_only_the_newest_day():
+    days = day_range(dt.date(2026, 12, 1), 20)
+    assert ingest.daily_days(days, None) == (days[-1:], [])
+    assert ingest.daily_days([], None) == ([], [])
+
+
+def test_the_daily_command_loads_the_oldest_days_and_reports_the_rest(monkeypatch, tmp_path):
+    missing = day_range(dt.date(2026, 12, 11), 16)
+    asked = []
+
+    class DailyStore(FakeStore):
+        run_id = "r1"
+
+        def ensure_tables(self):
+            pass
+
+        def last_ok_day(self):
+            return dt.date(2026, 12, 10)
+
+    def process(days, *args, **kwargs):
+        asked.extend(days)
+        return ingest.Outcome(ok=list(days))
+    monkeypatch.setattr(ingest.Client, "from_env", lambda: None)
+    monkeypatch.setattr(ingest, "Store", lambda client: DailyStore())
+    monkeypatch.setattr(ingest.download, "bulletins_by_day", lambda: dict.fromkeys(missing))
+    monkeypatch.setattr(ingest, "load_market", lambda store: "market")
+    monkeypatch.setattr(ingest, "load_refinery", lambda store, source: "refinery")
+    monkeypatch.setattr(ingest, "process", process)
+    summary, result = tmp_path / "s.md", tmp_path / "r.json"
+    assert ingest.main(["--summary", str(summary), "--result", str(result), "daily"]) == 0
+    assert asked == missing[:14]
+    assert "2 days, 2026-12-25 to 2026-12-26" in summary.read_text(encoding="utf-8")
+    assert json.loads(result.read_text(encoding="utf-8"))["days_waiting"] == ["2026-12-25", "2026-12-26"]
 
 
 def test_summary_says_where_it_stopped():
