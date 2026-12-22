@@ -24,6 +24,7 @@ import json
 import os
 import sys
 import tempfile
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -34,7 +35,7 @@ from fuelmon.store import Store
 from fuelmon.validate import validate
 
 BATCH_DAYS = 60  # bulletins per upload during a backfill
-MAX_DAILY_DAYS = 14  # a daily run catches up at most this many days
+MAX_DAILY_DAYS = 14  # a daily run catches up at most this many days, the oldest first
 # A day is compared with the last accepted price of each cell, if it is at most this old. A dropped
 # cell then cannot become the reference for the next day, and a real level shift is accepted after a week.
 MAX_REFERENCE_DAYS = 7
@@ -144,6 +145,18 @@ def process(days: list[dt.date], available: dict[dt.date, listing.Bulletin], sto
     return out
 
 
+def daily_days(available: Iterable[dt.date], last_ok: dt.date | None) -> tuple[list[dt.date], list[dt.date]]:
+    """The days this run loads and the days left for the next runs.
+
+    The oldest days go first. The next run starts after the last good day, so a day skipped here
+    would never be asked for again. With no good day yet, only the newest bulletin is loaded.
+    """
+    if last_ok is None:
+        return sorted(available)[-1:], []
+    newer = sorted(d for d in available if d > last_ok)
+    return newer[:MAX_DAILY_DAYS], newer[MAX_DAILY_DAYS:]
+
+
 def load_market(store: Store) -> str:
     """Brent and EUR/USD. A source that cannot be read is reported and skipped, so the bulletins still load."""
     parts = []
@@ -173,13 +186,16 @@ def load_refinery(store: Store, source: str) -> str:
     return line
 
 
-def summary_markdown(mode: str, out: Outcome, market_line: str | None, run_id: str) -> str:
+def summary_markdown(mode: str, out: Outcome, market_line: str | None, run_id: str,
+                     waiting: Sequence[dt.date] = ()) -> str:
     lines = [f"## Ingest {mode}, run `{run_id}`", ""]
     if market_line:
         lines.append(f"- Market data: {market_line}")
     lines.append(f"- Bulletins written: {len(out.ok)} days, {out.rows_merged} prices merged")
     if out.ok:
         lines.append(f"- First and last day written: {out.ok[0]} and {out.ok[-1]}")
+    if waiting:
+        lines.append(f"- **Left for the next runs:** {len(waiting)} days, {waiting[0]} to {waiting[-1]}")
     lines.append(f"- Failed days: {len(out.failed)}")
     if out.stopped_at:
         lines.append(f"- **Stopped at {out.stopped_at}. Nothing from that day or later was written.**")
@@ -234,11 +250,10 @@ def main(argv: list[str] | None = None) -> int:
     cache = args.cache or Path(tempfile.mkdtemp(prefix="bulletins-"))
 
     market_line = None
+    waiting: list[dt.date] = []
     if args.mode == "daily":
         market_line = load_market(store) + "\n- " + load_refinery(store, "backend")
-        last_ok = store.last_ok_day()
-        newer = sorted(d for d in available if last_ok is None or d > last_ok)
-        days = newer[-MAX_DAILY_DAYS:] if last_ok is not None else newer[-1:]
+        days, waiting = daily_days(available, store.last_ok_day())
         out = process(days, available, store, cache, stop_on_failure=True, fallback=llm_fallback())
     else:
         if args.days.strip():
@@ -250,10 +265,11 @@ def main(argv: list[str] | None = None) -> int:
             ap.error("backfill needs --days, or --start and --end")
         out = process(days, available, store, cache, stop_on_failure=False)
 
-    text = summary_markdown(args.mode, out, market_line, store.run_id)
+    text = summary_markdown(args.mode, out, market_line, store.run_id, waiting)
     args.summary.write_text(text, encoding="utf-8")
     args.result.write_text(json.dumps({
         "mode": args.mode, "run_id": store.run_id, "days_requested": [d.isoformat() for d in days],
+        "days_waiting": [d.isoformat() for d in waiting],
         "days_written": [d.isoformat() for d in out.ok], "failed": out.failed, "warnings": out.warned,
         "rows_merged": out.rows_merged, "stopped_at": out.stopped_at.isoformat() if out.stopped_at else None,
     }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
