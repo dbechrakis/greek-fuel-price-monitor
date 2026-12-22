@@ -34,7 +34,7 @@ All phases are done and running. Phase 0, the feasibility spike, is in [docs/PHA
 
 ## How data gets in
 
-A GitHub Actions job runs each afternoon. It reads the listing page of fuelprices.gr, downloads new bulletins, parses and validates them, and loads them into Delta tables in a Databricks Free Edition workspace (`workspace.fuel`). It also reloads Brent and EUR/USD and merges the last 10 posts of ex refinery prices. A bulletin that fails a check stops the run and opens an issue. History is loaded with the `backfill` workflow, one year at a time.
+A GitHub Actions job runs each afternoon. It reads the listing page of fuelprices.gr, downloads new bulletins, parses and validates them, and loads them into Delta tables in a Databricks Free Edition workspace (`workspace.fuel`). It also reloads Brent and EUR/USD and merges the last 10 posts of ex refinery prices. If one of these sources cannot be read, the bulletins still load and the summary says so. Refinery posts older than the last 10 cannot be read again, so the run fails once the stored ones are more than 7 days old. A bulletin that fails a check stops the run and opens an issue. History is loaded with the `backfill` workflow, one year at a time.
 
 ## The API
 
@@ -42,7 +42,7 @@ After each daily load, the `snapshot` workflow forecasts every prefecture and fu
 
 | Endpoint | Answer |
 | --- | --- |
-| `GET /health` | Model version, last data day and its age in days |
+| `GET /health` | Model version, last data day and its age in days. `status` is `stale` when the data is more than 3 days old |
 | `GET /prefectures` | Prefectures and their fuels |
 | `GET /forecast?prefecture=&fuel=&horizon=` | Forecast for 1 to 7 days ahead, with the naive forecast beside it |
 | `GET /history?prefecture=&fuel=&days=` | Recent prices, up to 90 days |

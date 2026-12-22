@@ -3,7 +3,7 @@
     SNAPSHOT_URL=https://.../snapshot.json uvicorn fuelmon.api:app      # the release asset, refreshed hourly
     SNAPSHOT_PATH=tests/fixtures/snapshot.json uvicorn fuelmon.api:app  # a local file, for tests and the image check
 
-GET /health                                   model version, last data day and its age
+GET /health                                   model version, last data day and its age, "stale" after 3 days
 GET /prefectures                              prefectures and their fuels
 GET /forecast?prefecture=&fuel=&horizon=      1 to 7 day forecast, with the naive forecast beside it
 GET /history?prefecture=&fuel=&days=          recent prices
@@ -25,6 +25,7 @@ from fastapi.responses import JSONResponse
 DEFAULT_URL = "https://github.com/dbechrakis/greek-fuel-price-monitor/releases/download/snapshot/snapshot.json"
 REFRESH_SECONDS = 3600
 SCHEMA_VERSION = 1
+STALE_DAYS = 3  # the same limit as fuelmon.monitor, which is not in the API image. A test keeps them equal.
 
 
 class SnapshotError(ValueError):
@@ -98,9 +99,11 @@ def create_app(store: Store | None = None) -> FastAPI:
         if snap is None:
             return JSONResponse({"status": "no snapshot", "error": store.last_error}, status_code=503)
         last = dt.date.fromisoformat(snap["data_last_day"])
+        age = (dt.datetime.now(dt.timezone.utc).date() - last).days
+        # Still 200 when stale: the service works and a restart would not bring newer data.
         return {
-            "status": "ok", "model": snap["model"], "data_last_day": snap["data_last_day"],
-            "data_age_days": (dt.datetime.now(dt.timezone.utc).date() - last).days,
+            "status": "stale" if age > STALE_DAYS else "ok", "model": snap["model"], "data_last_day": snap["data_last_day"],
+            "data_age_days": age,
             "snapshot_generated_at": snap["generated_at"], "refresh_error": store.last_error,
         }
 

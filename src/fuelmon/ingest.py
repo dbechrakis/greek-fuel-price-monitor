@@ -36,6 +36,7 @@ from fuelmon.validate import validate
 
 BATCH_DAYS = 60  # bulletins per upload during a backfill
 MAX_DAILY_DAYS = 14  # a daily run catches up at most this many days, the oldest first
+REFINERY_GAP_DAYS = 7  # the backend shows its last 10 posts, about two weeks
 # A day is compared with the last accepted price of each cell, if it is at most this old. A dropped
 # cell then cannot become the reference for the next day, and a real level shift is accepted after a week.
 MAX_REFERENCE_DAYS = 7
@@ -186,6 +187,21 @@ def load_refinery(store: Store, source: str) -> str:
     return line
 
 
+def load_daily_refinery(store: Store, today: dt.date | None = None) -> tuple[str, bool]:
+    """The refinery line of the daily run, and whether the run must fail once the bulletins are in.
+
+    A Ministry backend that cannot be read does not stop the bulletins. It does fail the run when the stored prices are
+    older than REFINERY_GAP_DAYS, because the backend keeps only its last 10 posts and older ones would be lost.
+    """
+    try:
+        return load_refinery(store, "backend"), False
+    except (OSError, ValueError, KeyError) as exc:  # a timeout is an OSError. A Databricks error still stops the run.
+        last = store.last_refinery_day()
+        overdue = last is None or ((today or dt.date.today()) - last).days > REFINERY_GAP_DAYS
+        line = f"**Refinery prices not loaded:** {type(exc).__name__}: {exc}"[:300] + f" (last stored day {last})"
+        return line, overdue
+
+
 def summary_markdown(mode: str, out: Outcome, market_line: str | None, run_id: str,
                      waiting: Sequence[dt.date] = ()) -> str:
     lines = [f"## Ingest {mode}, run `{run_id}`", ""]
@@ -251,8 +267,10 @@ def main(argv: list[str] | None = None) -> int:
 
     market_line = None
     waiting: list[dt.date] = []
+    refinery_overdue = False
     if args.mode == "daily":
-        market_line = load_market(store) + "\n- " + load_refinery(store, "backend")
+        refinery_line, refinery_overdue = load_daily_refinery(store)
+        market_line = load_market(store) + "\n- " + refinery_line
         days, waiting = daily_days(available, store.last_ok_day())
         out = process(days, available, store, cache, stop_on_failure=True, fallback=llm_fallback())
     else:
@@ -274,7 +292,7 @@ def main(argv: list[str] | None = None) -> int:
         "rows_merged": out.rows_merged, "stopped_at": out.stopped_at.isoformat() if out.stopped_at else None,
     }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(text)
-    return 1 if out.failed else 0
+    return 1 if out.failed or refinery_overdue else 0
 
 
 if __name__ == "__main__":
