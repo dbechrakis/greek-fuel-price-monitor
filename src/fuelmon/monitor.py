@@ -59,7 +59,7 @@ def check(live: dict, backtest: dict, data_last_day: dt.date, today: dt.date) ->
     alerts = []
     age = (today - data_last_day).days
     if age > STALE_DAYS:
-        alerts.append(f"The last data day is {data_last_day}, {age} days ago, more than {STALE_DAYS}.")
+        alerts.append(f"The last data day is {data_last_day}, more than {STALE_DAYS} days before this report.")
     for h, s in live.items():
         bt = backtest["by_horizon"][h]["mae_model"]
         if s["scored_days"] >= MIN_SCORED_DAYS and s["mae_model"] > ALERT_RATIO * bt:
@@ -106,12 +106,24 @@ table{{border-collapse:collapse}}td,th{{border-bottom:1px solid #ddd;padding:.3r
 <h1>Greek fuel price monitor</h1>
 <p>Data to <b>{e(report['data_last_day'])}</b>. Model version {e(report['model_version'])}. Updated {e(report['generated_at'])}.</p>
 {status}
+<p class=bad id=stale hidden></p>
+<script>
+// The page is rebuilt only when the pipeline runs, so the age of the data is worked out when the page is read.
+const age = Math.floor((Date.now() - Date.parse("{e(report['data_last_day'])}")) / 864e5);
+if (age > {STALE_DAYS}) {{
+  const p = document.getElementById("stale");
+  p.textContent = `The last data day is ${{age}} days ago. The daily run has not brought newer data.`;
+  p.hidden = false;
+  document.querySelector(".ok")?.remove();
+}}
+</script>
 <h2>Live forecast error</h2>
 <p>Mean absolute error in cents per litre, on target days from {e(report['window'][0])} to {e(report['window'][1])}, against the backtest.</p>
 <table><tr><th>Horizon (days)</th><th>Days scored</th><th>Model</th><th>Naive</th><th>Model, backtest</th></tr>{rows}</table>
 <h2>Prefectures with a persistently high margin</h2>
 <ul>{flags or '<li>None flagged.</li>'}</ul>
-<small>A flag means the margin moved apart from its peers and its own past, not why.</small>
+<small>Margins from {e(report['margin_window'][0])} to {e(report['margin_window'][1])}, a study run by hand and not updated daily.
+A flag means the margin moved apart from its peers and its own past, not why.</small>
 <h2>Weekly brief</h2>
 {brief_html}
 <small>Written by an LLM that may only use numbers returned by tools. A checker flags any other number, and a brief
