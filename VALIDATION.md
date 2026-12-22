@@ -395,3 +395,7 @@ Written after entries 25 and 26 were seen and before any run under this rule. Th
 **Each call used 4600 to 5604 tokens**, so the free tier's 200000 a day holds about 35 bulletins.
 
 **What this means.** Entries 22, 24 and 27 said the fallback could write nothing unchecked. This run shows that it can accept wrong prices, so that is no longer true. The fallback is turned off in the daily load from this commit: the daily workflow no longer passes the model key, and without it the load runs as before the fallback. The code and its tests stay. Turning it on again needs a rule that catches a swap between two columns of the same row, written and measured before it is turned on.
+
+## 29. The margin flags are recomputed monthly (2026-12-22)
+
+The rule of entry 14 and its thresholds are unchanged. `margin` now runs on the 6th of each month as well as by hand, and from `main` it stores the result as the asset of the `margin` release. The monitoring page and the weekly brief use that file when it exists and the committed `results/margin.json` otherwise. The committed file stays as the record of the first run, the one the text above quotes. A later list can differ from it because the 90-day window has moved.
