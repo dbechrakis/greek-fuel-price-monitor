@@ -10,7 +10,7 @@
 
 ## What it found
 
-- **Where margins stay high.** 6 prefecture and fuel pairs flagged in the 90 days to 2026-12-10: the Cyclades for unleaded 95, and the Dodecanese, Corfu, Evrytania, Fokida and Evia for autogas. No diesel flag.
+- **Where margins stay high.** 6 prefecture and fuel pairs flagged in the 90 days to 2026-12-10: the Cyclades for unleaded 95, and the Dodecanese, Corfu, Evrytania, Fokida and Evia for autogas. No diesel flag. The same rule now runs again every month, and the page shows the newest window.
 - **Do prices rise faster than they fall?** Not in normal times. Nationally, unleaded 95 passes 48% of a refinery price rise and 47% of a fall to the pump within 7 days. Faster rises for diesel and autogas appear only in the 2022 and 2026 crisis windows.
 - **The parser is more accurate than the public reference.** It agrees with iMEdD's dataset on 98.23% of 348,618 cells. Every difference checked by hand was a column shift on iMEdD's side.
 - **The forecasting model does not beat naive, and that is the published result.** Over the last 52 weeks its error was 1.75 cents per litre against 1.85 for naive, and the interval of the difference includes zero. A damped trend model did best at 1.59.
