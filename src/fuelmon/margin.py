@@ -27,7 +27,6 @@ import os
 import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 from fuelmon.passthrough import group_members, refinery_series
