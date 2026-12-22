@@ -20,8 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
           cache: pip
@@ -38,7 +38,7 @@ jobs:
         run: |
           curl -sfL -o imedd.csv "https://raw.githubusercontent.com/iMEdD-Lab/fuel_prices_data/$IMEDD_COMMIT/prefectures/update_master/master_pref_upd.csv"
           python -m fuelmon.agreement --imedd imedd.csv --stored --last "$LAST" --out results/imedd_agreement_full.json
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: imedd-agreement-full
