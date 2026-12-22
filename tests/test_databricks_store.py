@@ -195,3 +195,40 @@ def test_sql_follows_result_chunks():
             return 200, json.dumps({"statement_id": "s1", "status": {"state": "SUCCEEDED"},
                                     "result": {"data_array": [["a"]], "next_chunk_index": 1}}).encode()
     assert client(Chunked()).sql("SELECT x") == [["a"], ["b"], ["c"]]
+
+
+class SleepingWarehouse:
+    """Refuses SQL until it is started, then goes through the given states."""
+
+    def __init__(self, *states, state="STOPPED"):
+        self.states, self.state, self.starts = list(states), state, 0
+
+    def __call__(self, method, url, headers, body):
+        if url.endswith("/start"):
+            self.starts += 1
+            return 200, b"{}"
+        if "/sql/warehouses/" in url:
+            if self.starts and self.states:
+                self.state = self.states.pop(0)
+            return 200, json.dumps({"state": self.state, "health": {"summary": "Quota reached"}}).encode()
+        if self.state != "RUNNING" or not self.starts:
+            return 400, json.dumps({"error_code": "BAD_REQUEST", "message": "could not be processed"}).encode()
+        return 200, json.dumps({"statement_id": "s1", "status": {"state": "SUCCEEDED"},
+                                "result": {"data_array": [["1"]]}}).encode()
+
+
+def test_a_stopped_warehouse_is_started_and_the_statement_runs():
+    t = SleepingWarehouse("STARTING", "RUNNING")
+    assert client(t).sql("SELECT 1") == [["1"]] and t.starts == 1
+
+
+def test_a_warehouse_that_does_not_start_says_why():
+    with pytest.raises(DatabricksError, match="did not start, state STOPPED. Quota reached"):
+        client(SleepingWarehouse("STARTING", "STOPPED")).sql("SELECT 1")
+
+
+def test_a_bad_statement_on_a_running_warehouse_starts_nothing():
+    t = SleepingWarehouse(state="RUNNING")
+    with pytest.raises(DatabricksError, match="HTTP 400"):
+        client(t).sql("SELEC 1")
+    assert t.starts == 0
