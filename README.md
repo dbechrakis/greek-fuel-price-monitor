@@ -1,5 +1,7 @@
 # Greek Fuel Price & Margin Monitor
 
+[![Tests](https://github.com/dbechrakis/greek-fuel-price-monitor/actions/workflows/ci.yml/badge.svg)](https://github.com/dbechrakis/greek-fuel-price-monitor/actions/workflows/ci.yml)
+
 **Greece publishes pump prices for every prefecture each day, but only as PDF bulletins.** This project turns them into clean daily data back to 2017, forecasts prices 1 to 7 days ahead behind a live API, and flags prefectures where the retail margin stays unusually high.
 
 **[Open the live price map](https://dbechrakis.github.io/greek-fuel-price-monitor/)** · [Live API](https://fuel-forecast-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/health) · [Architecture](docs/architecture.md) · [Validation](VALIDATION.md)
