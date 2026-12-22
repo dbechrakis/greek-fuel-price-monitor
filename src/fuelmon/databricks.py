@@ -85,6 +85,7 @@ class Client:
                 message = " ".join(x for x in (answer.get("error_code", ""), answer.get("message", "")) if x)
             except (ValueError, AttributeError):
                 message = ""
+            path = path.replace(self.warehouse_id, "<id>")
             hint = " (check DATABRICKS_HOST and DATABRICKS_WAREHOUSE_ID)" if status == 404 and not message else ""
             raise DatabricksError(f"{method} {path.split('?')[0]} failed with HTTP {status}: {message[:300]}{hint}")
         if not data:
@@ -107,7 +108,13 @@ class Client:
         }
         if parameters:
             payload["parameters"] = parameters
-        resp = self._call("POST", "/api/2.0/sql/statements", payload)
+        try:
+            resp = self._call("POST", "/api/2.0/sql/statements", payload)
+        except DatabricksError as exc:
+            # Normally a statement wakes a stopped warehouse. In December 2026 it answered HTTP 400 for days instead.
+            if "HTTP 400" not in str(exc) or not self.start_if_stopped():
+                raise
+            resp = self._call("POST", "/api/2.0/sql/statements", payload)
         deadline = time.monotonic() + timeout_seconds
         while resp.get("status", {}).get("state") in ("PENDING", "RUNNING"):
             if time.monotonic() > deadline:
@@ -126,6 +133,25 @@ class Client:
                                        f"{result['next_chunk_index']}")
             rows.extend(result.get("data_array") or [])
         return rows
+
+    def start_if_stopped(self, timeout_seconds: float = 300) -> bool:
+        """Start the warehouse and wait until it runs. False if it was running already, so the fault is elsewhere."""
+        path = f"/api/2.0/sql/warehouses/{self.warehouse_id}"
+        if self._call("GET", path).get("state") == "RUNNING":
+            return False
+        print("the SQL warehouse is not running, starting it", file=sys.stderr)
+        self._call("POST", f"{path}/start", {})
+        deadline = time.monotonic() + timeout_seconds
+        while True:
+            time.sleep(self.poll_seconds)
+            warehouse = self._call("GET", path)
+            state = warehouse.get("state")
+            if state == "RUNNING":
+                return True
+            if state != "STARTING" or time.monotonic() > deadline:
+                health = warehouse.get("health") or {}
+                why = " ".join(str(health[k]) for k in ("status", "summary", "message", "details") if health.get(k))
+                raise DatabricksError(f"the SQL warehouse did not start, state {state}. {why[:500]}".strip())
 
     def diagnose(self) -> str:
         """Say what the token can see, to explain a failed call. Never prints the host, id or token."""
