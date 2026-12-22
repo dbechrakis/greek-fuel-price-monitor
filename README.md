@@ -2,9 +2,9 @@
 
 **Greece publishes pump prices for every prefecture each day, but only as PDF bulletins.** This project turns them into clean daily data back to 2017, forecasts prices 1 to 7 days ahead behind a live API, and flags prefectures where the retail margin stays unusually high.
 
-**[Open the monitoring page](https://dbechrakis.github.io/greek-fuel-price-monitor/)** · [Live API](https://fuel-forecast-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/health) · [Architecture](docs/architecture.md) · [Validation](VALIDATION.md)
+**[Open the live price map](https://dbechrakis.github.io/greek-fuel-price-monitor/)** · [Live API](https://fuel-forecast-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/health) · [Architecture](docs/architecture.md) · [Validation](VALIDATION.md)
 
-[![The monitoring page: a map of the 51 prefectures coloured by price, with Attica at €1.858 on 10 December 2026](docs/fuel-page.png)](https://dbechrakis.github.io/greek-fuel-price-monitor/)
+[![The live page: a map of the 51 prefectures coloured by price, with Attica at €1.858 on 10 December 2026](docs/fuel-page.png)](https://dbechrakis.github.io/greek-fuel-price-monitor/)
 
 ## What it found
 
