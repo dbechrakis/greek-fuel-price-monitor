@@ -1,12 +1,19 @@
 name: margin
 
 # Question 2: where the retail margin is persistently high against peers and own history.
-# Rules in VALIDATION.md entry 14. Run by hand. The result is kept as an artifact.
+# Rules in VALIDATION.md entry 14. Runs once a month. The result is kept as an artifact and, from main, as the
+# asset of the `margin` release, which the page and the weekly brief read. results/margin.json stays the first run.
 on:
+  schedule:
+    - cron: "37 4 6 * *"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: margin
+  cancel-in-progress: false
 
 jobs:
   margin:
@@ -33,3 +40,11 @@ jobs:
           name: margin
           path: results/margin.json
           if-no-files-found: ignore
+      - name: Publish as the release asset
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view margin >/dev/null 2>&1 || gh release create margin --title "Margin flags" \
+            --notes "Retail margin flags, recomputed monthly. Read by the monitoring page and the weekly brief." --latest=false
+          gh release upload margin results/margin.json --clobber
