@@ -11,7 +11,7 @@ At a forecast origin t, the bulletin of day t is known (it is published on t+1, 
 then). Only information dated t or earlier is used. Brent is taken with a lag of BRENT_LAG_DAYS, because
 the FRED series is published with a delay of several days. EUR/USD is taken from the day before.
 
-Every transform here is causal: forward fill and shifts only look back. tests/test_leakage.py checks that
+Every transform here is causal: forward fill and shifts only look back. tests/test_forecast.py checks that
 changing anything after the origin cannot change a feature.
 """
 
