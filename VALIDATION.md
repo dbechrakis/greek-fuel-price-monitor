@@ -419,3 +419,32 @@ The rule of entry 14 and its thresholds are unchanged. `margin` now runs on the 
 - **Fake starts.** The same number for every Monday on which nothing happened, in this winter before the cut and in the winter before. If one in ten or more is as large as the real one, the result is not separated from normal movement.
 
 **Reading it.** "The cut reached the pump" needs, for a main fuel, a p value below 0.10 and fewer than one fake start in ten as large. "Most of it" needs an estimate above 0.5 as well. "It lasted" is read from the same regression one year apart, 24 November to 21 December 2026 against the same days of 2025, under the same exact test. A year is long, so other things that moved these islands are in it too.
+
+## 31. Did the VAT cut on 19 islands reach the pump: it passes entry 30, and that is not enough (2026-12-23)
+
+`results/island_vat.json`, first run after entry 30 was pushed in commit 31bd5f8. One of the 328 bulletins, 2026-12-13, was not read.
+
+**Under the rules of entry 30.** Pass-through 28 days before against days 8 to 35 after:
+
+| Fuel | Pass-through | 90% range | p, no effect | Fake starts as large |
+| --- | --- | --- | --- | --- |
+| Unleaded 95 | 0.76 | 0.40 to 1.18 | 0.004 | 0 of 16 |
+| Diesel | 0.62 | -0.06 to 1.30 | 0.128 | 0 of 16 |
+| Heating oil | 1.42 | 0.88 to 1.96 | 0.001 | 1 of 16 |
+| Autogas | 2.05 | -0.12 to 4.22 | 0.120 | 0 of 16 |
+
+Unleaded 95 passes: the p value is below 0.10, no fake start is as large, and the estimate is above 0.5. Diesel fails on the p value. One year later unleaded 95 is not separated from zero (0.74, p 0.214), so "it lasted" is not shown.
+
+**Why the pass is not believed.** The weekly path of each prefecture was in the same output. It shows Samos, the prefecture with the largest dose, falling against the other islands from the middle of December, before the cut. Three checks were then added. They were chosen after the result was seen.
+
+| Unleaded 95 | Pass-through | p, no effect |
+| --- | --- | --- |
+| 7 days before against days 4 to 10 after | 0.12 | 0.662 |
+| 14 days before against days 8 to 21 after | 0.34 | 0.297 |
+| 18 to 31 December against 20 November to 17 December, both before the cut | 0.52 | 0.294 |
+
+A tax that changes on one day should show in a narrow window around it. Here most of the estimate comes from slow moves, and part of it was there before the cut. The exact test of entry 30 did not catch this, because it asks whether other islands could give such a slope, not when the prices moved.
+
+**What this means.** The data do not show that the cut reached the pump, and they do not show that it did not. The Dodecanese did fall by about 0.7% against the other islands on 2 January, in one step and near the size that a full pass-through would give for them (1.0%), but one prefecture is not a test. Heating oil holds up best in the narrow windows (0.62 and 0.91, p 0.097 and 0.053), and entry 30 said that nothing would be concluded from it alone.
+
+**What would settle it.** Prices per island. The Observatory has them per station, but its search is closed to automatic collection on purpose, so they were not collected.

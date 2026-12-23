@@ -155,6 +155,14 @@ def one_year_later(prices: pd.DataFrame) -> pd.Series:
     return (later.mean() - earlier.mean())[enough]
 
 
+def after_the_fact(prices: pd.DataFrame) -> dict:
+    """Checks added once the result was seen, VALIDATION.md entry 31. A cut of 1 January should show in narrow windows
+    around it, and should not show in a comparison of two windows that both end before it."""
+    early = prices.loc["2025-12-18":"2025-12-31"].mean() - prices.loc["2025-11-20":"2025-12-17"].mean()
+    return {"windows_of_7_days": exact(change(prices, START, 7, 3)), "windows_of_14_days": exact(change(prices, START, 14, 7)),
+            "late_december_before_the_cut": exact(early.dropna())}
+
+
 def weekly_gap(prices: pd.DataFrame, name: str) -> list[dict]:
     """Price of one prefecture against the mean of the islands with no dose, in percent, as a change from December 2025."""
     others = [p for p in prices.columns if p in ISLANDS and p not in DOSE]
@@ -180,6 +188,7 @@ def run(table: pd.DataFrame) -> dict:
             "leave_one_out": {p: pass_through(delta.drop(p)) for p in DOSE if p in delta.index},
             "change_percent": {p: float(100 * np.expm1(v)) for p, v in delta.items() if p in ISLANDS or p in DOSE},
         }
+        entry["after_the_fact"] = after_the_fact(prices)
         later = one_year_later(prices)
         if len(later) > 40:
             entry["one_year_later"] = exact(later)
