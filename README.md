@@ -8,6 +8,8 @@
 
 [![The live page: a map of the 51 prefectures coloured by price, with Attica at €1.858 on 10 December 2026](docs/fuel-page.png)](https://dbechrakis.github.io/greek-fuel-price-monitor/)
 
+> **Status on 23 December 2026:** the newest prices are from 10 December. The daily load has failed since 14 December, because the free Databricks database behind it does not start. The page says how old its prices are, and both the page and the API keep serving the last published data.
+
 ## What it found
 
 - **Where margins stay high.** 6 prefecture and fuel pairs flagged in the 90 days to 2026-12-10: the Cyclades for unleaded 95, and the Dodecanese, Corfu, Evrytania, Fokida and Evia for autogas. No diesel flag. The same rule now runs again every month, and the page shows the newest window.
@@ -40,7 +42,7 @@ flowchart LR
 
 | Endpoint | Answer |
 | --- | --- |
-| `GET /health` | Model version, last data day and its age, `stale` after 3 days |
+| `GET /health` | Model version, last data day and its age. From the next release also `stale` after 3 days |
 | `GET /prefectures` | Prefectures and their fuels |
 | `GET /forecast?prefecture=&fuel=&horizon=` | Forecast 1 to 7 days ahead, with naive beside it |
 | `GET /history?prefecture=&fuel=&days=` | Recent prices, up to 90 days |

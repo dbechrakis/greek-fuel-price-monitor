@@ -10,7 +10,7 @@ Greece publishes average pump prices for every prefecture each day, but only as 
 
 ## Status
 
-All phases are done and running. Phase 0, the feasibility spike, is in [docs/PHASE0_DATA_INVENTORY.md](docs/PHASE0_DATA_INVENTORY.md). Phase 1 loads, validates and forecasts the daily bulletins from 2017-03-14, with 21 days missing for reasons in the source, and serves the forecast through the live API. Phase 2 answers the pass-through and margin questions, scores every served forecast each day and retrains weekly under a promotion rule. Phase 3 writes a weekly brief with an LLM whose numbers are checked. How the pieces fit is in [docs/architecture.md](docs/architecture.md). Every rule was written in [VALIDATION.md](VALIDATION.md) before its result was seen.
+All phases are built. **On 23 December 2026 the daily load is stopped:** the newest prices are from 10 December, because the free Databricks warehouse does not start. Phase 0, the feasibility spike, is in [docs/PHASE0_DATA_INVENTORY.md](docs/PHASE0_DATA_INVENTORY.md). Phase 1 loads, validates and forecasts the daily bulletins from 2017-03-14, with 21 days missing for reasons in the source, and serves the forecast through the live API. Phase 2 answers the pass-through and margin questions, scores every served forecast each day and retrains weekly under a promotion rule. Phase 3 writes a weekly brief with an LLM whose numbers are checked. How the pieces fit is in [docs/architecture.md](docs/architecture.md). Every rule was written in [VALIDATION.md](VALIDATION.md) before its result was seen.
 
 | Item | Value |
 | --- | --- |
@@ -43,7 +43,7 @@ After each daily load, the `snapshot` workflow forecasts every prefecture and fu
 
 | Endpoint | Answer |
 | --- | --- |
-| `GET /health` | Model version, last data day and its age in days. `status` is `stale` when the data is more than 3 days old |
+| `GET /health` | Model version, last data day and its age in days. From the release after `v0.1.1`, `status` is `stale` when the data is more than 3 days old |
 | `GET /prefectures` | Prefectures and their fuels |
 | `GET /forecast?prefecture=&fuel=&horizon=` | Forecast for 1 to 7 days ahead, with the naive forecast beside it |
 | `GET /history?prefecture=&fuel=&days=` | Recent prices, up to 90 days |
