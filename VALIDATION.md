@@ -399,3 +399,23 @@ Written after entries 25 and 26 were seen and before any run under this rule. Th
 ## 29. The margin flags are recomputed monthly (2026-12-22)
 
 The rule of entry 14 and its thresholds are unchanged. `margin` now runs on the 6th of each month as well as by hand, and from `main` it stores the result as the asset of the `margin` release. The monitoring page and the weekly brief use that file when it exists and the committed `results/margin.json` otherwise. The committed file stays as the record of the first run, the one the text above quotes. A later list can differ from it because the 90-day window has moved.
+
+## 30. Did the VAT cut on 19 islands reach the pump: rules (2026-12-23)
+
+**The event.** From 1 January 2026 VAT is 30% lower, 17% instead of 24%, on the islands of the North Aegean region, Samothrace and the Dodecanese with up to 20,000 residents. The tax authority's [circular E.2113/2025](https://www.aade.gr/egkyklioi-kai-apofaseis/e-2113-31-12-2025) lists 24 islands by name. Lesbos, Kos, Samos, Chios and Leros had the lower rate already, so it is new on 19. Only tobacco and vehicles are left out, so fuel is in.
+
+**What had been seen before this was written.** In iMEdD's data, not in these bulletins: the gap of seven prefectures to the mainland median by month for four fuels, and the daily gap to Attica for unleaded 95 from 22 December 2025 to 20 January 2026. The Dodecanese, Lesbos and Samos visibly fell on 2 January, by 1 to 2 cents. So the direction for unleaded 95 is not a prediction. Its size against the tax, the other fuels, the comparison with fake dates and the exact p value had not been computed.
+
+**Data.** The bulletins themselves, read with this project's parser, for October to 27 February of two winters and for 24 November to 21 December 2026. The days after 27 February 2026 are left out because of the crisis window of entry 12. The prices used are in `results/island_vat_prices.csv`, so the result does not need the warehouse.
+
+**The dose.** A bulletin has one price per prefecture, not per island. The dose of a prefecture is the share of its residents, 2021 census, who live on an island where the rate is new: Samos 24%, Dodecanese 18%, Lesbos 17%, Chios 3%, Evros 2%, all others 0. Shares of residents stand in for shares of stations, which the bulletins do not give. This is the weakest part. If the small islands have fewer stations per resident, the true pass-through is higher than the estimate, and the other way round.
+
+**The estimate.** For each prefecture, the mean log price of days 8 to 35 after the start minus that of the 28 days before it. Across the prefectures this change is regressed on the dose times log(1.17/1.24), with a constant and one more for island prefectures. The slope is the pass-through: 1 means all of the cut, 0 none. The first 7 days are left out so that stations can sell what they had.
+
+**Main fuels:** unleaded 95 and diesel. Heating oil and autogas are reported too, and nothing is concluded from them alone.
+
+**How it can fail.**
+- **Exact test.** The four island doses are handed to the 13 island prefectures in every possible way, 17,160 of them. The p value is the share of these with a slope at least as far from zero. The range holds the values that are not rejected at 10%.
+- **Fake starts.** The same number for every Monday on which nothing happened, in this winter before the cut and in the winter before. If one in ten or more is as large as the real one, the result is not separated from normal movement.
+
+**Reading it.** "The cut reached the pump" needs, for a main fuel, a p value below 0.10 and fewer than one fake start in ten as large. "Most of it" needs an estimate above 0.5 as well. "It lasted" is read from the same regression one year apart, 24 November to 21 December 2026 against the same days of 2025, under the same exact test. A year is long, so other things that moved these islands are in it too.
