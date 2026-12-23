@@ -448,3 +448,7 @@ A tax that changes on one day should show in a narrow window around it. Here mos
 **What this means.** The data do not show that the cut reached the pump, and they do not show that it did not. The Dodecanese did fall by about 0.7% against the other islands on 2 January, in one step and near the size that a full pass-through would give for them (1.0%), but one prefecture is not a test. Heating oil holds up best in the narrow windows (0.62 and 0.91, p 0.097 and 0.053), and entry 30 said that nothing would be concluded from it alone.
 
 **What would settle it.** Prices per island. The Observatory has them per station, but its search is closed to automatic collection on purpose, so they were not collected.
+
+## 32. Author names in the commit history (2026-12-23)
+
+The author names in the history of `main` were cleaned on this day, so every commit id from the first changed commit on is new. The files, the order and the dates of every commit are the same, which was checked commit by commit before the change. Commit ids quoted in this repository are the original ones, up to `66101bc`. They still open on GitHub through the tags and the pull requests, which also keep the original push times.
