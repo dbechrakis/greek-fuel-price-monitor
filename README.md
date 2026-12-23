@@ -14,6 +14,7 @@
 - **Do prices rise faster than they fall?** Not in normal times. Nationally, unleaded 95 passes 48% of a refinery price rise and 47% of a fall to the pump within 7 days. Faster rises for diesel and autogas appear only in the 2022 and 2026 crisis windows.
 - **The parser is more accurate than the public reference.** It agrees with iMEdD's dataset on 98.23% of 348,618 cells. Every difference checked by hand was a column shift on iMEdD's side.
 - **The forecasting model does not beat naive, and that is the published result.** Over the last 52 weeks its error was 1.75 cents per litre against 1.85 for naive, and the interval of the difference includes zero. A damped trend model did best at 1.59.
+- **Did the 2026 VAT cut on 19 islands reach the pump? Not shown.** The rule fixed in advance says yes for unleaded 95, with 76% of the cut passed on. But part of the fall came before the cut, and in windows of one and two weeks around it the number is 12% and 34%, no different from zero. The test, the pass and the doubt are all in [VALIDATION.md](VALIDATION.md), entries 30 and 31.
 - **An LLM fallback for the parser was tested and turned off.** In 2 of 20 bulletins it swapped two fuels for every prefecture without being caught.
 
 Every rule above was written in [VALIDATION.md](VALIDATION.md) before its result was seen.
