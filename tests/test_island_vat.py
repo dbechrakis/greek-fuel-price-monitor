@@ -49,6 +49,16 @@ def test_windows_leave_out_the_first_week_and_need_half_their_days():
     assert iv.change(prices, iv.START).to_dict() == {"A": 1.0}
 
 
+def test_a_fall_before_the_cut_is_caught_by_the_checks_added_later():
+    prices = _prices(0.0)
+    for p, dose in iv.DOSE.items():  # the islands get cheaper on 18 December, two weeks too early
+        prices.loc["2025-12-18":, p] += dose * iv.FULL_CUT
+    checks = iv.after_the_fact(prices)
+    assert iv.pass_through(iv.change(prices, iv.START)) == pytest.approx(0.5, abs=0.12)
+    assert checks["windows_of_7_days"]["pass_through"] == pytest.approx(0, abs=0.15)
+    assert checks["late_december_before_the_cut"]["pass_through"] == pytest.approx(1, abs=0.15)
+
+
 def test_fake_starts_never_touch_the_cut():
     starts = [dt.date.fromisoformat(d) for d in iv.fake_starts(_prices(1.0))]
     assert starts and max(s + dt.timedelta(days=iv.SETTLE + iv.WINDOW) for s in starts) <= iv.START
@@ -62,6 +72,7 @@ def test_the_committed_result_follows_from_the_committed_prices():
 @pytest.mark.skipif(not iv.OUT.exists(), reason="no result yet")
 def test_the_readme_quotes_the_result():
     readme = Path("README.md").read_text(encoding="utf-8")
-    for fuel in iv.MAIN_FUELS:
-        found = json.loads(iv.OUT.read_text(encoding="utf-8"))["fuels"][fuel]["pass_through"]
-        assert f"{found:.0%}" in readme
+    u95 = json.loads(iv.OUT.read_text(encoding="utf-8"))["fuels"]["u95"]
+    checks = u95["after_the_fact"]
+    assert f"{u95['pass_through']:.0%} of the cut" in readme
+    assert f"{checks['windows_of_7_days']['pass_through']:.0%} and {checks['windows_of_14_days']['pass_through']:.0%}" in readme
