@@ -312,12 +312,12 @@ def run(prices: pd.DataFrame, brent_eur: pd.Series, refinery_rows: pd.DataFrame,
 
 # ----- entry point ------------------------------------------------------------------------
 
-def load_inputs(client) -> tuple[pd.DataFrame, pd.Series, pd.DataFrame]:
+def load_inputs(db) -> tuple[pd.DataFrame, pd.Series, pd.DataFrame]:
     from fuelmon import train
     from fuelmon.store import SCHEMA
 
-    prices, market = train.load(client)
-    rows = client.sql(f"SELECT day, fuel, vendor, value, unit FROM {SCHEMA}.refinery_daily")
+    prices, market = train.load(db)
+    rows = db.sql(f"SELECT day, fuel, vendor, value, unit FROM {SCHEMA}.refinery_daily")
     refinery_rows = pd.DataFrame(rows, columns=["day", "fuel", "vendor", "value", "unit"])
     refinery_rows["value"] = refinery_rows["value"].astype(float)
     return prices, market["brent_eur"], refinery_rows
@@ -329,9 +329,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=Path("results/passthrough.json"))
     ap.add_argument("--bootstrap", type=int, default=BOOTSTRAP)
     args = ap.parse_args(argv)
-    from fuelmon.databricks import Client
+    from fuelmon.store import Database
 
-    prices, brent_eur, refinery_rows = load_inputs(Client.from_env())
+    prices, brent_eur, refinery_rows = load_inputs(Database.open())
     result = {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "code_commit": os.environ.get("GITHUB_SHA", "local"),

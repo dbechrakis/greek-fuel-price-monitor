@@ -117,7 +117,7 @@ def test_main_runs_end_to_end_on_built_data(tmp_path, monkeypatch):
     ref = pd.DataFrame([{"day": d, "fuel": f, "vendor": "elpe", "value": v * 1000, "unit": "t" if f == "autogas" else "m3"}
                         for d, v in zip(idx.date, x) for f in pt.FUELS])
     monkeypatch.setattr(pt, "load_inputs", lambda client: (prices, brent, ref))
-    monkeypatch.setattr("fuelmon.databricks.Client.from_env", classmethod(lambda cls: None))
+    monkeypatch.setattr("fuelmon.store.Database.open", classmethod(lambda cls: None))
     out = tmp_path / "p.json"
     assert pt.main(["--out", str(out), "--bootstrap", "20"]) == 0
     r = json.loads(out.read_text(encoding="utf-8"))

@@ -3,6 +3,7 @@ import json
 from decimal import Decimal
 
 from fuelmon import agreement, download, listing
+from fuelmon.store import Database, Store
 
 D1, D2 = dt.date(2025, 6, 11), dt.date(2025, 6, 12)
 
@@ -58,21 +59,13 @@ def test_download_cache_writes_once_and_rejects_html(tmp_path):
     assert not (tmp_path / f"{D2}.pdf").exists()
 
 
-def test_stored_prices_reads_one_year_per_statement_within_the_range():
-    class FakeClient:
-        def __init__(self):
-            self.params = []
-
-        def sql(self, statement, parameters=None):
-            assert "prices_silver" in statement and "price IS NOT NULL" in statement
-            self.params.append({p["name"]: p["value"] for p in parameters})
-            return [[f"{self.params[-1]['y']}-07-11", "ΑΤΤΙΚΗΣ", "u95", "1.7"]]
-
-    c = FakeClient()
-    got = agreement.stored_prices(c, dt.date(2022, 7, 11), dt.date(2024, 1, 5))
-    assert [p["y"] for p in c.params] == ["2022", "2023", "2024"]
-    assert all(p["first"] == "2022-07-11" and p["last"] == "2024-01-05" for p in c.params)
-    assert got[(dt.date(2023, 7, 11), "ΑΤΤΙΚΗΣ", "u95")] == Decimal("1.700")
+def test_stored_prices_reads_the_days_within_the_range(tmp_path):
+    db = Database.open(tmp_path)
+    days = [dt.date(2022, 7, 10), dt.date(2022, 7, 11), dt.date(2024, 1, 5), dt.date(2024, 1, 6)]
+    Store(db).write_prices([{"day": d, "prefecture": "ΑΤΤΙΚΗΣ", "fuel": "u95", "price": Decimal("1.7"), "pdf_sha256": "h"}
+                            for d in days])
+    got = agreement.stored_prices(db, days[1], days[2])
+    assert got == {(d, "ΑΤΤΙΚΗΣ", "u95"): Decimal("1.700") for d in days[1:3]}
 
 
 def test_full_run_compares_only_days_both_sources_have():
@@ -93,7 +86,7 @@ def test_main_stored_writes_the_result(tmp_path, monkeypatch):
         encoding="utf-8",
     )
     stored = {(D1, "ΑΤΤΙΚΗΣ", "u95"): Decimal("1.708"), (D1, "ΑΤΤΙΚΗΣ", "diesel"): Decimal("1.455")}
-    monkeypatch.setattr(agreement.Client, "from_env", classmethod(lambda cls: None))
+    monkeypatch.setattr(agreement.Database, "open", classmethod(lambda cls: None))
     monkeypatch.setattr(agreement, "stored_prices", lambda client, first, last: stored)
     out = tmp_path / "full.json"
     assert agreement.main(["--imedd", str(f), "--stored", "--last", "2025-06-12", "--out", str(out)]) == 0

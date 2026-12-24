@@ -1,4 +1,4 @@
-"""Load bulletins and market data into Databricks.
+"""Load bulletins and market data into the stored tables.
 
     python -m fuelmon.ingest daily              # new bulletins since the last good day, plus market data
     python -m fuelmon.ingest refinery-history   # one time: refinery prices from 2018-12-15, from the mirror
@@ -29,9 +29,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from fuelmon import download, listing, market, refinery
-from fuelmon.databricks import Client, DatabricksError
 from fuelmon.parse_bulletin import Bulletin, ParseError, parse
-from fuelmon.store import Store
+from fuelmon.store import Database, Store, StoreError
 from fuelmon.validate import validate
 
 BATCH_DAYS = 60  # bulletins per upload during a backfill
@@ -161,8 +160,7 @@ def daily_days(available: Iterable[dt.date], last_ok: dt.date | None) -> tuple[l
 def load_market(store: Store) -> str:
     """Brent and EUR/USD. A source that cannot be read is reported and skipped, so the bulletins still load."""
     parts = []
-    for name, table, unit, read in (("Brent", "brent_daily", "usd_per_barrel", market.brent),
-                                    ("EUR/USD", "eurusd_daily", "usd_per_eur", market.eurusd)):
+    for name, table, read in (("Brent", "brent_daily", market.brent), ("EUR/USD", "eurusd_daily", market.eurusd)):
         try:
             series = read()
         except (OSError, ValueError) as exc:  # a timeout is an OSError
@@ -171,7 +169,7 @@ def load_market(store: Store) -> str:
         source = None
         if isinstance(series, tuple):
             series, source = series
-        store.write_series(table, unit, "brent" if name == "Brent" else "eurusd", series)
+        store.write_series(table, series)
         note = f" from {source}" if source not in (None, "FRED") else ""
         parts.append(f"{name} {len(series)} days to {series[-1][0]}{note}"[:300])
     return ", ".join(parts)
@@ -195,7 +193,7 @@ def load_daily_refinery(store: Store, today: dt.date | None = None) -> tuple[str
     """
     try:
         return load_refinery(store, "backend"), False
-    except (OSError, ValueError, KeyError) as exc:  # a timeout is an OSError. A Databricks error still stops the run.
+    except (OSError, ValueError, KeyError) as exc:  # a timeout is an OSError. A store error still stops the run.
         last = store.last_refinery_day()
         overdue = last is None or ((today or dt.date.today()) - last).days > REFINERY_GAP_DAYS
         line = f"**Refinery prices not loaded:** {type(exc).__name__}: {exc}"[:300] + f" (last stored day {last})"
@@ -246,16 +244,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cache", type=Path, default=None)
     args = ap.parse_args(argv)
 
-    client = None
     try:
-        client = Client.from_env()
-        store = Store(client)
-        store.ensure_tables()
-    except DatabricksError as exc:
-        # Written so the issue says why. The message never holds the token.
-        detail = f"\n- {client.diagnose()}" if client is not None else ""
-        args.summary.write_text(f"## Ingest {args.mode}\n\n- **Could not reach Databricks:** {exc}{detail}\n",
-                                encoding="utf-8")
+        store = Store(Database.open())
+    except StoreError as exc:
+        args.summary.write_text(f"## Ingest {args.mode}\n\n- **Could not open the stored tables:** {exc}\n",
+                                encoding="utf-8")  # written so the issue says why
         raise
     if args.mode == "refinery-history":
         text = f"## Ingest {args.mode}, run `{store.run_id}`\n\n- {load_refinery(store, 'mirror')}\n"

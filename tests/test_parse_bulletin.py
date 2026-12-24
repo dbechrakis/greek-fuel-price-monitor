@@ -241,3 +241,11 @@ def test_join_fragments_only_joins_touching_numbers():
     apart = pb._join_fragments([w("1,4", 375, 388), w("10", 395, 405)])
     assert [x["text"] for x in apart] == ["1,4", "10"]
     assert [x["text"] for x in pb._join_fragments([w("000.,000", 496, 535)])] == ["0,000"]
+
+
+def test_octane_label_with_digits_in_two_fonts_2026_12_13():
+    # The header's '100' is '10' in one font and '0' in another. Values read by eye.
+    b = parse("13_12_2026", dt.date(2026, 12, 13))
+    assert b.stated_day == dt.date(2026, 12, 13) and len(b.prices) == 51 and not b.unknown_names
+    assert b.fuels == ["u95", "u100", "diesel", "autogas", "heating"]
+    assert [b.prices["ΑΤΤΙΚΗΣ"][f] for f in b.fuels] == [D("1.860"), D("2.151"), D("1.817"), D("1.231"), D("1.269")]

@@ -4,6 +4,9 @@ The leakage tests change every price and market value after a forecast origin an
 made at that origin changes: features, baselines, the model's training rows and its forecasts.
 """
 
+import datetime as dt
+from decimal import Decimal
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -123,25 +126,16 @@ def test_backtest_runs_and_the_model_learns_the_lag():
     assert s["mae_model"] < s["mae_naive"]
 
 
-def test_load_reads_prices_one_year_per_statement():
+def test_load_gives_a_daily_panel_and_the_market(tmp_path):
     from fuelmon import train
+    from fuelmon.store import Database, Store
 
-    class Client:
-        def __init__(self):
-            self.statements = []
-
-        def sql(self, statement, parameters=None):
-            self.statements.append((statement, parameters))
-            if "DISTINCT year" in statement:
-                return [["2025"], ["2026"]]
-            if "prices_silver" in statement:
-                y = parameters[0]["value"]
-                return [[f"{y}-01-0{d}", "ΑΤΤΙΚΗΣ", "u95", "1.700"] for d in (1, 2)]
-            if "brent" in statement:
-                return [["2024-12-01", "80.0"]]
-            return [["2024-12-01", "1.10"]]
-
-    c = Client()
-    prices, market = train.load(c)
-    years = [p[0]["value"] for s, p in c.statements if p]
-    assert years == ["2025", "2026"] and len(prices.index) >= 2
+    db = Database.open(tmp_path)
+    s = Store(db)
+    d1, d3 = dt.date(2025, 12, 31), dt.date(2026, 1, 2)
+    s.write_prices([{"day": d, "prefecture": "ΑΤΤΙΚΗΣ", "fuel": "u95", "price": Decimal("1.7"), "pdf_sha256": "h"} for d in (d3, d1)])
+    s.write_series("brent_daily", [(d1, Decimal("66"))])
+    s.write_series("eurusd_daily", [(d1, Decimal("1.1"))])
+    prices, market = train.load(db)
+    assert len(prices) == 3 and prices[("ΑΤΤΙΚΗΣ", "u95")].tolist()[::2] == [1.7, 1.7]
+    assert prices.iloc[1].isna().all() and market.loc["2025-12-31", "brent_eur"] == pytest.approx(60)

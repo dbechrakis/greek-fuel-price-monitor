@@ -1,0 +1,97 @@
+{
+  "what": "the backtest of VALIDATION.md entry 6, repeated with the data cut one day earlier each time, so that the weekly origins fall on each weekday",
+  "committed_run": "2026-12-09",
+  "runs": [
+    {
+      "last_day": "2026-12-04",
+      "weekday": "Saturday",
+      "mae_naive": 0.016620449926913614,
+      "mae_ets": 0.013850710591669141,
+      "mae_model": 0.014819006199387247,
+      "mae_model_minus_naive": -0.001801443727526367,
+      "interval_95": [
+        -0.0034847329967161666,
+        -0.0002928575891495842
+      ],
+      "model_beats_naive": true
+    },
+    {
+      "last_day": "2026-12-05",
+      "weekday": "Sunday",
+      "mae_naive": 0.01954185692541857,
+      "mae_ets": 0.015472056479624895,
+      "mae_model": 0.017766757280001898,
+      "mae_model_minus_naive": -0.0017750996454166737,
+      "interval_95": [
+        -0.003468428957972274,
+        -0.00013100181911938937
+      ],
+      "model_beats_naive": true
+    },
+    {
+      "last_day": "2026-12-06",
+      "weekday": "Monday",
+      "mae_naive": 0.019713344041882325,
+      "mae_ets": 0.016595742435618954,
+      "mae_model": 0.017726416196261887,
+      "mae_model_minus_naive": -0.0019869278456204377,
+      "interval_95": [
+        -0.003611066166160099,
+        -0.00042636775560389947
+      ],
+      "model_beats_naive": true
+    },
+    {
+      "last_day": "2026-12-07",
+      "weekday": "Tuesday",
+      "mae_naive": 0.01971737266947639,
+      "mae_ets": 0.017349969972583007,
+      "mae_model": 0.018310036678359672,
+      "mae_model_minus_naive": -0.001407335991116719,
+      "interval_95": [
+        -0.0027336396845791177,
+        -0.0001372907347971437
+      ],
+      "model_beats_naive": true
+    },
+    {
+      "last_day": "2026-12-08",
+      "weekday": "Wednesday",
+      "mae_naive": 0.019146587565371742,
+      "mae_ets": 0.01649442513436025,
+      "mae_model": 0.01805767127165596,
+      "mae_model_minus_naive": -0.0010889162937157831,
+      "interval_95": [
+        -0.002469185974880708,
+        0.0002949391521040933
+      ],
+      "model_beats_naive": false
+    },
+    {
+      "last_day": "2026-12-09",
+      "weekday": "Thursday",
+      "mae_naive": 0.018466000166229325,
+      "mae_ets": 0.015901998626485288,
+      "mae_model": 0.01748021166788207,
+      "mae_model_minus_naive": -0.0009857884983472537,
+      "interval_95": [
+        -0.002371379575459147,
+        0.000450323606550579
+      ],
+      "model_beats_naive": false
+    },
+    {
+      "last_day": "2026-12-10",
+      "weekday": "Friday",
+      "mae_naive": 0.016871517138174308,
+      "mae_ets": 0.014219937984329275,
+      "mae_model": 0.015339245983779998,
+      "mae_model_minus_naive": -0.0015322711543943098,
+      "interval_95": [
+        -0.002755838189819024,
+        -0.00024229970796197872
+      ],
+      "model_beats_naive": true
+    }
+  ]
+}

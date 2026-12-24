@@ -81,7 +81,7 @@ def test_margin_level_is_pump_before_vat_minus_refinery():
 def test_main_writes_the_result(tmp_path, monkeypatch):
     panel = _panel(1300)
     monkeypatch.setattr(mg, "load_inputs", lambda client: (panel, _refinery(panel.index)))
-    monkeypatch.setattr("fuelmon.databricks.Client.from_env", classmethod(lambda cls: None))
+    monkeypatch.setattr("fuelmon.store.Database.open", classmethod(lambda cls: None))
     out = tmp_path / "m.json"
     assert mg.main(["--out", str(out)]) == 0
     r = json.loads(out.read_text(encoding="utf-8"))

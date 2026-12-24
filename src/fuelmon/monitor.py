@@ -69,16 +69,15 @@ def check(live: dict, backtest: dict, data_last_day: dt.date, today: dt.date) ->
     return alerts
 
 
-def load_scored(client) -> pd.DataFrame:
+def load_scored(db) -> pd.DataFrame:
     from fuelmon.store import SCHEMA
-    rows = client.sql(f"""
+    rows = db.sql(f"""
         SELECT f.horizon, f.target_day, f.price, f.naive, p.price
         FROM {SCHEMA}.forecasts_served f JOIN {SCHEMA}.prices_silver p
           ON p.day = f.target_day AND p.prefecture = f.prefecture AND p.fuel = f.fuel
-        WHERE f.target_day > date_sub(current_date(), 60)""")
+        WHERE f.target_day > current_date - 60""")
     df = pd.DataFrame(rows, columns=["horizon", "target_day", "model", "naive", "actual"])
     df["horizon"] = df["horizon"].astype(int)
-    df["target_day"] = pd.to_datetime(df["target_day"]).dt.date
     for c in ("model", "naive", "actual"):
         df[c] = df[c].astype(float)
     return df
@@ -138,20 +137,17 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     snap = json.loads(args.snapshot.read_text(encoding="utf-8"))
     briefs = json.loads(args.briefs.read_text(encoding="utf-8")) if args.briefs.exists() else None
-    if args.command == "page":  # no database: the page can be rebuilt while the warehouse is down
+    if args.command == "page":  # no database: the page can be rebuilt on its own
         last = json.loads(args.last_report.read_text(encoding="utf-8"))
         write_page(args.out, snap, refresh(last, snap, dt.date.today(), briefs=briefs))
         return 0
-    from fuelmon.databricks import Client
+    from fuelmon.store import Database, Store
 
-    client = Client.from_env()
+    db = Database.open()
     if args.command == "record":
-        from fuelmon.store import Store
-        store = Store(client)
-        store.ensure_tables()
-        print(f"recorded {store.write_forecasts(served_rows(snap))} forecasts made on {snap['data_last_day']}")
+        print(f"recorded {Store(db).write_forecasts(served_rows(snap))} forecasts made on {snap['data_last_day']}")
         return 0
-    report = build_report(snap, load_scored(client), dt.date.today(), briefs=briefs)
+    report = build_report(snap, load_scored(db), dt.date.today(), briefs=briefs)
     write_page(args.out, snap, report)
     Path("alerts.md").write_text("".join(f"- {a}\n" for a in report["alerts"]), encoding="utf-8")
     print(json.dumps({"alerts": report["alerts"], "live": report["live"]}, indent=2))

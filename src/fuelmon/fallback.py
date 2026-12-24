@@ -257,15 +257,15 @@ def summarise(out: dict) -> dict:
     }
 
 
-def failed_days(client) -> list[dt.date]:
+def failed_days(db) -> list[dt.date]:
     """Days whose latest run did not pass and that have no stored prices."""
     from fuelmon.store import SCHEMA
-    rows = client.sql(f"""
+    rows = db.sql(f"""
         SELECT r.day FROM (SELECT day, max_by(status, checked_at) AS status FROM {SCHEMA}.bulletin_runs GROUP BY day) r
         WHERE r.status <> 'ok' AND r.status <> 'ok_llm'
           AND NOT EXISTS (SELECT 1 FROM {SCHEMA}.prices_silver p WHERE p.day = r.day)
         ORDER BY r.day""")
-    return [dt.date.fromisoformat(r[0]) for r in rows]
+    return [day for (day,) in rows]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -278,9 +278,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--resume", type=Path, default=None, help="a partial file of the same rule to continue")
     ap.add_argument("--pace", type=float, default=65.0, help="seconds between model calls, for the per minute limit")
     args = ap.parse_args(argv)
-    from fuelmon.databricks import Client
+    from fuelmon.store import Database
 
-    days = failed_days(Client.from_env())
+    days = failed_days(Database.open())
     head = {"generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
             "code_commit": os.environ.get("GITHUB_SHA", "local"), "model": brief.MODEL,
             "rule": {1: "VALIDATION.md entry 22", 2: "VALIDATION.md entry 24", 3: "VALIDATION.md entry 27"}[args.round]}

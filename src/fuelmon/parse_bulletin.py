@@ -89,6 +89,19 @@ def _centre(w: dict) -> float:
     return (w["x0"] + w["x1"]) / 2
 
 
+def _join_octane_label(words: list[dict]) -> list[dict]:
+    """Join a header '100' printed as two touching words, because its digits are in two fonts (2026-12-13)."""
+    out: list[dict] = []
+    for w in words:
+        prev = out[-1] if out else None
+        if prev is not None and prev["text"] + w["text"] == "100" and abs(w["top"] - prev["top"]) <= _LINE_TOLERANCE \
+                and abs(w["x0"] - prev["x1"]) <= _FRAGMENT_GAP:
+            out[-1] = {**prev, "text": "100", "x1": w["x1"]}
+        else:
+            out.append(w)
+    return out
+
+
 def _columns(words: list[dict], first_row_top: float) -> dict[str, float]:
     """Header centre for each fuel present, read from header words down to the first data row."""
     header = [w for w in words if w["top"] <= first_row_top and _is_header_word(w["text"])]
@@ -270,7 +283,7 @@ def parse(source: str | Path | BinaryIO, day: dt.date) -> Bulletin:
         for p in pdf.pages:
             clean = p.dedupe_chars()
             words = clean.extract_words(extra_attrs=["fontname"], return_chars=True)
-            pages.append((_split_names_from_prices(words), clean.extract_text() or ""))
+            pages.append((_join_octane_label(_split_names_from_prices(words)), clean.extract_text() or ""))
     if not pages:
         raise ParseError("empty PDF")
 

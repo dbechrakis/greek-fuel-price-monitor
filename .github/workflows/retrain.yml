@@ -13,7 +13,7 @@ on:
         default: true
 
 permissions:
-  contents: read
+  contents: write # the store is a branch of this repository
 
 concurrency:
   group: train
@@ -25,20 +25,20 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Get the stored tables
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: data
+          path: store
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements-train.txt
+      - run: pip install -r requirements.txt -r requirements-model.txt
       - name: Retrain and compare
         shell: bash
         env:
           PYTHONPATH: src
-          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
-          DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
-          MLFLOW_TRACKING_URI: databricks
-          MLFLOW_REGISTRY_URI: databricks-uc
           PROMOTE: ${{ github.event_name == 'schedule' || inputs.promote }}
         run: |
           if [ "$PROMOTE" = "true" ]; then
@@ -46,6 +46,9 @@ jobs:
           else
             python -m fuelmon.retrain --out results/retrain.json --no-promote
           fi
+      - name: Save the stored tables
+        if: ${{ !cancelled() }}
+        run: bash .github/scripts/save-store.sh "Weekly retrain"
       - name: Job summary
         if: always()
         shell: bash

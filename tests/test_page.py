@@ -60,7 +60,7 @@ def test_nothing_in_the_template_is_left_unfilled():
 def test_the_page_can_be_rebuilt_without_the_database(tmp_path, monkeypatch):
     def no_database(cls):
         pytest.fail("the page command must not open the database")
-    monkeypatch.setattr("fuelmon.databricks.Client.from_env", classmethod(no_database))
+    monkeypatch.setattr("fuelmon.store.Database.open", classmethod(no_database))
     monkeypatch.setattr(mo, "RESULTS", ROOT / "results")
     (tmp_path / "s.json").write_text(json.dumps(SNAP), encoding="utf-8")
     (tmp_path / "m.json").write_text(json.dumps(REPORT), encoding="utf-8")

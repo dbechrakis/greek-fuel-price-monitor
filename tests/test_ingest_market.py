@@ -126,9 +126,6 @@ def test_the_daily_command_loads_the_oldest_days_and_reports_the_rest(monkeypatc
     class DailyStore(FakeStore):
         run_id = "r1"
 
-        def ensure_tables(self):
-            pass
-
         def last_ok_day(self):
             return dt.date(2026, 12, 10)
 
@@ -141,8 +138,8 @@ def test_the_daily_command_loads_the_oldest_days_and_reports_the_rest(monkeypatc
     def process(days, *args, **kwargs):
         asked.extend(days)
         return ingest.Outcome(ok=list(days))
-    monkeypatch.setattr(ingest.Client, "from_env", lambda: None)
-    monkeypatch.setattr(ingest, "Store", lambda client: DailyStore())
+    monkeypatch.setattr(ingest.Database, "open", lambda: None)
+    monkeypatch.setattr(ingest, "Store", lambda db: DailyStore())
     monkeypatch.setattr(ingest.download, "bulletins_by_day", lambda: dict.fromkeys(missing))
     monkeypatch.setattr(ingest, "load_market", lambda store: "market")
     monkeypatch.setattr(ingest, "load_refinery", refinery_down)
@@ -262,7 +259,7 @@ def test_brent_fails_with_both_reasons_when_the_mirror_fails_too():
 
 def test_the_summary_names_the_mirror(monkeypatch):
     class SeriesStore:
-        def write_series(self, table, unit, name, series):
+        def write_series(self, table, series):
             pass
     monkeypatch.setattr(market, "brent", lambda: ([(D_2026, Decimal("70"))], "the GitHub mirror, as FRED failed"))
     monkeypatch.setattr(market, "eurusd", lambda: [(D_2026, Decimal("1.05"))])
@@ -275,7 +272,7 @@ def test_a_market_source_that_times_out_does_not_stop_the_load(monkeypatch):
         def __init__(self):
             self.written = []
 
-        def write_series(self, table, unit, name, series):
+        def write_series(self, table, series):
             self.written.append(table)
 
     def timeout():

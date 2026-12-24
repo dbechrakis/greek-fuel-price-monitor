@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 from fuelmon import monitor as mo
-from fuelmon import store as st
+from fuelmon.store import Database, Store
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAP = json.loads((ROOT / "tests/fixtures/snapshot.json").read_text(encoding="utf-8"))
@@ -74,28 +74,17 @@ def test_page_escapes_text_and_shows_the_status(tmp_path):
     assert "Alert." in _page(report)
 
 
-def test_write_forecasts_merges_on_the_key():
-    class C:
-        def __init__(self):
-            self.sql_calls, self.files = [], []
-
-        def sql(self, s, p=None):
-            self.sql_calls.append(s)
-            return []
-
-        def put_file(self, path, content):
-            self.files.append((path, content))
-
-    c = C()
-    n = st.Store(c, run_id="r1").write_forecasts(mo.served_rows(SNAP))
-    assert n == 42 and len(c.files) == 1 and "/forecasts/" in c.files[0][0]
-    assert "forecasts_served" in c.sql_calls[0] and "t.origin = s.origin AND t.target_day = s.target_day" in c.sql_calls[0]
+def test_recording_a_snapshot_twice_keeps_one_row_per_forecast(tmp_path):
+    for run in ("r1", "r2"):
+        db = Database.open(tmp_path)
+        assert Store(db, run_id=run).write_forecasts(mo.served_rows(SNAP)) == 42
+    assert Database.open(tmp_path).sql("SELECT count(*), max(run_id) FROM fuel.forecasts_served") == [(42, "r1")]
 
 
 def test_main_report_writes_the_page_and_the_alerts(tmp_path, monkeypatch):
     snap = tmp_path / "s.json"
     snap.write_text(json.dumps(SNAP), encoding="utf-8")
-    monkeypatch.setattr("fuelmon.databricks.Client.from_env", classmethod(lambda cls: None))
+    monkeypatch.setattr("fuelmon.store.Database.open", classmethod(lambda cls: None))
     monkeypatch.setattr(mo, "load_scored", lambda client: _scored(20, end=dt.date(2022, 10, 28)))
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(mo, "RESULTS", ROOT / "results")

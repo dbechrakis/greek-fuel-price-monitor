@@ -114,9 +114,9 @@ def run(prices: pd.DataFrame, refinery_rows: pd.DataFrame) -> dict:
     return out
 
 
-def load_inputs(client):
+def load_inputs(db):
     from fuelmon.passthrough import load_inputs as lp
-    prices, _, refinery_rows = lp(client)
+    prices, _, refinery_rows = lp(db)
     return prices, refinery_rows
 
 
@@ -125,9 +125,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=Path("results/margin.json"))
     args = ap.parse_args(argv)
-    from fuelmon.databricks import Client
+    from fuelmon.store import Database
 
-    prices, refinery_rows = load_inputs(Client.from_env())
+    prices, refinery_rows = load_inputs(Database.open())
     result = {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "code_commit": os.environ.get("GITHUB_SHA", "local"),

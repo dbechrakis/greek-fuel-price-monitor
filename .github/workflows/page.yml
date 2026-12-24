@@ -1,7 +1,7 @@
 name: page
 
 # Rebuild the monitoring page from the files published last: the snapshot, the briefs and the page's own monitor.json.
-# It needs no database, so a change to the page goes live while the warehouse is down. The daily page comes from `monitor`.
+# It needs no stored tables, so a change to the page goes live at once. The daily page comes from `monitor`.
 on:
   push:
     branches: [main]

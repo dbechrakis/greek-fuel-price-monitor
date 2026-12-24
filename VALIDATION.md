@@ -452,3 +452,46 @@ A tax that changes on one day should show in a narrow window around it. Here mos
 ## 32. Author names in the commit history (2026-12-23)
 
 The author names in the history of `main` were cleaned on this day, so every commit id from the first changed commit on is new. The files, the order and the dates of every commit are the same, which was checked commit by commit before the change. Commit ids quoted in this repository are the original ones, up to `66101bc`. They still open on GitHub through the tags and the pull requests, which also keep the original push times.
+
+## 33. The tables move from Databricks to files in this repository (2026-12-24)
+
+**Why.** The free Databricks warehouse has not started since 15 December, so nothing was loaded, forecast or scored for ten days. The rules, the parser checks and the model are not touched by this change. Only the place of the tables is new: Parquet files in the `data` branch, merged with DuckDB on the same keys, one commit per load. The model registry moved from MLflow on Databricks to `models/registry.json` in the same branch.
+
+**How the history came over.** The warehouse was not needed for it. Every load had left its CSV file in the workspace, 188 files, and the champion could still be downloaded. The files were replayed in the order they were loaded.
+
+**Checks before the switch.** All against what this project had already published:
+
+| Check | Result |
+| --- | --- |
+| Snapshot rebuilt for 2026-12-10, 255 series with 90 days of prices and 7 forecasts | identical |
+| Margin flags of entry 15 | identical |
+| Backtest of entry 8, data cut at 2026-12-09 | identical, every score and interval |
+| Days whose bulletin never loaded | 21, the ones of entry 7 |
+
+**What is different.**
+- `bulletin_bronze`, the copy of every cell as read with the empty ones, is not kept. Nothing read it, and the hash and address of each bulletin are in `bulletin_runs`.
+- A stored row changes only when its value changes, so `run_id` names the load that brought the current value and not the last load that saw it.
+- The same key twice in one load is now an error. DuckDB would keep one of the two silently.
+- Old entries name tables as `workspace.fuel.*` and the model as `workspace.fuel.price_forecast`. They are now `fuel.*` and `price_forecast`.
+
+**The days without forecasts.** No forecast was made on 11 to 22 December, and none is added afterwards. The live errors of entry 16 skip those days.
+
+**The bulletin of 2026-12-13.** It would have stopped the daily load even with the warehouse running. The digits of its header `100` are in two fonts, so the parser read `10` and `0` and found no column for unleaded 100. Touching pieces that form `100` are now joined. The bulletin has a test with values read by eye. Entry 31 was written without this day and is not rerun.
+
+## 34. The verdict of entry 8 depends on the weekday (2026-12-24)
+
+**How it was found.** While checking entry 33 the backtest was first run on data to 2026-12-10, one day more than entry 8. The weekly forecasts then start on Fridays instead of Thursdays, and the model beat naive by the rule. So the same backtest was run for all seven weekdays, by cutting the data one day earlier each time. **This was done after seeing one result, so it is a check and not a new decision.** All seven are in `results/backtest_weekdays.json`. MAE in cents per litre:
+
+| Forecasts made on | Naive | ETS | Model | Model minus naive | 95% interval | Beats naive |
+| --- | --- | --- | --- | --- | --- | --- |
+| Monday | 1.97 | 1.66 | 1.77 | -0.20 | -0.36 to -0.04 | yes |
+| Tuesday | 1.97 | 1.73 | 1.83 | -0.14 | -0.27 to -0.01 | yes |
+| Wednesday | 1.91 | 1.65 | 1.81 | -0.11 | -0.25 to +0.03 | no |
+| **Thursday, entry 8** | 1.85 | 1.59 | 1.75 | -0.10 | -0.24 to +0.05 | **no** |
+| Friday | 1.69 | 1.42 | 1.53 | -0.15 | -0.28 to -0.02 | yes |
+| Saturday | 1.66 | 1.39 | 1.48 | -0.18 | -0.35 to -0.03 | yes |
+| Sunday | 1.95 | 1.55 | 1.78 | -0.18 | -0.35 to -0.01 | yes |
+
+**What this means.** The decision of entry 8 stands, because its rule was fixed first. But "no better than naive" was partly the weekday: the model has the lower error on all seven, by 0.10 to 0.20 cents, and passes the rule on five. The seven runs share the same year and the same shocks, so they are not seven independent tests. ETS has a lower error than the model on every weekday. No interval was planned for that comparison, so it is reported and not claimed as a win.
+
+**The mistake in the design.** Entry 6 took one forecast a week to save computing time and did not ask whether the day matters. The next rule should use every day as a starting day, resample whole weeks, compare both the model and ETS with naive, and score only days after this entry.

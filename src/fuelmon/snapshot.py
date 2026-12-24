@@ -2,7 +2,7 @@
 
     python -m fuelmon.snapshot --out snapshot.json
 
-Reads the stored prices and market data, loads the @champion model from the registry, and writes one JSON file:
+Reads the stored prices and market data, loads the champion model of the registry, and writes one JSON file:
 the last HISTORY_DAYS of prices and a 1 to 7 day forecast (model and naive) for every prefecture and fuel, with the
 model version and the last data day. The API needs nothing else, so it needs no database and no model library.
 """
@@ -13,7 +13,6 @@ import argparse
 import datetime as dt
 import json
 import math
-import os
 from pathlib import Path
 
 import pandas as pd
@@ -55,22 +54,19 @@ def build(prices: pd.DataFrame, market: pd.DataFrame, fitted, model_info: dict,
 
 
 def main(argv: list[str] | None = None) -> int:
-    import mlflow
-
-    from fuelmon.databricks import Client, normalise_host
-    from fuelmon.train import ALIAS, REGISTERED_NAME, load
+    from fuelmon import registry
+    from fuelmon.store import Database
+    from fuelmon.train import load
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=Path("snapshot.json"))
     args = ap.parse_args(argv)
-    client = Client.from_env()
-    os.environ["DATABRICKS_HOST"] = normalise_host(os.environ["DATABRICKS_HOST"])
-    prices, market = load(client)
-    version = mlflow.MlflowClient().get_model_version_by_alias(REGISTERED_NAME, ALIAS).version
-    fitted = mlflow.sklearn.load_model(f"models:/{REGISTERED_NAME}@{ALIAS}")
-    snap = build(prices, market, fitted, {"name": REGISTERED_NAME, "alias": ALIAS, "version": str(version)})
+    db = Database.open()
+    prices, market = load(db)
+    champion = registry.champion(db.root)
+    snap = build(prices, market, champion.fitted, {"name": registry.NAME, "alias": "champion", "version": champion.version})
     args.out.write_text(json.dumps(snap, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    print(f"snapshot for {snap['data_last_day']}, model version {version}, {len(snap['series'])} prefectures")
+    print(f"snapshot for {snap['data_last_day']}, model version {champion.version}, {len(snap['series'])} prefectures")
     return 0
 
 

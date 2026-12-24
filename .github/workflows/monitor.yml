@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # the store is a branch of this repository
   issues: write
 
 concurrency:
@@ -23,11 +23,13 @@ jobs:
     timeout-minutes: 20
     env:
       PYTHONPATH: src
-      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
-      DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Get the stored tables
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: data
+          path: store
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
@@ -42,6 +44,9 @@ jobs:
           gh release download brief -p briefs.json || echo "no brief yet"
       - name: Record the served forecasts
         run: python -m fuelmon.monitor record --snapshot snapshot.json
+      - name: Save the stored tables
+        if: ${{ !cancelled() }}
+        run: bash .github/scripts/save-store.sh "Record the served forecasts"
       - name: Score and build the page
         run: python -m fuelmon.monitor report --snapshot snapshot.json --out site
       - name: Open or update an issue on an alert

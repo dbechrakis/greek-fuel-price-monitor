@@ -22,9 +22,8 @@ from decimal import Decimal
 from pathlib import Path
 
 from fuelmon import download, prefectures
-from fuelmon.databricks import Client
 from fuelmon.parse_bulletin import AUTOGAS, DIESEL, HEATING, SUPER, U95, U100, ParseError, parse
-from fuelmon.store import SCHEMA
+from fuelmon.store import SCHEMA, Database
 from fuelmon.validate import validate
 
 IMEDD_FIRST_DAY = dt.date(2022, 7, 11)
@@ -90,18 +89,11 @@ def compare(ours: dict[Cell, Decimal], theirs: dict[Cell, Decimal], days: set[dt
     }
 
 
-def stored_prices(client: Client, first: dt.date, last: dt.date) -> dict[Cell, Decimal]:
-    """Prices in prices_silver from first to last. One year per statement, to stay under the inline limit."""
-    rows: list[list] = []
-    for year in range(first.year, last.year + 1):
-        rows += client.sql(
-            f"SELECT day, prefecture, fuel, price FROM {SCHEMA}.prices_silver"
-            " WHERE year(day) = :y AND day BETWEEN :first AND :last AND price IS NOT NULL",
-            [{"name": "y", "value": str(year), "type": "INT"},
-             {"name": "first", "value": first.isoformat(), "type": "DATE"},
-             {"name": "last", "value": last.isoformat(), "type": "DATE"}],
-        )
-    return {(dt.date.fromisoformat(str(d)[:10]), p, f): Decimal(str(v)).quantize(Decimal("0.001")) for d, p, f, v in rows}
+def stored_prices(db: Database, first: dt.date, last: dt.date) -> dict[Cell, Decimal]:
+    """Prices in prices_silver from first to last."""
+    rows = db.sql(f"SELECT day, prefecture, fuel, price FROM {SCHEMA}.prices_silver WHERE day BETWEEN $first AND $last",
+                  {"first": first, "last": last})
+    return {(d, p, f): v for d, p, f, v in rows}
 
 
 def full_run(ours: dict[Cell, Decimal], theirs: dict[Cell, Decimal], last: dt.date) -> dict:
@@ -124,12 +116,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--last", type=dt.date.fromisoformat, default=dt.date(2026, 12, 8))
     ap.add_argument("--cache", type=Path, default=Path("data/raw/bulletins"))
     ap.add_argument("--out", type=Path, default=Path("results/imedd_agreement.json"))
-    ap.add_argument("--stored", action="store_true", help="compare the prices stored in Databricks on every day")
+    ap.add_argument("--stored", action="store_true", help="compare the stored prices on every day")
     args = ap.parse_args(argv)
 
     theirs, bad_names = read_imedd(args.imedd)
     if args.stored:
-        ours = stored_prices(Client.from_env(), IMEDD_FIRST_DAY, args.last)
+        ours = stored_prices(Database.open(), IMEDD_FIRST_DAY, args.last)
         result = {
             "rule": "VALIDATION.md entries 2 and 9",
             "source": f"{SCHEMA}.prices_silver",

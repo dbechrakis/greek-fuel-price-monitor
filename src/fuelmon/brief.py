@@ -283,13 +283,15 @@ def make(data: dict, token: str, post=http_post) -> dict:
 
 # ---------- inputs ----------
 
-def load_market(client, last_day: str) -> dict:
+def load_market(db, last_day: str) -> dict:
     from fuelmon.passthrough import refinery_series
     from fuelmon.store import SCHEMA
-    brent = dict(client.sql(f"SELECT day, usd_per_barrel FROM {SCHEMA}.brent_daily WHERE day > date_sub(current_date(), 40)"))
-    fx = dict(client.sql(f"SELECT day, usd_per_eur FROM {SCHEMA}.eurusd_daily WHERE day > date_sub(current_date(), 40)"))
-    ref = pd.DataFrame(client.sql(f"SELECT day, fuel, vendor, value, unit FROM {SCHEMA}.refinery_daily "
-                                  "WHERE day > date_sub(current_date(), 60)"),
+    brent = {d.isoformat(): v for d, v in
+             db.sql(f"SELECT day, usd_per_barrel FROM {SCHEMA}.brent_daily WHERE day > current_date - 40")}
+    fx = {d.isoformat(): v for d, v in
+          db.sql(f"SELECT day, usd_per_eur FROM {SCHEMA}.eurusd_daily WHERE day > current_date - 40")}
+    ref = pd.DataFrame(db.sql(f"SELECT day, fuel, vendor, value, unit FROM {SCHEMA}.refinery_daily "
+                              "WHERE day > current_date - 60"),
                        columns=["day", "fuel", "vendor", "value", "unit"])
     ref["value"] = ref["value"].astype(float)
     eur = pd.Series({d: float(brent[d]) / float(fx[d]) for d in brent if d in fx}).sort_index()
@@ -332,10 +334,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=Path("brief.json"))
     ap.add_argument("--history", type=Path, default=Path("briefs.json"))
     args = ap.parse_args(argv)
-    from fuelmon.databricks import Client
+    from fuelmon.store import Database
 
     snap = json.loads(args.snapshot.read_text(encoding="utf-8"))
-    data = {"snapshot": snap, "market": load_market(Client.from_env(), snap["data_last_day"]),
+    data = {"snapshot": snap, "market": load_market(Database.open(), snap["data_last_day"]),
             "margin": json.loads(Path("results/margin.json").read_text(encoding="utf-8")),
             "backtest": json.loads(Path("results/backtest.json").read_text(encoding="utf-8"))}
     result = make(data, os.environ["GROQ_API_KEY"])

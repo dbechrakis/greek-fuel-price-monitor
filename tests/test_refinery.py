@@ -5,7 +5,7 @@ from decimal import Decimal
 import pytest
 
 from fuelmon import refinery
-from fuelmon.store import Store
+from fuelmon.store import Database, Store
 
 TODAY = dt.date(2026, 12, 11)
 
@@ -76,27 +76,14 @@ def test_mirror_rejects_another_header():
         refinery.parse_mirror(b"a,b\n1,2\n", TODAY)
 
 
-def test_store_merges_refinery_points_on_the_key():
-    class FakeClient:
-        def __init__(self):
-            self.files, self.statements = {}, []
-
-        def put_file(self, path, body):
-            self.files[path] = body.decode()
-
-        def sql(self, statement, parameters=None):
-            self.statements.append(statement)
-            return []
-
-    c = FakeClient()
-    p = refinery.Point(dt.date(2026, 12, 10), "u95", "elpe", Decimal("1356.573"))
-    assert Store(c, run_id="r").write_refinery([p], "backend") == 1
-    (body,) = c.files.values()
-    assert '"2026-12-10","u95","elpe","1356.573","m3","backend","r"' in body
-    assert "MERGE INTO workspace.fuel.refinery_daily" in c.statements[0]
-    assert "t.day = s.day AND t.fuel = s.fuel AND t.vendor = s.vendor" in c.statements[0]
-    with pytest.raises(ValueError):
-        Store(c).write_refinery([p], "elsewhere")
+def test_store_merges_refinery_points_on_the_key(tmp_path):
+    db = Database.open(tmp_path)
+    day = dt.date(2026, 12, 10)
+    for value, source in (("1356.573", "mirror"), ("1356.6", "backend")):
+        assert Store(db).write_refinery([refinery.Point(day, "u95", "elpe", Decimal(value))], source) == 1
+    rows = Database.open(tmp_path).sql("SELECT day, fuel, vendor, value, unit, source FROM fuel.refinery_daily")
+    assert rows == [(day, "u95", "elpe", Decimal("1356.600"), "m3", "backend")]
+    assert Store(db).last_refinery_day() == day
 
 
 def test_ingest_refinery_history_loads_the_mirror_end_to_end(tmp_path, monkeypatch):
@@ -107,10 +94,7 @@ def test_ingest_refinery_history_loads_the_mirror_end_to_end(tmp_path, monkeypat
     class FakeStore:
         run_id = "r"
 
-        def __init__(self, client):
-            pass
-
-        def ensure_tables(self):
+        def __init__(self, db):
             pass
 
         def write_refinery(self, points, source):
@@ -119,7 +103,7 @@ def test_ingest_refinery_history_loads_the_mirror_end_to_end(tmp_path, monkeypat
 
     pts = [refinery.Point(dt.date(2018, 12, 15), "u95", "elpe", Decimal("1090.851")),
            refinery.Point(dt.date(2026, 12, 10), "u95", "elpe", Decimal("1356.573"))]
-    monkeypatch.setattr(ingest.Client, "from_env", classmethod(lambda cls: object()))
+    monkeypatch.setattr(ingest.Database, "open", classmethod(lambda cls: object()))
     monkeypatch.setattr(ingest, "Store", FakeStore)
     monkeypatch.setattr(refinery, "mirror", lambda: (pts, {"day after the fetch day": 20}))
     monkeypatch.setattr(ingest.download, "bulletins_by_day", lambda: pytest.fail("no bulletins in this mode"))

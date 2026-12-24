@@ -88,57 +88,28 @@ def run(prices: pd.DataFrame, market: pd.DataFrame, champion, champion_trained_t
     return result, {"challenger": challenger, "ets": models["ets"]}
 
 
-def champion_info(client, name: str, alias: str):
-    """The champion's version, kind and training cutoff. Version 1 has no tags, so the cutoff comes from its run."""
-    v = client.get_model_version_by_alias(name, alias)
-    trained_to = (v.tags or {}).get("trained_to") or client.get_run(v.run_id).data.params.get("trained_to")
-    return v.version, (v.tags or {}).get("kind", "boosted"), dt.date.fromisoformat(trained_to) if trained_to else None
-
-
-def promote(fitted, kind: str, trained_to: str, result: dict) -> str:
-    import mlflow
-    from mlflow import MlflowClient
-
-    from fuelmon.train import ALIAS, EXPERIMENT, REGISTERED_NAME
-
-    mlflow.set_experiment(EXPERIMENT)
-    with mlflow.start_run(run_name=f"{kind} promoted, trained to {trained_to}"):
-        mlflow.log_params({"kind": kind, "trained_to": trained_to, **(model.PARAMS if kind == "boosted" else {})})
-        mlflow.log_metrics({f"window_mae_{k}": v["mae"] for k, v in result["scores"].items()})
-        info = mlflow.sklearn.log_model(fitted, name="model", registered_model_name=REGISTERED_NAME)
-    client = MlflowClient()
-    version = info.registered_model_version
-    client.set_model_version_tag(REGISTERED_NAME, version, "kind", kind)
-    client.set_model_version_tag(REGISTERED_NAME, version, "trained_to", trained_to)
-    client.set_registered_model_alias(REGISTERED_NAME, ALIAS, version)
-    return str(version)
-
-
 def main(argv: list[str] | None = None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=Path("results/retrain.json"))
     ap.add_argument("--no-promote", action="store_true")
     args = ap.parse_args(argv)
-    import mlflow
-    from mlflow import MlflowClient
+    from fuelmon import registry
+    from fuelmon.store import Database
+    from fuelmon.train import load
 
-    from fuelmon.databricks import Client, normalise_host
-    from fuelmon.train import ALIAS, REGISTERED_NAME, load
-
-    client = Client.from_env()
-    os.environ["DATABRICKS_HOST"] = normalise_host(os.environ["DATABRICKS_HOST"])
-    prices, market = load(client)
-    version, kind, trained_to = champion_info(MlflowClient(), REGISTERED_NAME, ALIAS)
-    champion = mlflow.sklearn.load_model(f"models:/{REGISTERED_NAME}@{ALIAS}")
-    result, candidates = run(prices, market, champion, trained_to)
+    db = Database.open()
+    prices, market = load(db)
+    champion = registry.champion(db.root)
+    result, candidates = run(prices, market, champion.fitted, champion.trained_to)
     result = {"generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
               "code_commit": os.environ.get("GITHUB_SHA", "local"), "rule": "VALIDATION.md entry 17",
-              "champion_version": str(version), "champion_kind": kind, **result}
+              "champion_version": champion.version, "champion_kind": champion.kind, **result}
     if result["promote"] and not args.no_promote:
         name = result["promote"]
-        result["new_champion_version"] = promote(candidates[name], "ets" if name == "ets" else "boosted",
-                                                 result["challenger_trained_to"], result)
+        result["new_champion_version"] = registry.register(
+            db.root, candidates[name], "ets" if name == "ets" else "boosted", result["challenger_trained_to"],
+            {f"window_mae_{k}": v["mae"] for k, v in result["scores"].items()}, promote=True)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: result.get(k) for k in ("champion_version", "champion_comparable", "promote", "reason",

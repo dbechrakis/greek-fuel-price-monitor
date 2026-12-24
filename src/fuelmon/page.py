@@ -1,7 +1,7 @@
 """The public page: a map of prefectures, the price history with the forecast, and the monitoring report.
 
 Everything comes from the published snapshot, the monitoring report and the committed results. No database is needed, so the
-page can be rebuilt while the warehouse is down. page.html is the template, with {{name}} placeholders.
+page can be rebuilt without the stored tables. page.html is the template, with {{name}} placeholders.
 """
 
 from __future__ import annotations
