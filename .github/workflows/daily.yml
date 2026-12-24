@@ -1,52 +1,29 @@
 name: daily
-
-# Load new bulletins and market data into Databricks once a day.
-# A bulletin for day D is published on D+1, so the run is in the afternoon, Athens time.
 on:
-  schedule:
-    - cron: "17 13 * * *"
   workflow_dispatch:
-
 permissions:
   contents: read
-  issues: write
-
-concurrency:
-  group: ingest
-  cancel-in-progress: false
-
 jobs:
-  ingest:
+  export:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
-      - name: Ingest
-        shell: bash
-        env:
+      - run: pip install -q -r requirements-train.txt
+      - env:
           PYTHONPATH: src
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
-          DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
-        run: python -m fuelmon.ingest daily
-      - name: Job summary
-        if: always()
-        shell: bash
-        run: '[ -f ingest_summary.md ] && cat ingest_summary.md >> "$GITHUB_STEP_SUMMARY" || true'
+          MLFLOW_TRACKING_URI: databricks
+          MLFLOW_REGISTRY_URI: databricks-uc
+        run: python tools/export_volume.py --model
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
-          name: ingest-daily
-          path: ingest_result.json
-          if-no-files-found: ignore
-      - name: Open or update an issue
-        if: failure()
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash .github/scripts/report-failure.sh "Daily ingest failed" ingest_summary.md
+          name: export
+          path: export
+          retention-days: 3
