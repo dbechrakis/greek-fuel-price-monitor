@@ -1,0 +1,25 @@
+{
+  "name": "price_forecast",
+  "champion": "1",
+  "versions": {
+    "1": {
+      "file": "price_forecast-1.joblib",
+      "sha256": "4d3769bdc348467b81e62c08758621985651792627beace9a9794b1b4639a7e0",
+      "kind": "boosted",
+      "trained_to": "2026-12-09",
+      "registered_at": "2026-12-11T07:56:05+00:00",
+      "code_commit": "97a72dcd1e89698fceb029a0d7c9a08721ac117e",
+      "sklearn": "1.9.1",
+      "metrics": {
+        "mae_naive": 0.018466000166229325,
+        "mae_seasonal_naive": 0.031388477933057074,
+        "mae_ets": 0.015901998626485288,
+        "mae_model": 0.01748021166788207,
+        "mae_model_minus_naive": -0.0009857884983472537,
+        "share_model_better": 0.4997328457273127,
+        "share_model_worse": 0.40181189964498165,
+        "share_tie": 0.09845525462770569
+      }
+    }
+  }
+}
