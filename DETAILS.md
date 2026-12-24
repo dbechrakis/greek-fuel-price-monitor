@@ -14,7 +14,7 @@ All phases are built. **On 23 December 2026 the daily load is stopped:** the new
 
 | Item | Value |
 | --- | --- |
-| Live API | [https://fuel-forecast-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io](https://fuel-forecast-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/health), deployed from `v0.1.1` through OIDC. The first request after an idle spell takes several seconds |
+| Live API | [https://fuel-forecast-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io](https://fuel-forecast-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/health), deployed from `v0.1.2` through OIDC. The first request after an idle spell takes several seconds |
 | Monitoring page | [https://dbechrakis.github.io/greek-fuel-price-monitor/](https://dbechrakis.github.io/greek-fuel-price-monitor/), rebuilt after each snapshot: a map of the prefectures, prices with the 7-day forecast, live forecast errors and the alert rule of [VALIDATION.md](VALIDATION.md) entry 16. Served forecasts are recorded from 2026-12-10. The `page` workflow rebuilds it from the published files when the database is down |
 | Parser agreement with iMEdD | 98.23% of 348,618 cells on every day both sources cover, 2022-07-11 to 2026-12-09. Every difference checked by hand, 23 cells on 6 days, was an iMEdD column shift. See [VALIDATION.md](VALIDATION.md) entry 10 |
 | Forecast MAE, last 52 weeks | Model 1.75 cents per litre, naive 1.85, damped trend ETS 1.59. **The model does not beat naive by the rule fixed in advance**: the 95% interval of the difference, -0.24 to +0.05 cents, includes zero. See [VALIDATION.md](VALIDATION.md) entry 8 and `results/backtest.json` |
@@ -43,7 +43,7 @@ After each daily load, the `snapshot` workflow forecasts every prefecture and fu
 
 | Endpoint | Answer |
 | --- | --- |
-| `GET /health` | Model version, last data day and its age in days. From the release after `v0.1.1`, `status` is `stale` when the data is more than 3 days old |
+| `GET /health` | Model version, last data day and its age in days. `status` is `stale` when the data is more than 3 days old |
 | `GET /prefectures` | Prefectures and their fuels |
 | `GET /forecast?prefecture=&fuel=&horizon=` | Forecast for 1 to 7 days ahead, with the naive forecast beside it |
 | `GET /history?prefecture=&fuel=&days=` | Recent prices, up to 90 days |
