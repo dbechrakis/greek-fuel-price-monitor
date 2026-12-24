@@ -6,7 +6,7 @@
 
 **[Open the price map](https://dbechrakis.github.io/greek-fuel-price-monitor/)** · [Live API](https://fuel-forecast-api.orangepond-baf85580.germanywestcentral.azurecontainerapps.io/docs) · [Validation](VALIDATION.md)
 
-[![The live page: a map of the 51 prefectures coloured by price, with Attica at €1.858 on 10 December 2026](docs/fuel-page.png)](https://dbechrakis.github.io/greek-fuel-price-monitor/)
+[![The live page: a map of the 51 prefectures coloured by price, with Attica at €1.871 on 23 December 2026](docs/fuel-page.png)](https://dbechrakis.github.io/greek-fuel-price-monitor/)
 
 ## What it found
 
